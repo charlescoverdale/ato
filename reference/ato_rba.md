@@ -56,7 +56,7 @@ try(ato_rba(series = "receipts"))
 #> # ato_tbl: RBA Commonwealth receipts
 #> # Source:   https://www.rba.gov.au/statistics/tables/xls/h01hist.xlsx
 #> # Licence:  RBA terms
-#> # Retrieved: 2026-12-12 16:34 UTC 
+#> # Retrieved: 2026-12-12 16:48 UTC 
 #> # Snapshot: 2026-04-24
 #> # SHA-256:  b93c52b0f47ec276...
 #> # Rows: 281  Cols: 12

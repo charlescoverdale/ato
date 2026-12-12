@@ -53,7 +53,7 @@ try({
 #> # ato_tbl: ATO industry 2022-23 (company)
 #> # Source:   https://data.gov.au/data/organization/australiantaxationoffice
 #> # Licence:  CC BY 2.5 AU
-#> # Retrieved: 2026-12-12 16:34 UTC 
+#> # Retrieved: 2026-12-12 16:48 UTC 
 #> # Snapshot: 2026-04-24
 #> # Rows: 6  Cols: 252
 #> 

@@ -25,7 +25,7 @@ Other configuration:
 # \donttest{
 op <- options(ato.cache_dir = tempdir())
 ato_clear_cache()
-#> Removed 6 cached files from /tmp/Rtmppm1P6R.
+#> Removed 6 cached files from /tmp/RtmpFjJbHD.
 options(op)
 # }
 ```
