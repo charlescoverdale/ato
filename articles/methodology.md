@@ -214,8 +214,8 @@ ato_sha256(f)
 
 Matches the NIST FIPS 180-4 reference digest exactly. The package-level
 test suite also cross-checks against
-[`openssl::sha256`](https://jeroen.r-universe.dev/openssl/reference/hash.html)
-for further independence.
+[`openssl::sha256`](https://rdrr.io/pkg/openssl/man/hash.html) for
+further independence.
 
 ## Summary
 

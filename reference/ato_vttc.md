@@ -63,22 +63,17 @@ try({
 })
 #> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
 #> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
 #> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #> ℹ VTTC is published as a single all-years register, not per-year files.
 #> ℹ Returning the full register; filter it yourself if you need one year.
 #> ℹ Downloading <https://data.gov.au/data/dataset/f71709a8-2eeb-4592-ad1f-443f7f5…
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> ℹ Downloading <https://data.gov.au/data/dataset/f71709a8-2eeb-4592-ad1f-443f7f5…
-
 #> ✔ Downloading <https://data.gov.au/data/dataset/f71709a8-2eeb-4592-ad1f-443f7f5…
 #> 
 #> # ato_tbl: ATO VTTC disclosures (all years)
-#> # Source:   https://data.gov.au/data/dataset/f71709a8-2eeb-4592-ad1f-443f7f520186/resource/e44e9729-30f5-4764-848e-f060f5099277/download/20260930_ttc_notifications.xlsx
+#> # Source:   https://data.gov.au/data/dataset/f71709a8-2eeb-4592-ad1f-443f7f520186/resource/e44e9729-30f5-4764-848e-f060f5099277/download/20261130-ttc_notifications.xlsx
 #> # Licence:  CC BY 3.0 AU
-#> # Retrieved: 2026-11-01 14:04 UTC 
-#> # SHA-256:  ab2535ca4c4f7d76...
+#> # Retrieved: 2026-12-12 15:51 UTC 
+#> # SHA-256:  8654e9cdbbb4caa5...
 #> # Rows: 6  Cols: 9
 #> 
 #>                   signatory_name         abn business_size

@@ -2,6 +2,8 @@
 
 ## ato 0.1.2
 
+CRAN release: 2026-11-01
+
 Data-correctness release. The three reference tables bundled for
 deflating, per-capita conversion and reconciliation did not match the
 sources they cited. Each is now built by a script in `data-raw/` from

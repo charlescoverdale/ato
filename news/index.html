@@ -41,7 +41,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.1.2" id="ato-012">ato 0.1.2<a class="anchor" aria-label="anchor" href="#ato-012"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.1.2" id="ato-012">ato 0.1.2<a class="anchor" aria-label="anchor" href="#ato-012"></a></h2><p class="text-muted">CRAN release: 2026-11-01</p>
 <p>Data-correctness release. The three reference tables bundled for deflating, per-capita conversion and reconciliation did not match the sources they cited. Each is now built by a script in <code>data-raw/</code> from the published source, and covers more years.</p>
 <ul><li><p><strong>CPI</strong> (<code><a href="../reference/ato_deflate.html">ato_deflate()</a></code>): the bundled financial-year CPI was not the ABS series. 2011-12, the stated base, read 99.2 rather than 100, and 2022-23 read 132.9 against the ABS’s 131.4, so real-terms conversions were off by up to about 1.5 per cent (more before 2000). It is now the mean of the four quarterly All groups CPI index numbers (weighted average of eight capital cities) from the ABS Data API, referenced to 2011-12 = 100, and runs to 2025-26 (previously 2023-24).</p></li>
 <li><p><strong>Population</strong> (<code><a href="../reference/ato_per_capita.html">ato_per_capita()</a></code>): estimated resident population is now the ABS’s current series, which includes the revisions after the 2021 Census; several years moved by 30,000 to 70,000 people. It runs to June 2025 (previously June 2024).</p></li>
