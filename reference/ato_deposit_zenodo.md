@@ -95,7 +95,7 @@ try({
   )
 })
 #> ✔ Dry run: payload built, manifest staged at
-#>   /tmp/RtmpfZdeiP/ato_manifest_20261212_155045.csv.
+#>   /tmp/Rtmppm1P6R/ato_manifest_20261212_163352.csv.
 #> ℹ Call with `upload = TRUE` to deposit to Zenodo.
 # }
 ```
