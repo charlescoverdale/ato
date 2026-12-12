@@ -2,7 +2,8 @@ Package: ato
 Title: Download and Tidy Australian Taxation Office Data
 Version: 0.1.2
 Authors@R:
-    person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"))
+    person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
+      comment = c(ORCID = "0009-0005-0405-6153"))
 Description: Fetch Australian Taxation Office (ATO) Taxation
     Statistics and related datasets via the data.gov.au Comprehensive
     Knowledge Archive Network ('CKAN') API
