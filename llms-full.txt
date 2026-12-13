@@ -435,7 +435,12 @@ options(op)
 
 **Excise and fuel tax credit rates and clearances**
 
-Returns ATO excise data, covering four sub-releases: beer : beer clearances summary (volumes by product class) spirits : spirits and other excisable beverages clearances excise_rates : historical excise rate schedule (all excise categories, quarterly indexed rates) ftc_rates : historical Fuel Tax Credit rates
+Returns ATO excise data, covering four sub-releases:
+
+- beer : beer clearances summary (volumes by product class)
+- spirits : spirits and other excisable beverages clearances
+- excise_rates : historical excise rate schedule (all excise categories, quarterly indexed rates)
+- ftc_rates : historical Fuel Tax Credit rates
 
 **Usage**
 
@@ -597,7 +602,11 @@ ato_harmonise(df)
 
 **Study and Training Support Loan data (HELP, AASL, VSL)**
 
-Returns aggregate statistics on Australia's three main education-loan schemes: HELP (Higher Education Loan Program, ~3m borrowers, AUD 80bn+ outstanding debt) AASL (Australian Apprenticeship Support Loans, previously Trade Support Loans) VSL (VET Student Loans, vocational education loans)
+Returns aggregate statistics on Australia's three main education-loan schemes:
+
+- HELP (Higher Education Loan Program, ~3m borrowers, AUD 80bn+ outstanding debt)
+- AASL (Australian Apprenticeship Support Loans, previously Trade Support Loans)
+- VSL (VET Student Loans, vocational education loans)
 
 **Usage**
 
@@ -630,7 +639,11 @@ options(op)
 
 **Individual Taxation Statistics snapshot**
 
-Returns the Individuals Table 1 snapshot: aggregate counts, total income, taxable income, tax payable, and deductions across all individual returns (roughly 14 million per year). The snapshot is the headline table; for finer cuts use the dedicated functions: `ato_individuals_postcode()` for geographic breakdowns, `ato_individuals_occupation()` for occupation × sex × income-range detail, or `ato_download()` with a custom `pattern` for specific Tables 2 to 27 (age, sex, state, industry, source of income, deductions, offsets, CGT, non-residents).
+Returns the Individuals Table 1 snapshot: aggregate counts, total income, taxable income, tax payable, and deductions across all individual returns (roughly 14 million per year). The snapshot is the headline table; for finer cuts use the dedicated functions:
+
+- `ato_individuals_postcode()` for geographic breakdowns,
+- `ato_individuals_occupation()` for occupation × sex × income-range detail, or
+- `ato_download()` with a custom `pattern` for specific Tables 2 to 27 (age, sex, state, industry, source of income, deductions, offsets, CGT, non-residents).
 
 **Usage**
 
@@ -1074,7 +1087,15 @@ ato_meta(x)
 
 **Returns**
 
-A list with elements: `id`: CKAN package slug `title`: human-readable title `notes`: dataset description (truncated to 400 chars) `licence`: licence title `metadata_modified`: ISO timestamp of last CKAN update `n_resources`: number of downloadable files `resource_urls`: character vector of all resource URLs
+A list with elements:
+
+- `id`: CKAN package slug
+- `title`: human-readable title
+- `notes`: dataset description (truncated to 400 chars)
+- `licence`: licence title
+- `metadata_modified`: ISO timestamp of last CKAN update
+- `n_resources`: number of downloadable files
+- `resource_urls`: character vector of all resource URLs
 
 **Example**
 
