@@ -52,11 +52,14 @@ try({
   cat <- ato_catalog()
   head(cat[, c("id", "title", "licence")])
 })
-#> Waiting 4s for retry backoff ■■■■■■■■■                       
-#> Waiting 4s for retry backoff ■■■■■■■■■■■                     
-#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Error in ato_ckan_search(q = q, rows = 200L) : 
-#>   CKAN search failed (HTTP 503).
+#> # ato_tbl: ATO data
+#> # Source:   https://data.gov.au
+#> # Licence:  CC BY 2.5 AU
+#> # Retrieved: - 
+#> # Rows: 0  Cols: 3
+#> 
+#> [1] id      title   licence
+#> <0 rows> (or 0-length row.names)
 options(op)
 # }
 ```

@@ -76,7 +76,8 @@ Other specialist:
 op <- options(ato.cache_dir = tempdir())
 try(head(ato_fuel_tax_credits(year = "latest", by = "industry")))
 #> Error in ato_ts_package_id(year) : 
-#>   Could not find any Taxation Statistics packages.
+#>   data.gov.au search returned no ATO Taxation Statistics packages.
+#> ℹ data.gov.au may be temporarily unavailable; try again later.
 options(op)
 # }
 ```
