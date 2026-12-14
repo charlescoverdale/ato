@@ -110,12 +110,22 @@ test_that("ato_find_col still warns when nothing matches", {
 # default on 27 exported functions; in 0.1.0 it errored for every
 # one of them and no test noticed, because every live test pinned an
 # explicit year and sat behind an opt-in gate.
+#
+# It skips, rather than fails, when data.gov.au itself is down
+# (an `ato_unavailable` error), so an outage does not turn CI red.
+# A catalogue that answers but has no taxation-statistics-YYYY-YY
+# release still fails: that is the renamed-release case it guards.
 
 test_that("year = 'latest' resolves to a well-formed release slug", {
   skip_on_cran()
   skip_if_offline()
 
-  id <- ato:::ato_ts_package_id("latest")
+  id <- tryCatch(
+    ato:::ato_ts_package_id("latest"),
+    ato_unavailable = function(e) {
+      skip(paste("data.gov.au unavailable:", conditionMessage(e)))
+    }
+  )
   expect_match(id, "^taxation-statistics-[0-9]{4}-[0-9]{2}$")
 
   # Must be a real release, not a stale hardcoded fallback.

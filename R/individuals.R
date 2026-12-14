@@ -4,10 +4,25 @@
 ato_ts_package_id <- function(year) {
   if (identical(year, "latest")) {
     result <- ato_ckan_search(q = "taxation-statistics", rows = 50L)
-    ids <- vapply(result$results, function(p) p$name %||% "", character(1))
-    ids <- ids[grepl("^taxation-statistics-[0-9]{4}-[0-9]{2}$", ids)]
+    all_ids <- vapply(result$results %||% list(),
+                      function(p) p$name %||% "", character(1))
+    if (length(all_ids) == 0L) {
+      # The ATO has dozens of Taxation Statistics packages on data.gov.au.
+      # A search that returns nothing at all means the catalogue's search
+      # index is down, not that the releases have gone.
+      ato_abort_unavailable(
+        "data.gov.au search returned no ATO Taxation Statistics packages."
+      )
+    }
+    ids <- all_ids[grepl("^taxation-statistics-[0-9]{4}-[0-9]{2}$", all_ids)]
     if (length(ids) == 0L) {
-      cli::cli_abort("Could not find any Taxation Statistics packages.")
+      cli::cli_abort(c(
+        "Could not find any Taxation Statistics packages.",
+        "i" = "data.gov.au returned {length(all_ids)} package{?s}, none \\
+               named {.val taxation-statistics-YYYY-YY}; the ATO may have \\
+               renamed its releases.",
+        "i" = "Pass an explicit {.arg year} such as {.val 2023-24}."
+      ))
     }
     ids <- sort(ids, decreasing = TRUE)
     return(ids[1L])

@@ -6,6 +6,42 @@ CKAN_BASE <- "https://data.gov.au/data/api/3/action"
 #' @noRd
 ATO_ORG <- "australiantaxationoffice"
 
+#' Signal that data.gov.au could not serve a request
+#'
+#' Errors of class `ato_unavailable` mean the service failed (no
+#' connection, a timeout, a non-200 status, or a search index that
+#' returns nothing), as opposed to a dataset that does not exist
+#' (class `ato_not_found`). Callers that fall back on a missing
+#' dataset re-raise these instead, so an outage is never reported as
+#' a renamed or unpublished release.
+#'
+#' @param message Message for [cli::cli_abort()], interpolated in the
+#'   caller's environment.
+#' @param ... Passed to [cli::cli_abort()] (e.g. `parent`).
+#' @noRd
+ato_abort_unavailable <- function(message, ..., .envir = parent.frame()) {
+  cli::cli_abort(
+    c(message,
+      "i" = "data.gov.au may be temporarily unavailable; try again later."),
+    class = "ato_unavailable", ..., .envir = .envir
+  )
+}
+
+#' Perform a data.gov.au API request
+#'
+#' `ato_request()` turns off httr2's HTTP-status errors, so the only
+#' error left is a transport failure (no connection, or a timeout).
+#' Those become `ato_unavailable`.
+#' @noRd
+ato_ckan_perform <- function(req) {
+  tryCatch(
+    httr2::req_perform(req),
+    httr2_failure = function(e) {
+      ato_abort_unavailable("Could not reach data.gov.au.", parent = e)
+    }
+  )
+}
+
 #' Query the CKAN package_search endpoint for ATO packages
 #'
 #' The org filter and the caller's query terms are joined with a
@@ -28,10 +64,10 @@ ato_ckan_search_url <- function(q = NULL, rows = 200L) {
 #' @noRd
 ato_ckan_search <- function(q = NULL, rows = 200L) {
   url <- ato_ckan_search_url(q = q, rows = rows)
-  resp <- ato_request(url) |>
-    httr2::req_perform()
-  if (httr2::resp_status(resp) != 200L) {
-    cli::cli_abort("CKAN search failed (HTTP {httr2::resp_status(resp)}).")
+  resp <- ato_ckan_perform(ato_request(url))
+  status <- httr2::resp_status(resp)
+  if (status != 200L) {
+    ato_abort_unavailable("data.gov.au search returned HTTP {status}.")
   }
   body <- httr2::resp_body_string(resp)
   parsed <- jsonlite::fromJSON(body, simplifyVector = FALSE)
@@ -46,20 +82,18 @@ ato_ckan_search <- function(q = NULL, rows = 200L) {
 ato_ckan_package <- function(id) {
   url <- sprintf("%s/package_show?id=%s",
                  CKAN_BASE, utils::URLencode(id, reserved = TRUE))
-  resp <- ato_request(url) |>
-    httr2::req_perform()
+  resp <- ato_ckan_perform(ato_request(url))
   status <- httr2::resp_status(resp)
   if (status == 404L) {
-    cli::cli_abort("Package not found: {.val {id}}.")
+    cli::cli_abort("Package not found: {.val {id}}.", class = "ato_not_found")
   }
   if (status != 200L) {
     # Only a 404 means the package does not exist. Anything else (a 5xx
     # or gateway timeout while data.gov.au is degraded) was reported as
     # "Package not found", which sent users looking for a renamed dataset.
-    cli::cli_abort(c(
-      "data.gov.au returned HTTP {status} for package {.val {id}}.",
-      "i" = "The service may be temporarily unavailable; try again later."
-    ))
+    ato_abort_unavailable(
+      "data.gov.au returned HTTP {status} for package {.val {id}}."
+    )
   }
   body <- httr2::resp_body_string(resp)
   parsed <- jsonlite::fromJSON(body, simplifyVector = FALSE)

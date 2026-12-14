@@ -31,7 +31,11 @@ ato_compliance <- function(year = "latest",
   metric <- match.arg(metric)
   results <- tryCatch(
     ato_ckan_search(q = "compliance OR annual-report", rows = 50L),
-    error = function(e) list(results = list())
+    error = function(e) {
+      # An outage is not a missing dataset: report it as such.
+      if (inherits(e, "ato_unavailable")) stop(e)
+      list(results = list())
+    }
   )
   pattern <- switch(metric,
     overview = "compliance.*overview|annual.report",

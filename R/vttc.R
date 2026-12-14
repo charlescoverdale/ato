@@ -40,6 +40,9 @@ ato_vttc <- function(year = "latest") {
     ato_ckan_package(ATO_PACKAGE_IDS$vttc)
     ATO_PACKAGE_IDS$vttc
   }, error = function(e) {
+    # An outage is not a renamed package: only fall back to a search
+    # when the lookup failed for another reason.
+    if (inherits(e, "ato_unavailable")) stop(e)
     result   <- ato_ckan_search(q = "voluntary tax transparency", rows = 10L)
     pkgs     <- result$results
     ids      <- vapply(pkgs, function(p) p$name %||% "", character(1))

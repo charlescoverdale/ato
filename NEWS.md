@@ -6,6 +6,17 @@
   response, so a server error or gateway timeout while data.gov.au was
   degraded looked like a renamed dataset. Only a 404 now gives that
   message; other statuses report the HTTP status and suggest retrying.
+* The same applies to every lookup that falls back when a dataset is
+  missing. On 2026-12-14 `year = "latest"` failed with "Could not find
+  any Taxation Statistics packages" while data.gov.au was down, and
+  `ato_tax_expenditures()`, `ato_compliance()` and `ato_vttc()` caught
+  any search failure and reported the dataset as not published. An
+  outage (no connection, a timeout, a non-200 status, or a search that
+  returns nothing at all) now gives an error saying data.gov.au may be
+  temporarily unavailable, with class `ato_unavailable`; a missing
+  package has class `ato_not_found`. When the catalogue answers but has
+  no `taxation-statistics-YYYY-YY` release, the error now says the ATO
+  may have renamed its releases.
 * Requests no longer hang for many minutes while data.gov.au is degraded.
   Retries honoured any `Retry-After` header in full, and one
   `ato_rdti()` call ran for over 30 minutes on 2026-12-14. Waits between

@@ -41,7 +41,11 @@
 ato_tax_expenditures <- function(year = "latest") {
   results <- tryCatch(
     ato_ckan_search(q = "tax-expenditure", rows = 20L),
-    error = function(e) list(results = list())
+    error = function(e) {
+      # An outage is not a missing dataset: report it as such.
+      if (inherits(e, "ato_unavailable")) stop(e)
+      list(results = list())
+    }
   )
   hit <- NULL
   if (!is.null(results$results) && length(results$results) > 0L) {
