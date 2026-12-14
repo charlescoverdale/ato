@@ -52,26 +52,11 @@ try({
   cat <- ato_catalog()
   head(cat[, c("id", "title", "licence")])
 })
-#> # ato_tbl: ATO data
-#> # Source:   https://data.gov.au
-#> # Licence:  CC BY 2.5 AU
-#> # Retrieved: - 
-#> # Rows: 6  Cols: 3
-#> 
-#>                                     id                                title
-#> 1                 ad-hoc-data-requests                Ad-hoc requested data
-#> 2          ato-business-industry-codes          ATO Business Industry codes
-#> 3 ato-salary-and-wage-occupation-codes ATO Salary and Wage Occupation Codes
-#> 4                  australian-tax-gaps                  Australian Tax Gaps
-#> 5               corporate-transparency           Corporate Tax Transparency
-#> 6                          excise-data                          Excise data
-#>                                      licence
-#> 1 Creative Commons Attribution 3.0 Australia
-#> 2 Creative Commons Attribution 2.5 Australia
-#> 3 Creative Commons Attribution 2.5 Australia
-#> 4 Creative Commons Attribution 2.5 Australia
-#> 5 Creative Commons Attribution 3.0 Australia
-#> 6 Creative Commons Attribution 2.5 Australia
+#> Waiting 4s for retry backoff ■■■■■■■■■                       
+#> Waiting 4s for retry backoff ■■■■■■■■■■■                     
+#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
+#> Error in ato_ckan_search(q = q, rows = 200L) : 
+#>   CKAN search failed (HTTP 503).
 options(op)
 # }
 ```

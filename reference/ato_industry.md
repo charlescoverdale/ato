@@ -50,10 +50,13 @@ try({
                     anzsic = "manufacturing")
   head(i)
 })
+#> ℹ Downloading <https://data.gov.au/data/dataset/03326c3f-c0d3-4af4-afc7-c6ccc0a…
+#> ✔ Downloading <https://data.gov.au/data/dataset/03326c3f-c0d3-4af4-afc7-c6ccc0a…
+#> 
 #> # ato_tbl: ATO industry 2022-23 (company)
 #> # Source:   https://data.gov.au/data/organization/australiantaxationoffice
 #> # Licence:  CC BY 2.5 AU
-#> # Retrieved: 2026-12-13 12:26 UTC 
+#> # Retrieved: 2026-12-14 03:03 UTC 
 #> # Snapshot: 2026-04-24
 #> # Rows: 6  Cols: 252
 #> 

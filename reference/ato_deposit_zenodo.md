@@ -94,8 +94,10 @@ try({
   upload = FALSE
   )
 })
+#> Warning: Session manifest is empty.
+#> ℹ Fetch some datasets (e.g. `ato_individuals()`) first.
 #> ✔ Dry run: payload built, manifest staged at
-#>   /tmp/Rtmp9WrF9f/ato_manifest_20261213_122628.csv.
+#>   /tmp/RtmpGgvoIu/ato_manifest_20261214_030239.csv.
 #> ℹ Call with `upload = TRUE` to deposit to Zenodo.
 # }
 ```

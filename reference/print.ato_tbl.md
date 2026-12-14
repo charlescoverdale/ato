@@ -35,7 +35,7 @@ print(x)
 #> # ato_tbl: Demo
 #> # Source:   https://data.gov.au
 #> # Licence:  CC BY 2.5 AU
-#> # Retrieved: 2026-12-13 12:27 UTC 
+#> # Retrieved: 2026-12-14 03:04 UTC 
 #> # Rows: 1  Cols: 2
 #> 
 #>   postcode taxable_income

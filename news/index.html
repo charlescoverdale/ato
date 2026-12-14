@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ato</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.2.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,11 @@
       <small>Source: <a href="https://github.com/charlescoverdale/ato/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="ato-development-version">ato (development version)<a class="anchor" aria-label="anchor" href="#ato-development-version"></a></h2>
+<ul><li>A failed request to data.gov.au is no longer reported as a missing dataset. <code>ato_ckan_package()</code>, behind every function that reads a Taxation Statistics release, said “Package not found” for any non-200 response, so a server error or gateway timeout while data.gov.au was degraded looked like a renamed dataset. Only a 404 now gives that message; other statuses report the HTTP status and suggest retrying.</li>
+<li>Requests no longer hang for many minutes while data.gov.au is degraded. Retries honoured any <code>Retry-After</code> header in full, and one <code><a href="../reference/ato_rdti.html">ato_rdti()</a></code> call ran for over 30 minutes on 2026-12-14. Waits between retries are now capped at 60 seconds in total, and a connection that takes over 20 seconds to open is abandoned.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.2" id="ato-012">ato 0.1.2<a class="anchor" aria-label="anchor" href="#ato-012"></a></h2><p class="text-muted">CRAN release: 2026-11-01</p>
 <p>Data-correctness release. The three reference tables bundled for deflating, per-capita conversion and reconciliation did not match the sources they cited. Each is now built by a script in <code>data-raw/</code> from the published source, and covers more years.</p>

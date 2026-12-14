@@ -11,13 +11,14 @@ Source:
 [`inst/CITATION`](https://github.com/charlescoverdale/ato/blob/main/inst/CITATION)
 
 Coverdale, C. (2026). ato: Download and Tidy Australian Taxation Office
-Data. R package version 0.1.2. https://cran.r-project.org/package=ato
+Data. R package version 0.1.2.9000.
+https://cran.r-project.org/package=ato
 
     @Manual{,
       title = {ato: Download and Tidy Australian Taxation Office Data},
       author = {Charles Coverdale},
       year = {2026},
-      note = {R package version 0.1.2},
+      note = {R package version 0.1.2.9000},
       url = {https://cran.r-project.org/package=ato},
     }
 

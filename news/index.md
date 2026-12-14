@@ -1,5 +1,20 @@
 # Changelog
 
+## ato (development version)
+
+- A failed request to data.gov.au is no longer reported as a missing
+  dataset. `ato_ckan_package()`, behind every function that reads a
+  Taxation Statistics release, said “Package not found” for any non-200
+  response, so a server error or gateway timeout while data.gov.au was
+  degraded looked like a renamed dataset. Only a 404 now gives that
+  message; other statuses report the HTTP status and suggest retrying.
+- Requests no longer hang for many minutes while data.gov.au is
+  degraded. Retries honoured any `Retry-After` header in full, and one
+  [`ato_rdti()`](https://charlescoverdale.github.io/ato/reference/ato_rdti.md)
+  call ran for over 30 minutes on 2026-12-14. Waits between retries are
+  now capped at 60 seconds in total, and a connection that takes over 20
+  seconds to open is abandoned.
+
 ## ato 0.1.2
 
 CRAN release: 2026-11-01
