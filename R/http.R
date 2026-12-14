@@ -12,7 +12,12 @@ ato_request <- function(url, timeout = 120) {
     httr2::req_user_agent(ato_user_agent()) |>
     httr2::req_throttle(rate = 5 / 10) |>
     httr2::req_timeout(timeout) |>
-    httr2::req_retry(max_tries = 3) |>
+    # Abort a connection that takes over 20 seconds to open. Cap the time
+    # spent waiting between retries at 60 seconds: httr2 otherwise honours
+    # any Retry-After header in full, so a degraded data.gov.au held one
+    # call for over half an hour on 2026-12-14.
+    httr2::req_options(connecttimeout = 20L) |>
+    httr2::req_retry(max_tries = 3, max_seconds = 60) |>
     httr2::req_error(is_error = function(r) FALSE)
 }
 

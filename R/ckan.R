@@ -48,8 +48,18 @@ ato_ckan_package <- function(id) {
                  CKAN_BASE, utils::URLencode(id, reserved = TRUE))
   resp <- ato_request(url) |>
     httr2::req_perform()
-  if (httr2::resp_status(resp) != 200L) {
+  status <- httr2::resp_status(resp)
+  if (status == 404L) {
     cli::cli_abort("Package not found: {.val {id}}.")
+  }
+  if (status != 200L) {
+    # Only a 404 means the package does not exist. Anything else (a 5xx
+    # or gateway timeout while data.gov.au is degraded) was reported as
+    # "Package not found", which sent users looking for a renamed dataset.
+    cli::cli_abort(c(
+      "data.gov.au returned HTTP {status} for package {.val {id}}.",
+      "i" = "The service may be temporarily unavailable; try again later."
+    ))
   }
   body <- httr2::resp_body_string(resp)
   parsed <- jsonlite::fromJSON(body, simplifyVector = FALSE)

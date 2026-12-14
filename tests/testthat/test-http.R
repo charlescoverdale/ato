@@ -29,3 +29,10 @@ test_that("ato_download_cached reuses existing cached file", {
   got <- ato:::ato_download_cached(url)
   expect_equal(normalizePath(got), normalizePath(fake))
 })
+
+test_that("ato_request caps connect time and retry waits", {
+  req <- ato:::ato_request("https://data.gov.au")
+  expect_equal(req$options$connecttimeout, 20L)
+  expect_equal(req$policies$retry_max_wait, 60)
+  expect_equal(req$policies$retry_max_tries, 3)
+})

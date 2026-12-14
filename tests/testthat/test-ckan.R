@@ -20,3 +20,19 @@ test_that("ato_catalog returns an ato_tbl with expected columns", {
   expect_true(all(c("id", "title", "licence") %in% names(cat)))
   expect_gt(nrow(cat), 20L)
 })
+
+test_that("ato_ckan_package reports a server error, not a missing package", {
+  local_mocked_bindings(
+    req_perform = function(req, ...) httr2::response(status_code = 503L),
+    .package = "httr2"
+  )
+  expect_error(ato:::ato_ckan_package("some-id"), "HTTP 503")
+})
+
+test_that("ato_ckan_package reports a 404 as a missing package", {
+  local_mocked_bindings(
+    req_perform = function(req, ...) httr2::response(status_code = 404L),
+    .package = "httr2"
+  )
+  expect_error(ato:::ato_ckan_package("some-id"), "Package not found")
+})
