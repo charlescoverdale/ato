@@ -1,0 +1,66 @@
+# ato
+
+> Fetch Australian Taxation Office (ATO) Taxation Statistics and related datasets via the data.gov.au Comprehensive Knowledge Archive Network ('CKAN') API. Install with `install.packages("ato")`.
+
+Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/ato/main/llms-full.txt
+
+Version: 0.1.2.9000. License: MIT.
+
+## Functions
+
+- [`ato_cache_info()`](https://charlescoverdale.github.io/ato/reference/ato_cache_info.html): Inspect the local ato cache
+- [`ato_catalog()`](https://charlescoverdale.github.io/ato/reference/ato_catalog.html): ATO dataset catalogue
+- [`ato_charities()`](https://charlescoverdale.github.io/ato/reference/ato_charities.html): Charity and deductible gift recipient data
+- [`ato_cite()`](https://charlescoverdale.github.io/ato/reference/ato_cite.html): Cite an ato_tbl (or URL) in BibTeX and plain-text form
+- [`ato_clear_cache()`](https://charlescoverdale.github.io/ato/reference/ato_clear_cache.html): Clear the ato cache
+- [`ato_companies()`](https://charlescoverdale.github.io/ato/reference/ato_companies.html): Company Taxation Statistics
+- [`ato_compliance()`](https://charlescoverdale.github.io/ato/reference/ato_compliance.html): ATO compliance program outcomes
+- [`ato_crosswalk()`](https://charlescoverdale.github.io/ato/reference/ato_crosswalk.html): Load a bundled ATO crosswalk table
+- [`ato_deflate()`](https://charlescoverdale.github.io/ato/reference/ato_deflate.html): Deflate nominal AUD to real AUD
+- [`ato_deposit_zenodo()`](https://charlescoverdale.github.io/ato/reference/ato_deposit_zenodo.html): Prepare a Zenodo deposit payload for the session manifest
+- [`ato_division293()`](https://charlescoverdale.github.io/ato/reference/ato_division293.html): Division 293 tax assessments (high-income super contributions)
+- [`ato_download()`](https://charlescoverdale.github.io/ato/reference/ato_download.html): Download a resource from an ATO dataset
+- [`ato_excise()`](https://charlescoverdale.github.io/ato/reference/ato_excise.html): Excise and fuel tax credit rates and clearances
+- [`ato_fbt()`](https://charlescoverdale.github.io/ato/reference/ato_fbt.html): Fringe Benefits Tax statistics
+- [`ato_fuel_tax_credits()`](https://charlescoverdale.github.io/ato/reference/ato_fuel_tax_credits.html): Fuel Tax Credits by industry and claim period
+- [`ato_gst()`](https://charlescoverdale.github.io/ato/reference/ato_gst.html): GST and activity statement ratios
+- [`ato_harmonise()`](https://charlescoverdale.github.io/ato/reference/ato_harmonise.html): Harmonise column names in a multi-year ATO panel
+- [`ato_help()`](https://charlescoverdale.github.io/ato/reference/ato_help.html): Study and Training Support Loan data (HELP, AASL, VSL)
+- [`ato_individuals()`](https://charlescoverdale.github.io/ato/reference/ato_individuals.html): Individual Taxation Statistics snapshot
+- [`ato_individuals_age()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_age.html): Individual tax data by age range
+- [`ato_individuals_occupation()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_occupation.html): Individual tax data by occupation
+- [`ato_individuals_postcode()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_postcode.html): Individual tax data by postcode
+- [`ato_individuals_sex()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_sex.html): Individual tax data by sex
+- [`ato_individuals_state()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_state.html): Individual tax data by state or territory
+- [`ato_industry()`](https://charlescoverdale.github.io/ato/reference/ato_industry.html): Industry aggregates across entity types
+- [`ato_international()`](https://charlescoverdale.github.io/ato/reference/ato_international.html): OECD Revenue Statistics comparison
+- [`ato_irpd()`](https://charlescoverdale.github.io/ato/reference/ato_irpd.html): International Related Party Dealings (IRPD)
+- [`ato_manifest()`](https://charlescoverdale.github.io/ato/reference/ato_manifest.html): Return the session manifest of fetched ATO datasets
+- [`ato_manifest_clear()`](https://charlescoverdale.github.io/ato/reference/ato_manifest_clear.html): Clear the session manifest
+- [`ato_manifest_write()`](https://charlescoverdale.github.io/ato/reference/ato_manifest_write.html): Write the session manifest to a file
+- [`ato_medicare_levy()`](https://charlescoverdale.github.io/ato/reference/ato_medicare_levy.html): Medicare Levy and Medicare Levy Surcharge
+- [`ato_meta()`](https://charlescoverdale.github.io/ato/reference/ato_meta.html): Fetch CKAN metadata for an ATO dataset
+- [`ato_payg()`](https://charlescoverdale.github.io/ato/reference/ato_payg.html): PAYG withholding data
+- [`ato_per_capita()`](https://charlescoverdale.github.io/ato/reference/ato_per_capita.html): Express an aggregate per capita using ABS ERP
+- [`ato_prrt()`](https://charlescoverdale.github.io/ato/reference/ato_prrt.html): Petroleum Resource Rent Tax (PRRT) annual data
+- [`ato_rba()`](https://charlescoverdale.github.io/ato/reference/ato_rba.html): RBA Commonwealth receipts (H1 statistical table)
+- [`ato_rdti()`](https://charlescoverdale.github.io/ato/reference/ato_rdti.html): R&D Tax Incentive claimants
+- [`ato_reconcile()`](https://charlescoverdale.github.io/ato/reference/ato_reconcile.html): Reconcile an aggregate against Commonwealth budget totals
+- [`ato_schema_map()`](https://charlescoverdale.github.io/ato/reference/ato_schema_map.html): Print the ATO -> taxstats schema map
+- [`ato_sha256()`](https://charlescoverdale.github.io/ato/reference/ato_sha256.html): Compute the SHA-256 digest of a file
+- [`ato_sme_benchmarks()`](https://charlescoverdale.github.io/ato/reference/ato_sme_benchmarks.html): Small Business Benchmarks
+- [`ato_snapshot()`](https://charlescoverdale.github.io/ato/reference/ato_snapshot.html): Pin or inspect the session snapshot date
+- [`ato_state_tax()`](https://charlescoverdale.github.io/ato/reference/ato_state_tax.html): State and territory tax revenue (ABS 5506.0)
+- [`ato_super_funds()`](https://charlescoverdale.github.io/ato/reference/ato_super_funds.html): Superannuation fund aggregates
+- [`ato_tax_expenditures()`](https://charlescoverdale.github.io/ato/reference/ato_tax_expenditures.html): Tax Expenditures and Insights Statement (TEIS)
+- [`ato_tax_gaps()`](https://charlescoverdale.github.io/ato/reference/ato_tax_gaps.html): Australian tax gaps estimates
+- [`ato_to_taxstats()`](https://charlescoverdale.github.io/ato/reference/ato_to_taxstats.html): Remap an ato_tbl to the taxstats microdata column schema
+- [`ato_top_taxpayers()`](https://charlescoverdale.github.io/ato/reference/ato_top_taxpayers.html): Corporate Tax Transparency
+- [`ato_vttc()`](https://charlescoverdale.github.io/ato/reference/ato_vttc.html): Voluntary Tax Transparency Code disclosures
+- [`ato_whm()`](https://charlescoverdale.github.io/ato/reference/ato_whm.html): Working Holiday Maker tax data (not available)
+
+## Documentation
+
+- [Full reference](https://charlescoverdale.github.io/ato/reference/)
+- [GitHub](https://github.com/charlescoverdale/ato)
+- [CRAN](https://CRAN.R-project.org/package=ato)

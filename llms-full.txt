@@ -1,8 +1,8 @@
 # ato: full API reference
 
-> Fetch Australian Taxation Office (ATO) Taxation Statistics and related datasets via the data.
+> Fetch Australian Taxation Office (ATO) Taxation Statistics and related datasets via the data.gov.au Comprehensive Knowledge Archive Network ('CKAN') API.
 
-- Version: 0.1.2
+- Version: 0.1.2.9000
 - Install: `install.packages("ato")`
 - CRAN: https://CRAN.R-project.org/package=ato
 - GitHub: https://github.com/charlescoverdale/ato
