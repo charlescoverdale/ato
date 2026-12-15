@@ -132,31 +132,12 @@ underlying the IRPD dataset.</p>
 <span class="r-in"><span>  <span class="va">by_jurisdiction</span> <span class="op">&lt;-</span> <span class="fu">ato_irpd</span><span class="op">(</span>year <span class="op">=</span> <span class="st">"2023-24"</span>, table <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">by_jurisdiction</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/cee66e72-94aa-436a-b4ed-b186204</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/cee66e72-94aa-436a-b4ed-b186204</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # ato_tbl: ATO IRPD 2023-24 (Table 2)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # Source:   https://data.gov.au/data/dataset/cee66e72-94aa-436a-b4ed-b186204a443a/resource/cd82e606-3131-49d3-962e-5d18ad83f748/download/table_2_irpds_by_jurisdiction_2017-2024.xlsx</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # Licence:  CC BY 2.5 AU</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # Retrieved: 2026-12-15 02:24 UTC </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # Snapshot: 2026-04-24</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # SHA-256:  b41894d320ec379c...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # Rows: 6  Cols: 6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   country_jurisdiction income_year expenditure1no expenditure revenue1_no</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1              Algeria     2017–18              5      356004           6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2              Algeria     2023–24              5       43233           5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3               Angola     2016–17              9    14497346          22</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4               Angola     2017–18              9     2742601          15</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5               Angola     2018–19             10     6445177          19</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6               Angola     2019–20             10     2867773          16</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    revenue</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   776186</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    98159</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 21043038</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 13511348</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 12134017</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 16249781</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 4s for retry backoff <span style="color: #00BB00;">■■■■■■■■■                       </span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 4s for retry backoff <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  </span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in ato_ckan_package(package_id) : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   data.gov.au returned HTTP 503 for package</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">"international-related-party-dealings"</span>.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> data.gov.au may be temporarily unavailable; try again later.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>

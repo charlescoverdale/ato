@@ -76,38 +76,13 @@ try({
   help <- ato_help(scheme = "help")
   head(help)
 })
-#> ℹ Downloading <https://data.gov.au/data/dataset/ce4c58ec-c930-4a05-8a37-f244d96…
-#> ✔ Downloading <https://data.gov.au/data/dataset/ce4c58ec-c930-4a05-8a37-f244d96…
-#> 
-#> # ato_tbl: ATO HELP statistics
-#> # Source:   https://data.gov.au/data/dataset/ce4c58ec-c930-4a05-8a37-f244d960e5f8/resource/0661912a-d114-4155-8b42-63ab1417adea/download/help-statistics-2006-2026.xlsx
-#> # Licence:  CC BY 2.5 AU
-#> # Retrieved: 2026-12-15 02:23 UTC 
-#> # Snapshot: 2026-04-24
-#> # SHA-256:  6cb74de28e740e15...
-#> # Rows: 6  Cols: 8
-#> 
-#>        year total_incurred_debt  indexation compulsory_repayments
-#> 1 2025 - 26        133258788821 22986691219           56975378176
-#> 2 2024 - 25        125251399147 21763364029           52074318471
-#> 3 2023 - 24        117375745777 22738937830           47159248822
-#> 4 2022 - 23        110986721147 19414461563           42268924994
-#> 5 2021 - 22        104208138430 14626155953           37502763659
-#> 6 2020 - 21         96045556864 12095461165           33341893327
-#>   voluntary_repayments_made_no voluntary_repayments
-#> 1                     10212852          13023913827
-#> 2                      9171881          11822045033
-#> 3                      8083651          10829889333
-#> 4                      6713781           8866027613
-#> 5                      5213288           5965448979
-#> 6                      4443015           5185902618
-#>   bonus_on_voluntary_repayments value_of_debts_writen_off
-#> 1                     342172307                 239178824
-#> 2                     342171959                 238859490
-#> 3                     342171864                 240857626
-#> 4                     342171864                 234307019
-#> 5                     342172108                 227504659
-#> 6                     342171567                 167630700
+#> Waiting 4s for retry backoff ■■■■■■■■■■                      
+#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■        
+#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 
+#> Error in ato_ckan_package(package_id) : 
+#>   data.gov.au returned HTTP 503 for package
+#> "higher-education-loan-program-help".
+#> ℹ data.gov.au may be temporarily unavailable; try again later.
 options(op)
 # }
 ```

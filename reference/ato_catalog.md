@@ -52,16 +52,12 @@ try({
   cat <- ato_catalog()
   head(cat[, c("id", "title", "licence")])
 })
-#> # ato_tbl: ATO data
-#> # Source:   https://data.gov.au
-#> # Licence:  CC BY 2.5 AU
-#> # Retrieved: - 
-#> # Rows: 1  Cols: 3
-#> 
-#>                                  id                             title
-#> 1 self-managed-superannuation-funds Self Managed Superannuation Funds
-#>                                      licence
-#> 1 Creative Commons Attribution 2.5 Australia
+#> Waiting 4s for retry backoff ■■■■■■■■■                       
+#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■       
+#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
+#> Error in ato_ckan_search(q = q, rows = 200L) : 
+#>   data.gov.au search returned HTTP 503.
+#> ℹ data.gov.au may be temporarily unavailable; try again later.
 options(op)
 # }
 ```

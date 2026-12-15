@@ -75,10 +75,11 @@ Other specialist:
 # \donttest{
 op <- options(ato.cache_dir = tempdir())
 try(head(ato_fuel_tax_credits(year = "latest", by = "industry")))
-#> Error in ato_ts_package_id(year) : 
-#>   data.gov.au search returned no ATO Taxation Statistics packages.
-#> ℹ Pass an explicit `year` such as "2023-24"; releases can often still be read
-#>   by name when the search index is down.
+#> Waiting 4s for retry backoff ■■■■■■■■■                       
+#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■                 
+#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
+#> Error in ato_ckan_search(q = "taxation-statistics", rows = 50L) : 
+#>   data.gov.au search returned HTTP 503.
 #> ℹ data.gov.au may be temporarily unavailable; try again later.
 options(op)
 # }
