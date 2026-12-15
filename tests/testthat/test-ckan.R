@@ -87,7 +87,11 @@ test_that("year = 'latest' reports an empty search as an outage", {
     req_perform = function(req, ...) ckan_json_response(character(0)),
     .package = "httr2"
   )
-  expect_error(ato:::ato_ts_package_id("latest"), class = "ato_unavailable")
+  err <- expect_error(ato:::ato_ts_package_id("latest"),
+                      class = "ato_unavailable")
+  # The way round an empty search index is an explicit year.
+  expect_match(conditionMessage(err), "explicit")
+  expect_match(conditionMessage(err), "2023-24")
 })
 
 test_that("year = 'latest' reports missing release slugs as a rename", {

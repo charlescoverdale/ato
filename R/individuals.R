@@ -10,9 +10,16 @@ ato_ts_package_id <- function(year) {
       # The ATO has dozens of Taxation Statistics packages on data.gov.au.
       # A search that returns nothing at all means the catalogue's search
       # index is down, not that the releases have gone.
-      ato_abort_unavailable(
-        "data.gov.au search returned no ATO Taxation Statistics packages."
-      )
+      # Releases can still be read by name when only the search index is
+      # broken (as on 2026-12-15, when it listed one ATO package of dozens
+      # while taxation-statistics-2023-24 still opened directly), so point
+      # users at an explicit year.
+      ato_abort_unavailable(c(
+        "data.gov.au search returned no ATO Taxation Statistics packages.",
+        "i" = "Pass an explicit {.arg year} such as {.val 2023-24}; \\
+               releases can often still be read by name when the \\
+               search index is down."
+      ))
     }
     ids <- all_ids[grepl("^taxation-statistics-[0-9]{4}-[0-9]{2}$", all_ids)]
     if (length(ids) == 0L) {

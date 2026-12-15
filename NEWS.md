@@ -1,5 +1,10 @@
 # ato (development version)
 
+* When data.gov.au's search index is down, `year = "latest"` now says how
+  to carry on: pass an explicit year such as `"2023-24"`. On 2026-12-15
+  the index listed one ATO package of dozens while every Taxation
+  Statistics release still opened by name, so the error left users with
+  no way forward although their data was available.
 * A failed request to data.gov.au is no longer reported as a missing
   dataset. `ato_ckan_package()`, behind every function that reads a
   Taxation Statistics release, said "Package not found" for any non-200
