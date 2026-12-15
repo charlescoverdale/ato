@@ -25,7 +25,7 @@ Other configuration:
 op <- options(ato.cache_dir = tempdir())
 ato_cache_info()
 #> $dir
-#> [1] "/tmp/RtmpXC5Xzt"
+#> [1] "/tmp/RtmphBIVCD"
 #> 
 #> $n_files
 #> [1] 4
@@ -38,10 +38,10 @@ ato_cache_info()
 #> 
 #> $files
 #>                                     name size_bytes            modified
-#> 1                       file1c503960893c      40365 2026-12-14 20:24:20
-#> 2 bslib-212b6d9daf40e18d5f9f1b3279be9899       4096 2026-12-14 20:24:18
-#> 3                                downlit       4096 2026-12-14 20:24:20
-#> 4                       file1c50451987fd        434 2026-12-14 20:24:20
+#> 1                       file1c7966a7d9f1      40365 2026-12-15 02:23:38
+#> 2 bslib-212b6d9daf40e18d5f9f1b3279be9899       4096 2026-12-15 02:23:36
+#> 3                                downlit       4096 2026-12-15 02:23:39
+#> 4                        file1c79ff83de3        434 2026-12-15 02:23:39
 #> 
 options(op)
 # }

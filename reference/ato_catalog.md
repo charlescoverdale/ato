@@ -56,10 +56,12 @@ try({
 #> # Source:   https://data.gov.au
 #> # Licence:  CC BY 2.5 AU
 #> # Retrieved: - 
-#> # Rows: 0  Cols: 3
+#> # Rows: 1  Cols: 3
 #> 
-#> [1] id      title   licence
-#> <0 rows> (or 0-length row.names)
+#>                                  id                             title
+#> 1 self-managed-superannuation-funds Self Managed Superannuation Funds
+#>                                      licence
+#> 1 Creative Commons Attribution 2.5 Australia
 options(op)
 # }
 ```

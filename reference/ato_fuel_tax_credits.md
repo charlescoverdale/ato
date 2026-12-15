@@ -77,6 +77,8 @@ op <- options(ato.cache_dir = tempdir())
 try(head(ato_fuel_tax_credits(year = "latest", by = "industry")))
 #> Error in ato_ts_package_id(year) : 
 #>   data.gov.au search returned no ATO Taxation Statistics packages.
+#> ℹ Pass an explicit `year` such as "2023-24"; releases can often still be read
+#>   by name when the search index is down.
 #> ℹ data.gov.au may be temporarily unavailable; try again later.
 options(op)
 # }
