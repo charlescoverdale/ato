@@ -2,17 +2,24 @@
 
 ## ato (development version)
 
+- `ato_crosswalk("erp")` now includes 30 June 2026 (2025-26: 27,991
+  thousand), from the ABS’s June 2026 estimated resident population
+  release. Per-capita calculations for 2025-26 previously had no
+  population to divide by. Earlier years are unchanged.
+
 - When data.gov.au’s search index is down, `year = "latest"` now says
   how to carry on: pass an explicit year such as `"2023-24"`. On
   2026-12-15 the index listed one ATO package of dozens while every
   Taxation Statistics release still opened by name, so the error left
   users with no way forward although their data was available.
+
 - A failed request to data.gov.au is no longer reported as a missing
   dataset. `ato_ckan_package()`, behind every function that reads a
   Taxation Statistics release, said “Package not found” for any non-200
   response, so a server error or gateway timeout while data.gov.au was
   degraded looked like a renamed dataset. Only a 404 now gives that
   message; other statuses report the HTTP status and suggest retrying.
+
 - The same applies to every lookup that falls back when a dataset is
   missing. On 2026-12-14 `year = "latest"` failed with “Could not find
   any Taxation Statistics packages” while data.gov.au was down, and
@@ -27,6 +34,7 @@
   package has class `ato_not_found`. When the catalogue answers but has
   no `taxation-statistics-YYYY-YY` release, the error now says the ATO
   may have renamed its releases.
+
 - Requests no longer hang for many minutes while data.gov.au is
   degraded. Retries honoured any `Retry-After` header in full, and one
   [`ato_rdti()`](https://charlescoverdale.github.io/ato/reference/ato_rdti.md)

@@ -63,9 +63,10 @@ Other specialist:
 # \donttest{
 op <- options(ato.cache_dir = tempdir())
 try(head(ato_tax_expenditures("latest")))
-#> Error in ato_ckan_search(q = "tax-expenditure", rows = 20L) : 
-#>   data.gov.au search returned HTTP 503.
-#> ℹ data.gov.au may be temporarily unavailable; try again later.
+#> Error in ato_tax_expenditures("latest") : 
+#>   TEIS not found on data.gov.au.
+#> ℹ Fetch manually from <https://treasury.gov.au/publication/p2025-721342>
+#> ℹ then pass the URL to `ato_download()`.
 options(op)
 # }
 ```

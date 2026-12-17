@@ -131,13 +131,38 @@ Methodology reference for HELP repayment projections.</p>
 <span class="r-in"><span>  <span class="va">help</span> <span class="op">&lt;-</span> <span class="fu">ato_help</span><span class="op">(</span>scheme <span class="op">=</span> <span class="st">"help"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">help</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 4s for retry backoff <span style="color: #00BB00;">■■■■■■■■■■                      </span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 4s for retry backoff <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■        </span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 4s for retry backoff <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ </span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in ato_ckan_package(package_id) : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   data.gov.au returned HTTP 503 for package</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">"higher-education-loan-program-help"</span>.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> data.gov.au may be temporarily unavailable; try again later.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/ce4c58ec-c930-4a05-8a37-f244d96</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/ce4c58ec-c930-4a05-8a37-f244d96</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # ato_tbl: ATO HELP statistics</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Source:   https://data.gov.au/data/dataset/ce4c58ec-c930-4a05-8a37-f244d960e5f8/resource/0661912a-d114-4155-8b42-63ab1417adea/download/help-statistics-2006-2026.xlsx</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Licence:  CC BY 2.5 AU</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Retrieved: 2026-12-17 17:42 UTC </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Snapshot: 2026-04-24</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # SHA-256:  6cb74de28e740e15...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Rows: 6  Cols: 8</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        year total_incurred_debt  indexation compulsory_repayments</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 2025 - 26        133258788821 22986691219           56975378176</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 2024 - 25        125251399147 21763364029           52074318471</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 2023 - 24        117375745777 22738937830           47159248822</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 2022 - 23        110986721147 19414461563           42268924994</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 2021 - 22        104208138430 14626155953           37502763659</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 2020 - 21         96045556864 12095461165           33341893327</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   voluntary_repayments_made_no voluntary_repayments</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                     10212852          13023913827</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                      9171881          11822045033</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                      8083651          10829889333</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                      6713781           8866027613</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                      5213288           5965448979</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                      4443015           5185902618</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   bonus_on_voluntary_repayments value_of_debts_writen_off</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                     342172307                 239178824</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                     342171959                 238859490</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                     342171864                 240857626</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                     342171864                 234307019</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                     342172108                 227504659</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                     342171567                 167630700</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>

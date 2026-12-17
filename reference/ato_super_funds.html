@@ -99,11 +99,52 @@ Assessing Efficiency and Competitiveness</em>. Inquiry report.</p>
 <span class="r-in"><span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">ato_super_funds</span><span class="op">(</span>year <span class="op">=</span> <span class="st">"2022-23"</span>, type <span class="op">=</span> <span class="st">"apra"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 3s for retry backoff <span style="color: #00BB00;">■■■■■■■■■■■■■                   </span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 3s for retry backoff <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  </span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in ato_ckan_package(package_id) : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   data.gov.au returned HTTP 503 for package <span style="color: #0000BB;">"taxation-statistics-2022-23"</span>.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> data.gov.au may be temporarily unavailable; try again later.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 2s for throttling delay <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  </span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/03326c3f-c0d3-4af4-afc7-c6ccc0a</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/03326c3f-c0d3-4af4-afc7-c6ccc0a</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # ato_tbl: ATO super funds 2022-23 (apra)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Source:   https://data.gov.au/data/dataset/03326c3f-c0d3-4af4-afc7-c6ccc0a02223/resource/a286ac7c-9adb-444b-9bb1-ef2814552f21/download/ts23fund01aprasbyyear.xlsx</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Licence:  CC BY 2.5 AU</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Retrieved: 2026-12-17 17:43 UTC </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # SHA-256:  747be0b20c119aba...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Rows: 6  Cols: 36</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                               x1   x2 1989_90 1990_91 1991_92 1992_93 1993_94</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 APRA regulated and other funds  no.   90975   76895   81200   89415   98660</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                           &lt;NA&gt; &lt;NA&gt;      NA      NA      NA      NA      NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                  Paper returns  no.      NA      NA      NA      NA      NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4             Electronic returns  no.      NA      NA      NA      NA      NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                          Total  no.      NA      NA      NA      NA      NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                           &lt;NA&gt; &lt;NA&gt;      NA      NA      NA      NA      NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   1994_95 1995_96 1996_97 1997_98 1998_99 1999_20 2000_01 2001_02 2002_03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  106925  128105  150210  172655  190405   41985   14825   13070   12290</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2      NA      NA      NA      NA      NA      NA      NA      NA      NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3      NA      NA      NA      NA      NA      NA      NA      NA      NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4      NA      NA      NA      NA      NA      NA      NA      NA      NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5      NA      NA      NA      NA      NA      NA      NA      NA      NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6      NA      NA      NA      NA      NA      NA      NA      NA      NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   2003_04 2004_05 2005_06 2006_07 2007_08 2008_09 2009_10 2010_11 2011_12</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   10510    9330    8240    7180    5765    5015    4545    4145    3724</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2      NA      NA      NA      NA      NA      NA      NA      NA      NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3      NA      NA      NA      NA      NA      NA      NA     380     239</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4      NA      NA      NA      NA      NA      NA      NA    3765    3485</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5      NA      NA      NA      NA      NA      NA      NA    4145    3724</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6      NA      NA      NA      NA      NA      NA      NA      NA      NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   2012_13 2013_14 2014_15 2015_16 2016_17 2017_18 2018_19 2019_20 2020_21</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    3414    3140    2836    2624    2411    2241    2056    1848    1708</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2      NA      NA      NA      NA      NA      NA      NA      NA      NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     166     122     110     102      96      93      71      59      43</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4    3248    3018    2726    2522    2315    2148    1985    1789    1665</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5    3414    3140    2836    2624    2411    2241    2056    1848    1708</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6      NA      NA      NA      NA      NA      NA      NA      NA      NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   2021_22 2022_23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    1559    1354</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2      NA      NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3      40      30</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4    1519    1324</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5    1559    1354</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6      NA      NA</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>

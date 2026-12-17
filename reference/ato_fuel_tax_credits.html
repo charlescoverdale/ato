@@ -125,12 +125,31 @@ covers fossil-fuel subsidy reform.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>ato.cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">ato_fuel_tax_credits</span><span class="op">(</span>year <span class="op">=</span> <span class="st">"latest"</span>, by <span class="op">=</span> <span class="st">"industry"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 4s for retry backoff <span style="color: #00BB00;">■■■■■■■■■                       </span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 4s for retry backoff <span style="color: #00BB00;">■■■■■■■■■■■■■■■                 </span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 4s for retry backoff <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  </span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in ato_ckan_search(q = "taxation-statistics", rows = 50L) : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   data.gov.au search returned HTTP 503.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> data.gov.au may be temporarily unavailable; try again later.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/faea4485-f407-457d-97f8-3f0822c</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/faea4485-f407-457d-97f8-3f0822c</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # ato_tbl: ATO fuel tax credits latest (industry)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Source:   https://data.gov.au/data/dataset/faea4485-f407-457d-97f8-3f0822ccd654/resource/c12e48ca-4b65-499c-8455-a3ced570e800/download/ts24excise04ftcbyindustryyear.xlsx</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Licence:  CC BY 3.0 AU</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Retrieved: 2026-12-17 17:42 UTC </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Snapshot: 2026-04-24</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # SHA-256:  70fd11f4cb4bdf94...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Rows: 6  Cols: 6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   financial_year1                      broad_industry2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1         2006–07 a. Agriculture, Forestry and Fishing</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2         2006–07 a. Agriculture, Forestry and Fishing</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3         2006–07 a. Agriculture, Forestry and Fishing</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4         2006–07 a. Agriculture, Forestry and Fishing</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5         2006–07 a. Agriculture, Forestry and Fishing</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6         2006–07 a. Agriculture, Forestry and Fishing</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                             fine_industry2 claims_no entities_no    claims</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  011 Nursery and Floriculture Production      2270          NA   3772888</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2       012 Mushroom and Vegetable Growing      9505          NA  28806433</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3           013 Fruit and Tree Nut Growing     20060          NA  25647865</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 014 Sheep, Beef Cattle and Grain Farming    156510          NA 307332381</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                   015 Other Crop Growing     16400          NA  64401162</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                 016 Dairy Cattle Farming     25160          NA  31727049</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>

@@ -51,12 +51,12 @@ Other specialist:
 op <- options(ato.cache_dir = tempdir())
 try(ato_rba(series = "receipts"))
 #> ℹ Downloading <https://www.rba.gov.au/statistics/tables/xls/h01hist.xlsx>
-#> ✔ Downloading <https://www.rba.gov.au/statistics/tables/xls/h01hist.xlsx> [1.2s]
+#> ✔ Downloading <https://www.rba.gov.au/statistics/tables/xls/h01hist.xlsx> [1.3s]
 #> 
 #> # ato_tbl: RBA Commonwealth receipts
 #> # Source:   https://www.rba.gov.au/statistics/tables/xls/h01hist.xlsx
 #> # Licence:  RBA terms
-#> # Retrieved: 2026-12-15 20:02 UTC 
+#> # Retrieved: 2026-12-17 17:43 UTC 
 #> # Snapshot: 2026-04-24
 #> # SHA-256:  b93c52b0f47ec276...
 #> # Rows: 281  Cols: 12
