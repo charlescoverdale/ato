@@ -1,5 +1,10 @@
 # ato (development version)
 
+* `ato_crosswalk("erp")` now includes 30 June 2026 (2025-26: 27,991
+  thousand), from the ABS's June 2026 estimated resident population
+  release. Per-capita calculations for 2025-26 previously had no
+  population to divide by. Earlier years are unchanged.
+
 * When data.gov.au's search index is down, `year = "latest"` now says how
   to carry on: pass an explicit year such as `"2023-24"`. On 2026-12-15
   the index listed one ATO package of dozens while every Taxation
