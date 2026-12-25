@@ -8,26 +8,55 @@ ato_cache_dir <- function() {
   d
 }
 
+# The files in the cache folder that this package wrote. The default folder
+# is the package's own. A folder set with options(ato.cache_dir = ) may also
+# hold the user's work, so there only files with the names this package
+# gives them count.
+.ato_cache_files <- function(dir) {
+  files <- list.files(dir, full.names = TRUE)
+  own <- tools::R_user_dir("ato", "cache")
+  if (normalizePath(dir, mustWork = FALSE) == normalizePath(own, mustWork = FALSE)) {
+    return(files)
+  }
+  pattern <- paste0(
+    "^([0-9a-f]{32}|",
+    "[0-9]{10}_[0-9]{4})(\\.[A-Za-z0-9]+)?(\\.sha256)?$"
+  )
+  files[grepl(pattern, basename(files)) & !dir.exists(files)]
+}
+
+# How many other files and folders are in the cache folder.
+.ato_cache_others <- function(dir) {
+  length(setdiff(list.files(dir), basename(.ato_cache_files(dir))))
+}
+
 #' Clear the ato cache
 #'
 #' Deletes all locally cached files. The next call to any data
 #' function will re-download.
+#'
+#' In a folder set with `options(ato.cache_dir = )`, only files that ato
+#' downloaded are deleted. Anything else there is left alone.
 #'
 #' @return Invisibly returns `NULL`.
 #' @family configuration
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(ato.cache_dir = tempdir())
+#' op <- options(ato.cache_dir = file.path(tempdir(), "ato"))
 #' ato_clear_cache()
 #' options(op)
 #' }
 ato_clear_cache <- function() {
   d <- ato_cache_dir()
-  files <- list.files(d, full.names = TRUE)
+  files <- .ato_cache_files(d)
+  others <- .ato_cache_others(d)
   n <- length(files)
   if (n > 0L) unlink(files, recursive = TRUE)
   cli::cli_inform("Removed {n} cached file{?s} from {.path {d}}.")
+  if (others > 0L) {
+    cli::cli_inform("Left {others} other file{?s} or folder{?s} there alone.")
+  }
   invisible(NULL)
 }
 
@@ -66,7 +95,7 @@ ato_check_staleness <- function(package_id) {
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(ato.cache_dir = tempdir())
+#' op <- options(ato.cache_dir = file.path(tempdir(), "ato"))
 #' ato_cache_info()
 #' options(op)
 #' }
@@ -78,7 +107,7 @@ ato_cache_info <- function() {
     modified = as.POSIXct(character(0L)),
     stringsAsFactors = FALSE
   )
-  paths <- list.files(d, full.names = TRUE)
+  paths <- .ato_cache_files(d)
   if (length(paths) == 0L) {
     return(list(dir = d, n_files = 0L, size_bytes = 0,
                 size_human = "0 B", files = empty))

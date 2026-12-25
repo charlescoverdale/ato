@@ -13,9 +13,13 @@ Invisibly returns \code{NULL}.
 Deletes all locally cached files. The next call to any data
 function will re-download.
 }
+\details{
+In a folder set with \code{options(ato.cache_dir = )}, only files that ato
+downloaded are deleted. Anything else there is left alone.
+}
 \examples{
 \donttest{
-op <- options(ato.cache_dir = tempdir())
+op <- options(ato.cache_dir = file.path(tempdir(), "ato"))
 ato_clear_cache()
 options(op)
 }

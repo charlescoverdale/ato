@@ -15,7 +15,7 @@ Inspect the local ato cache
 }
 \examples{
 \donttest{
-op <- options(ato.cache_dir = tempdir())
+op <- options(ato.cache_dir = file.path(tempdir(), "ato"))
 ato_cache_info()
 options(op)
 }

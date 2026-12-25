@@ -25,8 +25,8 @@ test_that("ato_cache_info counts files", {
   op <- options(ato.cache_dir = tmp)
   on.exit(options(op), add = TRUE)
   dir.create(tmp, recursive = TRUE)
-  writeLines("a", file.path(tmp, "a.csv"))
-  writeLines("ab", file.path(tmp, "b.csv"))
+  writeLines("a", file.path(tmp, "0123456789abcdef0123456789abcdef.csv"))
+  writeLines("ab", file.path(tmp, "fedcba9876543210fedcba9876543210.csv"))
   info <- ato_cache_info()
   expect_equal(info$n_files, 2L)
 })
@@ -36,9 +36,9 @@ test_that("ato_clear_cache removes files", {
   op <- options(ato.cache_dir = tmp)
   on.exit(options(op), add = TRUE)
   dir.create(tmp, recursive = TRUE)
-  writeLines("x", file.path(tmp, "x.csv"))
+  writeLines("x", file.path(tmp, "0123456789abcdef0123456789abcdef.csv"))
   expect_invisible(ato_clear_cache())
-  expect_false(file.exists(file.path(tmp, "x.csv")))
+  expect_false(file.exists(file.path(tmp, "0123456789abcdef0123456789abcdef.csv")))
 })
 
 test_that("ato_format_bytes formats thresholds", {

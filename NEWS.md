@@ -1,5 +1,12 @@
 # ato (development version)
 
+## Bug fixes
+
+* `ato_clear_cache()` deletes only files that ato downloaded. If you had
+  pointed `options(ato.cache_dir = )` at a folder that held your own work,
+  it deleted everything in it, including subfolders. The default cache
+  folder was never affected. `ato_cache_info()` counts the same files.
+
 * `ato_crosswalk("erp")` now includes 30 June 2026 (2025-26: 27,991
   thousand), from the ABS's June 2026 estimated resident population
   release. Per-capita calculations for 2025-26 previously had no
