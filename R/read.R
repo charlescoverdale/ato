@@ -173,6 +173,10 @@ CATEGORY_COLUMNS <- c(
   occupation_unit_group = "^occupation_unit_group$",
   company_size = "^company_size(_by_total_income)?$",
   net_tax_range = "^net_tax_ranges?$",
+  fbt_payable_range = "^(net_)?fbt_payable(_ranges?)?$",
+  residency_status = "^residen(t|cy)_status$",
+  business_status = "^busiess_status$",
+  withholder_type = "^type_of_withholder$",
   fund_type = "^(fund_type|type_of_fund)$"
 )
 
@@ -201,7 +205,11 @@ read_wide <- function(file, sheet = NULL) {
   head <- head[used]
 
   # "Number of companies" was the heading of what is now "Companies no."
-  head <- sub("^number of ([a-z]+)( no\\.?)?([0-9, ]*)$", "\\1 no.", head, ignore.case = TRUE)
+  head <- sub("^number of (fbt )?([a-z]+)( no\\.?)?([0-9, ]*)$", "\\2 no.", head, ignore.case = TRUE)
+  head <- sub("^number of individuals with (private health insurance)( no\\.?)?$", "People with \\1 no.", head, ignore.case = TRUE)
+  # Other headings that changed while the thing counted did not.
+  head <- sub("^value of claims\\b", "Claims", head, ignore.case = TRUE)
+  head <- sub("^total (employees|remuneration)", "\\1", head, ignore.case = TRUE)
   part <- split_unit(head)
   names <- column_names(head)
   measure <- !is.na(part$unit)

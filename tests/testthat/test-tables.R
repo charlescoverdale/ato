@@ -1,5 +1,5 @@
 # Finding a table among the files of a release. files.csv.gz lists the files of
-# every release on data.gov.au from 2011-12 whose page could be had.
+# every release on data.gov.au from 2011-12 to 2023-24.
 
 test_that("each table is found, once, in every release that has it", {
   files <- all_files()
@@ -10,7 +10,7 @@ test_that("each table is found, once, in every release that has it", {
     keys <- table_key(files$url[files$dataset == paste0("taxation-statistics-", y)])
     vapply(TAXSTATS_TABLES, function(p) sum(grepl(p, keys, perl = TRUE)), 0L)
   }, integer(length(TAXSTATS_TABLES)))
-  expect_gte(length(years), 11L)
+  expect_gte(length(years), 13L)
   expect_true(all(found <= 1L))
 
   # The tables that not every release has.
@@ -18,9 +18,9 @@ test_that("each table is found, once, in every release that has it", {
   expect_equal(rownames(found)[rowSums(found == 0L) > 0L],
                c("companies_industry_by_year", "companies_size", "companies_international", "gst_net", "gst_industry", "gst_ratios"))
   expect_equal(max(missing("companies_industry_by_year")), "2016-17")
-  expect_equal(max(missing("companies_size")), "2020-21")
+  expect_equal(max(missing("companies_size")), "2021-22")
   expect_equal(max(missing("companies_international")), "2012-13")
-  expect_equal(max(missing("gst_industry")), "2013-14")
+  expect_equal(max(missing("gst_industry")), "2014-15")
 })
 
 test_that("tables are not mixed up when the ATO renumbers them", {

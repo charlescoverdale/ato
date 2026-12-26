@@ -79,7 +79,9 @@ code that uses the package.
 * The same thing has the same name in every year and table: `year`, `sex`,
   `state`, `postcode`, `age_range`, `broad_industry`, `fine_industry`,
   `taxable_income_or_loss`. Industries have the names and numbers of the standard
-  classification, which older releases leave out.
+  classification, which older releases leave out. Headings that the ATO worded
+  differently or misspelt in some years ("Returns no." for companies, "Value of
+  claims", "Busiess status") are brought into line.
 * `ato_sme_benchmarks()`, `ato_excise()` and `ato_help()` have one row for each
   figure where they had a column for each range, date or year. `ato_tax_gaps()` gives the
   latest estimates. `published = "all"` gives those of earlier years too.

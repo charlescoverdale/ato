@@ -97,7 +97,12 @@ ato_companies <- function(year = "latest",
     out <- taxstats_with_years(year, spec[[1L]], spec[[2L]], sheet = spec[[3L]], history = history)
   } else {
     if (history) cli::cli_abort("{.code history = TRUE} does not work for {.code table = \"{table}\"}, which covers one year.", call = NULL)
-    out <- over_years(year, function(y) taxstats_table(y, spec[[1L]], spec[[2L]], spec[[3L]]), spec[[2L]])
+    out <- over_years(year, function(y) {
+      one <- taxstats_table(y, spec[[1L]], spec[[2L]], spec[[3L]])
+      # Three releases count company returns, one for each company.
+      names(one)[names(one) == "returns_no"] <- "companies_no"
+      one
+    }, spec[[2L]])
   }
   if (!is.null(industry)) out <- pick_industry(out, industry, "industry")
   out

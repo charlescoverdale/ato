@@ -174,7 +174,12 @@ ato_fbt <- function(year = "latest", table = c("overview", "industry", "size"), 
   if (table == "overview") return(taxstats_by_year(year, "fbt", "fringe benefits tax by year", history = history, ahead = TRUE))
   if (history) cli::cli_abort("{.code history = TRUE} works for {.code table = \"overview\"} only.", call = NULL)
   what <- if (table == "industry") "fringe benefits tax by industry and taxable status" else "fringe benefits tax by range of tax"
-  over_years(year, function(y) taxstats_table(y, paste0("fbt_", table), what, ahead = TRUE), what)
+  over_years(year, function(y) {
+    out <- taxstats_table(y, paste0("fbt_", table), what, ahead = TRUE)
+    # Some releases leave the heading of the ranges blank.
+    if (table == "size") names(out)[names(out) == "x1"] <- "fbt_payable_range"
+    out
+  }, what)
 }
 
 #' Pay as you go: tax withheld and instalments
@@ -344,7 +349,14 @@ ato_charities <- function(year = "latest", table = c("gift_recipients", "ancilla
   if (table %in% c("gift_recipients", "employees")) {
     if (history) cli::cli_abort("{.code history = TRUE} does not work for {.code table = \"{table}\"}, which covers one year.", call = NULL)
     return(over_years(year, function(y) {
-      if (table == "employees") return(taxstats_table(y, key, what))
+      if (table == "employees") {
+        out <- taxstats_table(y, key, what)
+        if (!"employees_no" %in% names(out)) {
+          cli::cli_abort(c("The ATO's {y} table of {what} is laid out differently: it has the pay ranges across the top.",
+                           "i" = "{.fn ato_download} can read any sheet of any file."), class = "ato_no_table", call = NULL)
+        }
+        return(out)
+      }
       # A count at a date, which is only in the notes, or in the title in
       # older releases.
       file <- taxstats_file(y, key, what)
