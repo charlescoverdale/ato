@@ -1,120 +1,88 @@
-# Reconcile ATO Taxation Statistics totals against authoritative
-# Commonwealth revenue figures (Final Budget Outcome, Budget
-# Paper 1). This is the single biggest credibility feature for
-# PBO or Grattan-style published work: a one-row diff table
-# showing what the ATO data implies vs what Treasury reports.
+# Totals from the ATO's tables beside the budget's.
 
-#' Reconcile an aggregate against Commonwealth budget totals
+#' Compare a total with the Commonwealth's budget
 #'
-#' Compares a scalar (or data frame total) against the published
-#' Final Budget Outcome figure for the same year and revenue line.
-#' Useful as a sanity check on an ATO Taxation Statistics sum
-#' before reporting it in a paper or brief.
+#' Sets a total from the ATO's tables beside the tax receipts in the Final
+#' Budget Outcome of the same year. It catches a sum over the wrong rows, or
+#' millions taken for dollars. It is not a test of accuracy, because the two
+#' measure different things:
 #'
-#' @details
-#' Discrepancies between ATO Taxation Statistics aggregates and
-#' the Final Budget Outcome (FBO) are expected and meaningful:
-#' \itemize{
-#'   \item Taxation Statistics are based on assessments made by a
-#'     cut-off date (usually October of the following calendar
-#'     year) and may exclude late-lodging returns.
-#'   \item FBO figures are cash-basis Commonwealth receipts;
-#'     Taxation Statistics are accrual-basis tax assessed.
-#'   \item GST, excise, and fuel credits have timing and refund
-#'     effects that further distort the cash-vs-assessment gap.
-#' }
-#' A 1-3 per cent gap is consistent with the accrual-to-cash
-#' reconciliation Treasury publishes in the FBO statement of
-#' revenues; larger gaps warrant investigation. The bundled
-#' reference totals in `inst/extdata/budget_reference_totals.csv`
-#' are read from the cash receipts table of each Final Budget Outcome
-#' (2019-20 to 2025-26) by `data-raw/budget_reference_totals.R`, with
-#' the edition and table cited in the `source` column of each row.
+#' * The ATO's tables have the tax assessed on the income of a year. The budget
+#'   has the cash received in that year, much of it on the income of another.
+#' * The ATO counts the returns processed by 16 months after the year ends, and
+#'   adds later ones in the next two releases. See [ato_individuals()].
+#' * The budget's line for individuals includes other withholding taxes.
 #'
-#' @param value Numeric; the figure to check, in AUD (not AUD
-#'   billions). An `ato_tbl` can also be passed: pass `sum_column`
-#'   to pick which numeric column to sum.
-#' @param year Financial year, e.g. `"2022-23"`.
-#' @param measure One of the measure codes in `ato_crosswalk("budget")`,
-#'   for example `"individuals_income_tax_net"`,
-#'   `"company_tax_net"`, `"gst_net"`, `"fuel_excise_and_customs"`,
-#'   `"taxation_receipts"`.
-#' @param sum_column Column name to sum when `value` is a data
-#'   frame. Default `NULL` (errors if multiple numeric columns
-#'   exist).
+#' In the release for 2023-24, for the years from 2019-20, the net tax of
+#' individuals was between 0.6 per cent below and 8.1 per cent above the
+#' budget's figure, and that of companies between 6.1 per cent below and 10.3
+#' per cent above. For superannuation funds the ATO's figure was more than
+#' twice the budget's in four of the five years.
 #'
-#' @return A one-row data frame: `measure`, `year`,
-#'   `value_aud`, `reference_aud`, `diff_aud`, `pct_diff`,
-#'   `source`. Emits a warning if `abs(pct_diff) > 0.05`.
-#'
+#' @param value A total in Australian dollars, or a data frame to add up.
+#' @param year Income year, such as `"2022-23"`.
+#' @param measure Which receipts: one of the codes in the column `measure` of
+#'   `ato_crosswalk("budget")`, such as `"individuals_income_tax_net"`,
+#'   `"company_tax_net"`, `"superannuation_fund_taxes"`,
+#'   `"fringe_benefits_tax"`, `"gst_net"` or `"taxation_receipts"`.
+#' @param sum_column The column to add up, if `value` is a data frame. Not
+#'   needed if it has only one column of numbers.
+#' @param tolerance Warn if the difference is a larger share of the budget's
+#'   figure than this. The default, 0.1, is 10 per cent.
+#' @return A data frame with one row: `measure`, `year`, `value_aud`,
+#'   `reference_aud`, `diff_aud`, `pct_diff` (the difference as a share of the
+#'   budget's figure: 0.05 is 5 per cent), `definition` (what the budget's
+#'   figure covers) and `source`.
 #' @references
-#' Commonwealth of Australia (various years). \emph{Final Budget
-#'   Outcome}. The Treasury, Canberra.
-#'   \url{https://budget.gov.au/content/fbo/index.htm}
-#'
-#' Australian Bureau of Statistics (various years).
-#'   \emph{Taxation Revenue, Australia}. Catalogue 5506.0.
-#'
-#' @family harmonisation
+#' The Treasury (annual). \emph{Final Budget Outcome}. Commonwealth
+#'   of Australia. \url{https://archive.budget.gov.au}
+#' @family helpers
 #' @export
 #' @examples
-#' ato_reconcile(value = 290e9,
-#'               year = "2022-23",
-#'               measure = "individuals_income_tax_net")
-ato_reconcile <- function(value, year, measure,
-                           sum_column = NULL) {
+#' # Net tax of individuals in Taxation Statistics 2023-24, Table 1
+#' ato_reconcile(329513865188, "2023-24", "individuals_income_tax_net")
+ato_reconcile <- function(value, year, measure, sum_column = NULL, tolerance = 0.1) {
+  if (!is.numeric(tolerance) || length(tolerance) != 1L || is.na(tolerance) || tolerance < 0) {
+    cli::cli_abort("{.arg tolerance} must be one share, such as 0.1 for 10 per cent.", call = NULL)
+  }
+  if (length(year) != 1L) cli::cli_abort("{.arg year} must be one income year.", call = NULL)
+  year <- ato_year(year)
   if (is.data.frame(value)) {
-    cols <- names(value)[vapply(value, is.numeric, logical(1))]
+    numbers <- names(value)[vapply(value, is.numeric, NA)]
     if (is.null(sum_column)) {
-      if (length(cols) == 0L) {
-        cli::cli_abort("No numeric columns in {.arg value}.")
+      if (length(numbers) != 1L) {
+        cli::cli_abort(c("{.arg value} has {length(numbers)} columns of numbers.", "i" = "Name the one to add up in {.arg sum_column}."), call = NULL)
       }
-      if (length(cols) > 1L) {
-        cli::cli_abort(c(
-          "Multiple numeric columns in {.arg value}.",
-          "i" = "Pass {.arg sum_column} to pick one: {.val {cols}}."
-        ))
-      }
-      sum_column <- cols
+      sum_column <- numbers
     }
-    v <- sum(value[[sum_column]], na.rm = TRUE)
+    if (!is.character(sum_column) || length(sum_column) != 1L || !sum_column %in% numbers) {
+      cli::cli_abort("{.arg sum_column} must be the name of one column of numbers in {.arg value}.", call = NULL)
+    }
+    if (nrow(value) == 0L || all(is.na(value[[sum_column]]))) {
+      cli::cli_abort("The column {.field {sum_column}} has no numbers to add up.", call = NULL)
+    }
+    total <- sum(value[[sum_column]], na.rm = TRUE)
   } else {
-    stopifnot(is.numeric(value), length(value) == 1L)
-    v <- value
+    if (!is.numeric(value) || length(value) != 1L || is.na(value)) {
+      cli::cli_abort("{.arg value} must be one number in Australian dollars, or a data frame.", call = NULL)
+    }
+    total <- as.numeric(value)
   }
-
-  ref <- ato_crosswalk("budget")
-  hit <- ref[ref$financial_year == year & ref$measure == measure, ]
+  budget <- ato_crosswalk("budget")
+  if (!is.character(measure) || length(measure) != 1L || !measure %in% budget$measure) {
+    cli::cli_abort("{.arg measure} must be one of {.val {unique(budget$measure)}}.", call = NULL)
+  }
+  hit <- budget[budget$financial_year == year & budget$measure == measure, ]
   if (nrow(hit) == 0L) {
-    avail <- unique(ref$measure)
-    cli::cli_abort(c(
-      "No budget reference for {.val {measure}} in {.val {year}}.",
-      "i" = "Available measures: {.val {avail}}.",
-      "i" = "Available years: {.val {unique(ref$financial_year)}}."
-    ))
+    cli::cli_abort(c("There is no budget figure for {year}.", "i" = "There are for {sort(unique(budget$financial_year))}."), call = NULL)
   }
-  ref_v <- hit$value_aud_billion[1L] * 1e9
-  diff <- v - ref_v
-  pct <- diff / ref_v
-
-  if (abs(pct) > 0.05) {
-    cli::cli_warn(c(
-      "Reconciliation diff {round(100*pct, 1)}% for {.val {measure}} \\
-       ({.val {year}}).",
-      "i" = "ATO data: {format(v, big.mark = ',', scientific = FALSE)}.",
-      "i" = "Reference: {format(ref_v, big.mark = ',', scientific = FALSE)}.",
-      "i" = "Expected 1-3% accrual-vs-cash gap; investigate larger."
-    ))
+  reference <- hit$value_aud_billion * 1e9
+  share <- (total - reference) / reference
+  if (abs(share) > tolerance) {
+    cli::cli_warn(c("The total is {abs(round(100 * share, 1))} per cent {if (share > 0) 'above' else 'below'} the budget's figure.",
+                    "i" = "Total: AUD {format(round(total / 1e9, 3), nsmall = 3, big.mark = ',')} billion. Budget: AUD {format(round(reference / 1e9, 3), nsmall = 3, big.mark = ',')} billion.",
+                    "i" = "The two measure different things: see {.code ?ato_reconcile}."))
   }
-
-  data.frame(
-    measure       = measure,
-    year          = year,
-    value_aud     = v,
-    reference_aud = ref_v,
-    diff_aud      = diff,
-    pct_diff      = pct,
-    source        = hit$source[1L],
-    stringsAsFactors = FALSE
-  )
+  data.frame(measure = measure, year = year, value_aud = total, reference_aud = reference, diff_aud = total - reference,
+             pct_diff = share, definition = hit$definition, source = hit$source)
 }

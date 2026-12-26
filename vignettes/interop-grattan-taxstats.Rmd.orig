@@ -1,0 +1,62 @@
+---
+title: "Working with samples of individual returns"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Working with samples of individual returns}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
+options(width = 90)
+```
+
+This package reads tables of totals: the tax of all the people in a postcode, or an occupation. To ask what a change to the tax rules would do to different people, you need a row for each person. The ATO has released samples of individual returns with names and other details taken out, and Hugh Parsonage's [taxstats](https://github.com/HughParsonage/taxstats) package has them. His [grattan](https://CRAN.R-project.org/package=grattan) package works out the tax on them.
+
+The two kinds of data go together: use the sample for how people differ, and the ATO's totals to check that the sample adds up.
+
+## The same thing under two names
+
+The sample files have their own names for variables. `ato_schema_map()` pairs them with this package's:
+
+```{r}
+library(ato)
+ato_schema_map()
+```
+
+Each pair was matched on the ATO's own description of the variable. `ato_to_taxstats()` renames the columns of a table:
+
+```{r}
+people <- ato_individuals_age("2023-24")
+renamed <- ato_to_taxstats(people)
+changed <- names(renamed) != names(people)
+data.frame(before = names(people)[changed], after = names(renamed)[changed])
+```
+
+And the other way round, with a sample. This one is made up:
+
+```{r}
+sample <- data.frame(Gender = c(0, 1, 1), Sw_amt = c(52000, 71000, 0), Taxable_Income = c(50500, 69000, 24000))
+ato_to_taxstats(sample, "from_taxstats")
+```
+
+## What the names do not tell you
+
+* **A total is not a person.** A column of this package's tables is the sum over a group. The sample has one person's amount. Divide by the column that ends in `_no` to compare: that is the number of people with the item, not everyone in the group.
+* **Codes are not words.** In the sample, `Gender` is 0 for male and 1 for female, and `age_range` runs from 0 (70 and over) to 11 (under 20).
+* **Weights.** Each person in a sample stands for many. The weight depends on the size of the sample: see the notes that come with it.
+* **Some things are missing.** The samples have no net tax, Medicare levy, postcode or state, only a code for a region.
+
+## Checking a sample against the total
+
+Weight the sample up, and compare it with the ATO's total for the same year:
+
+```{r}
+total <- as.data.frame(ato_individuals("2023-24"))
+total <- total[total$item %in% c("Individuals", "Taxable income or loss", "Salary or wages"), c("item", "unit", "value")]
+total$value <- format(total$value, big.mark = ",")
+total
+```
+
+`ato_reconcile()` then sets the ATO's total beside the budget's. See `vignette("panel-and-reconcile")`.

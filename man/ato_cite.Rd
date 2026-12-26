@@ -2,68 +2,39 @@
 % Please edit documentation in R/cite.R
 \name{ato_cite}
 \alias{ato_cite}
-\title{Cite an ato_tbl (or URL) in BibTeX and plain-text form}
+\title{Cite a table or a file}
 \usage{
 ato_cite(x, style = c("text", "bibtex", "apa"), doi = NULL)
 }
 \arguments{
-\item{x}{Either an \code{ato_tbl} (as returned by any \verb{ato_*} data
-function) or a character URL pointing to an ATO data.gov.au
-resource.}
+\item{x}{A table from this package, or the address of a file or page.}
 
-\item{style}{One of \code{"text"} (default, plain-text footnote),
-\code{"bibtex"}, or \code{"apa"}.}
+\item{style}{\code{"text"} (the default), \code{"bibtex"} or \code{"apa"}.}
 
-\item{doi}{Optional DOI (e.g. from \code{\link[=ato_deposit_zenodo]{ato_deposit_zenodo()}}) to
-include in BibTeX output as a \code{doi} field and APA suffix.}
+\item{doi}{The DOI of a copy you have deposited, for example with
+\code{\link[=ato_deposit_zenodo]{ato_deposit_zenodo()}}. Leave it out if there is none.}
 }
 \value{
-A character string. For \code{style = "bibtex"}, a complete
-\verb{@misc\{\}} entry.
+Text. For a table it gives the day the file was downloaded, the
+start of its SHA-256 digest, and the date set with \code{\link[=ato_snapshot]{ato_snapshot()}} if
+any. For an address it gives today's date as the day of access. A table
+made from several files is cited with the address of the first and the
+number of files. \code{\link[=ato_manifest]{ato_manifest()}} lists them all.
 }
 \description{
-Returns a citation suitable for footnotes, papers, and
-Treasury-grade briefs. Uses the provenance attributes
-attached to every \code{ato_tbl}: source URL, licence, retrieval
-date, title, snapshot pin, and SHA-256 digest.
-}
-\details{
-BibTeX output includes the SHA-256 digest (first 12 hex chars)
-and snapshot pin (when set via \code{\link[=ato_snapshot]{ato_snapshot()}}) in the
-\code{note} field, which is what research reviewers need to verify
-the provenance of a downstream result.
+Cite a table or a file
 }
 \examples{
-x <- data.frame(a = 1)
-x <- structure(x,
-  ato_source = "https://data.gov.au/data/dataset/example.xlsx",
-  ato_licence = "CC BY 2.5 AU",
-  ato_retrieved = as.POSIXct("2026-04-23 00:00:00", tz = "UTC"),
-  ato_title = "ATO individuals 2022-23",
-  ato_sha256 = "abc123def456",
-  ato_snapshot_date = "2026-04-23",
-  class = c("ato_tbl", "data.frame"))
-
-ato_cite(x)
-ato_cite(x, style = "bibtex")
-# DOI style: supply any minted DOI (Zenodo, DataCite, etc.).
-# The placeholder below is illustrative only.
-ato_cite(x, style = "apa", doi = "10.5281/zenodo.XXXXXXXX")
+ato_cite(ato_crosswalk("budget"))
+ato_cite("https://data.gov.au/data/dataset/taxation-statistics-2023-24", style = "apa")
 }
 \seealso{
-Other discovery:
-\code{\link[=ato_catalog]{ato_catalog()}},
-\code{\link[=ato_charities]{ato_charities()}},
-\code{\link[=ato_download]{ato_download()}},
-\code{\link[=ato_excise]{ato_excise()}},
-\code{\link[=ato_fbt]{ato_fbt()}},
-\code{\link[=ato_help]{ato_help()}},
-\code{\link[=ato_irpd]{ato_irpd()}},
-\code{\link[=ato_payg]{ato_payg()}},
-\code{\link[=ato_rdti]{ato_rdti()}},
-\code{\link[=ato_sme_benchmarks]{ato_sme_benchmarks()}},
-\code{\link[=ato_tax_gaps]{ato_tax_gaps()}},
-\code{\link[=ato_top_taxpayers]{ato_top_taxpayers()}},
-\code{\link[=ato_vttc]{ato_vttc()}}
+Other reproducibility:
+\code{\link[=ato_deposit_zenodo]{ato_deposit_zenodo()}},
+\code{\link[=ato_manifest]{ato_manifest()}},
+\code{\link[=ato_manifest_clear]{ato_manifest_clear()}},
+\code{\link[=ato_manifest_write]{ato_manifest_write()}},
+\code{\link[=ato_sha256]{ato_sha256()}},
+\code{\link[=ato_snapshot]{ato_snapshot()}}
 }
-\concept{discovery}
+\concept{reproducibility}

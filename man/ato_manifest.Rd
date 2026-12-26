@@ -2,44 +2,38 @@
 % Please edit documentation in R/manifest.R
 \name{ato_manifest}
 \alias{ato_manifest}
-\title{Return the session manifest of fetched ATO datasets}
+\title{The files used in this session}
 \usage{
 ato_manifest(format = c("df", "yaml", "json"))
 }
 \arguments{
-\item{format}{One of \code{"df"} (default, tidy data frame),
-\code{"yaml"}, or \code{"json"}.}
+\item{format}{\code{"df"} for a data frame (the default), \code{"yaml"} or \code{"json"}
+for text. JSON needs the jsonlite package.}
 }
 \value{
-A data frame, YAML string, or JSON string depending on
-\code{format}.
+One row or entry per file: \code{url}, \code{title}, \code{publisher},
+\code{resource_id} and \code{package_id} (the identifiers of the file and its
+dataset on data.gov.au), \code{licence}, \code{sha256}, \code{size_bytes}, \code{retrieved}
+(when it was downloaded, in UTC), \code{snapshot_date} (see \code{\link[=ato_snapshot]{ato_snapshot()}}),
+\code{r_version} and \code{ato_version}.
 }
 \description{
-Every call to a data function (\code{ato_individuals()},
-\code{ato_companies()}, etc.) appends one row to the session
-manifest, recording URL, dataset title, CKAN resource and
-package IDs where resolvable, SHA-256 of the cached file,
-size, retrieval timestamp, and the snapshot pin set via
-\code{\link[=ato_snapshot]{ato_snapshot()}}. Duplicate URLs within a session are
-deduplicated (last fetch wins).
+Every file that a function of this package has read since R was started, or
+since \code{\link[=ato_manifest_clear]{ato_manifest_clear()}}. A file read several times is listed once.
 }
 \details{
-Attach the output to your paper's appendix, deposit it to
-Zenodo with \code{\link[=ato_deposit_zenodo]{ato_deposit_zenodo()}} to mint a DOI, or export
-with \code{\link[=ato_manifest_write]{ato_manifest_write()}} for CI artefacts.
+The ATO corrects files after publication and overwrites some of them each
+quarter or year, so an address alone does not say which data were used. The
+SHA-256 digest does: two files with the same digest are the same file. Keep
+the files themselves if you will need them again: \code{\link[=ato_cache_info]{ato_cache_info()}} says
+where they are.
 }
 \examples{
-\donttest{
-op <- options(ato.cache_dir = tempdir())
-ato_manifest_clear()
-ato_snapshot("2026-04-24")
-try(ato_individuals(year = "2022-23"))
 ato_manifest()
-options(op)
-}
 }
 \seealso{
 Other reproducibility:
+\code{\link[=ato_cite]{ato_cite()}},
 \code{\link[=ato_deposit_zenodo]{ato_deposit_zenodo()}},
 \code{\link[=ato_manifest_clear]{ato_manifest_clear()}},
 \code{\link[=ato_manifest_write]{ato_manifest_write()}},

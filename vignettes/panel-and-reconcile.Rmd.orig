@@ -1,0 +1,94 @@
+---
+title: "Several years at once"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Several years at once}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(width = 90)
+quiet <- function(x) suppressMessages(x)
+```
+
+```{r, message = FALSE}
+library(ato)
+```
+
+## One long table, or many releases
+
+There are two ways to get more than one year, and they give different things.
+
+Some tables cover many years by themselves. With `history = TRUE` you get all of them from one release, as the ATO now counts them:
+
+```{r, message = FALSE}
+firms <- ato_companies("latest", "snapshot", history = TRUE)
+range(firms$year)
+net <- as.data.frame(firms[firms$item == "Net tax" & firms$unit == "$", c("year", "value")])
+tail(net, 5)
+```
+
+Other tables cover one year. Give several years, and the package reads each year's own release and puts them together:
+
+```{r}
+panel <- ato_companies(c("2011-12", "2013-14", "2015-16", "2023-24"))
+table(panel$year)
+```
+
+The first message is about columns. The ATO adds and drops items from year to year, and a column that a year does not have is `NA` for that year. These are the first of the columns that every year has:
+
+```{r}
+gaps <- sapply(panel, function(column) any(tapply(is.na(column), panel$year, all)))
+sum(!gaps)
+head(names(panel)[!gaps], 12)
+```
+
+## What changes from year to year
+
+The package gives the same thing the same name in every year: a column, an industry, a state. It cannot undo changes in what the ATO counts:
+
+* **Industries.** Divisions A to S are those of the 2006 standard classification in all years. The rows "Other" are not the same from year to year.
+* **Privacy.** In the releases for 2011-12 and 2012-13 the ATO rounded many counts to the nearest 5. Later ones leave out small groups, or add them to others.
+* **Who is counted.** The table of people by industry had everyone in it up to 2018-19. Since 2019-20 it has only people with some business income or expenses.
+* **Late returns.** A release counts the returns processed by 31 October of the year after its own, and the next two releases add the later ones. Net tax of people for 2022-23 was AUD 298.0 billion in its own release and AUD 308.1 billion a year later. So do not mix years read from their own release with years read with `history = TRUE`.
+
+```{r}
+mining <- panel[panel$broad_industry == "B. Mining", ]
+tax <- aggregate(cbind(companies_no, net_tax) ~ year, mining, sum)
+tax
+```
+
+## Prices and population
+
+`ato_deflate()` turns amounts into the prices of one year, with the consumer price index of the Australian Bureau of Statistics. `ato_per_capita()` divides by the population at 30 June.
+
+```{r}
+tax$real <- ato_deflate(tax$net_tax, tax$year, base = "2023-24")
+tax$per_head <- ato_per_capita(tax$real, tax$year)
+tax
+```
+
+The index and the population come with the package. `ato_crosswalk("cpi")` and `ato_crosswalk("erp")` show them, and you can give your own instead. For an income, a wage index may suit better than prices.
+
+## Beside the budget
+
+Before you publish a total, compare it with the budget. `ato_reconcile()` does that for eight measures from 2019-20:
+
+```{r, message = FALSE}
+people <- ato_individuals("latest", history = TRUE)
+people <- people[people$item == "Net tax" & people$unit == "$" & people$year >= "2019-20", ]
+
+check <- do.call(rbind, lapply(seq_len(nrow(people)), function(i) {
+  ato_reconcile(people$value[i], people$year[i], "individuals_income_tax_net")
+}))
+data.frame(year = check$year, ato_bn = round(check$value_aud / 1e9, 1),
+           budget_bn = round(check$reference_aud / 1e9, 1), difference = round(check$pct_diff, 3))
+```
+
+Differences of several per cent are normal, because the two count different things. The ATO's table has the tax on the income of a year. The budget has the cash that came in during it, much of it on the income of another year, and its line for individuals includes other withholding taxes. A difference of half or double is not normal. It usually means that a total has been added to its own parts, or that millions have been taken for dollars:
+
+```{r, warning = TRUE}
+x <- ato_reconcile(2 * people$value[people$year == "2023-24"], "2023-24", "individuals_income_tax_net")
+```

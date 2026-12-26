@@ -12,3 +12,6 @@
 ^llms-full\.txt$
 ^\.[^/]+$
 ^llms\.txt$
+^README\.Rmd$
+^vignettes/precompute\.R$
+^vignettes/.*\.Rmd\.orig$

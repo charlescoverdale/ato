@@ -1,174 +1,167 @@
-# Zenodo deposit: mint a DOI for the session manifest so a paper
-# can cite "ATO data snapshot, Zenodo DOI 10.5281/zenodo.XXXX".
-# This is the gold-standard reproducibility hook.
+# A draft deposit on Zenodo of the files used in a session.
 
-#' Prepare a Zenodo deposit payload for the session manifest
+#' Deposit the files used in this session on Zenodo
 #'
-#' Builds the JSON metadata payload Zenodo expects for a data
-#' deposit, using the current `ato_manifest()` and the snapshot
-#' pin set via [ato_snapshot()]. The function does NOT upload by
-#' default; it returns the payload and saved manifest path so
-#' you can inspect before calling with `upload = TRUE`.
+#' The ATO corrects and replaces its files and keeps no old versions. A copy on
+#' Zenodo, with its own DOI, lets others repeat an analysis on the same data.
+#' This collects the files in [ato_manifest()], together with the manifest, and
+#' can upload them as a draft.
 #'
-#' To upload, supply a Zenodo personal access token via the
-#' `ZENODO_TOKEN` environment variable (or the `token` argument).
-#' Tokens can be generated at
-#' <https://zenodo.org/account/settings/applications/>.
+#' By default nothing is sent: look at the result first. With `upload = TRUE` it
+#' makes a draft on Zenodo. A draft is private and can be deleted. You publish
+#' it yourself, on Zenodo's website, and that cannot be undone.
 #'
-#' @param title Deposit title. Defaults to "ATO data snapshot
-#'   YYYY-MM-DD" using the current snapshot pin.
-#' @param description Free-text description. Defaults to a short
-#'   auto-generated note listing the datasets fetched.
-#' @param creators List of creator records. Each should be a list
-#'   with `name`, optional `affiliation`, `orcid`. Defaults to a
-#'   single anonymous entry; override for published work.
-#' @param keywords Character vector of keywords. Defaults to
-#'   `c("ATO", "taxation", "Australia", "reproducibility")`.
-#' @param upload Logical; if `TRUE`, POSTs the deposit to Zenodo
-#'   and uploads the manifest CSV. Default `FALSE` (dry run).
-#' @param sandbox Logical; if `TRUE`, uses Zenodo Sandbox
-#'   (sandbox.zenodo.org) for testing. Default `FALSE`.
-#' @param token Zenodo personal access token. Defaults to
-#'   `Sys.getenv("ZENODO_TOKEN")`.
+#' The ATO's files are under Creative Commons Attribution licences, which allow
+#' this as long as the ATO is credited. The description does that and gives the
+#' licence of each file. Zenodo's list has no Australian versions of these
+#' licences, so the deposit itself is marked "Other (Attribution)".
 #'
-#' @return A list with `payload` (the JSON metadata), `manifest_path`
-#'   (where the CSV manifest was staged), and if `upload = TRUE`,
-#'   `deposit_id`, `doi_prereserve`, and `url`.
+#' @param title,description The deposit's title and description. By default
+#'   they say what the files are and when they were downloaded.
+#' @param creators Who is making the deposit, as a list of lists: each has a
+#'   `name` ("Family name, Given names") and may have an `affiliation` and an
+#'   `orcid`. Needed for an upload.
+#' @param keywords Keywords, as text.
+#' @param upload `TRUE` to make the draft. `FALSE` (the default) only prepares
+#'   it.
+#' @param sandbox `TRUE` to use Zenodo's test site, which has its own accounts
+#'   and tokens.
+#' @param token A Zenodo access token that may write deposits. By default it is
+#'   read from the environment variable `ZENODO_TOKEN`, or
+#'   `ZENODO_SANDBOX_TOKEN` with `sandbox = TRUE`.
 #'
+#' @return Invisibly, a list: `payload` (what Zenodo is told about the deposit)
+#'   and `files`, a data frame with the `path` of each file and its `name` in
+#'   the deposit. After an upload also `deposit_id`, `doi` (reserved, and in use
+#'   once you publish) and `url`, the address of the draft.
+#' @source Zenodo's interface: <https://developers.zenodo.org/>.
 #' @family reproducibility
 #' @export
 #' @examples
 #' \donttest{
+#' op <- options(ato.cache_dir = tempdir())
 #' try({
-#'   ato_snapshot("2026-04-24")
-#'   ato_deposit_zenodo(
-#'   title = "ATO data snapshot for working paper v1",
-#'   creators = list(list(name = "Coverdale, Charles")),
-#'   upload = FALSE
-#'   )
+#'   ato_payg("2023-24")
+#'   d <- ato_deposit_zenodo(creators = list(list(name = "Coverdale, Charles")))
+#'   d$files$name
 #' })
+#' options(op)
 #' }
-ato_deposit_zenodo <- function(title = NULL,
-                                description = NULL,
-                                creators = list(list(name = "Anonymous")),
-                                keywords = c("ATO", "taxation",
-                                             "Australia",
-                                             "reproducibility"),
-                                upload = FALSE,
-                                sandbox = FALSE,
-                                token = Sys.getenv("ZENODO_TOKEN")) {
-  man <- ato_manifest("df")
-  if (nrow(man) == 0L) {
-    cli::cli_warn(c(
-      "Session manifest is empty.",
-      "i" = "Fetch some datasets (e.g. {.code ato_individuals()}) first."
-    ))
+ato_deposit_zenodo <- function(title = NULL, description = NULL, creators = NULL,
+                               keywords = c("Australian Taxation Office", "Australia", "taxation statistics"),
+                               upload = FALSE, sandbox = FALSE, token = NULL) {
+  if (!isTRUE(upload) && !isFALSE(upload)) cli::cli_abort("{.arg upload} must be TRUE or FALSE.", call = NULL)
+  if (!isTRUE(sandbox) && !isFALSE(sandbox)) cli::cli_abort("{.arg sandbox} must be TRUE or FALSE.", call = NULL)
+  used <- ato_manifest()
+  if (nrow(used) == 0L) {
+    cli::cli_abort(c("No files have been read in this session, so there is nothing to deposit.",
+                     "i" = "Get some data first, for example with {.run ato::ato_individuals()}."), call = NULL)
   }
+  if (!is.null(creators) || upload) check_creators(creators)
+  files <- zenodo_files(used)
 
-  snap <- ato_snapshot_str()
-  if (is.null(title) || is.na(title)) {
-    title <- sprintf(
-      "ATO data snapshot %s",
-      if (!is.na(snap)) snap else format(Sys.Date(), "%Y-%m-%d")
+  days <- range(substr(used$retrieved, 1L, 10L))
+  days <- if (days[1L] == days[2L]) days[1L] else paste(days, collapse = " to ")
+  if (is.null(title)) title <- paste0("Australian taxation data, downloaded ", days)
+  if (is.null(description)) {
+    from <- unique(used$publisher)
+    description <- paste0(
+      "Files published by ", paste0("the ", sub("^The ", "", from), collapse = " and "), ", as downloaded ", days, ": ",
+      paste0(used$title, ifelse(is.na(used$licence), "", paste0(" (", used$licence, ")")), collapse = "; "),
+      ". The manifest gives the address, licence, time of download and SHA-256 digest of each file. ",
+      "Collected with the R package ato, version ",
+      utils::packageVersion("ato"), "."
     )
   }
-  if (is.null(description) || is.na(description)) {
-    description <- sprintf(
-      paste0("Snapshot of %d Australian Taxation Office dataset(s) ",
-             "fetched via the 'ato' R package (v%s). Snapshot date: %s. ",
-             "Datasets: %s."),
-      nrow(man), utils::packageVersion("ato"),
-      if (!is.na(snap)) snap else "unset",
-      paste(unique(man$title), collapse = "; ")
-    )
-  }
-
-  payload <- list(
-    metadata = list(
-      title = title,
-      description = description,
-      upload_type = "dataset",
-      creators = creators,
-      keywords = as.list(keywords),
-      license = "cc-by-4.0",
-      access_right = "open",
-      related_identifiers = lapply(unique(man$url), function(u) {
-        list(identifier = u, relation = "isDerivedFrom", scheme = "url")
-      })
-    )
-  )
-
-  manifest_path <- file.path(tempdir(),
-                              paste0("ato_manifest_",
-                                     format(Sys.time(), "%Y%m%d_%H%M%S"),
-                                     ".csv"))
-  ato_manifest_write(manifest_path, format = "csv")
-
-  result <- list(payload = payload, manifest_path = manifest_path)
-
-  if (!isTRUE(upload)) {
-    cli::cli_inform(c(
-      "v" = "Dry run: payload built, manifest staged at {.path {manifest_path}}.",
-      "i" = "Call with {.code upload = TRUE} to deposit to Zenodo."
-    ))
-    return(invisible(result))
-  }
-
-  if (!nzchar(token)) {
-    cli::cli_abort(c(
-      "No Zenodo token.",
-      "i" = "Set {.envvar ZENODO_TOKEN} or pass {.arg token}."
-    ))
-  }
-
-  base <- if (isTRUE(sandbox)) {
-    "https://sandbox.zenodo.org/api"
-  } else {
-    "https://zenodo.org/api"
-  }
-
-  create_url <- sprintf("%s/deposit/depositions", base)
-  resp <- httr2::request(create_url) |>
-    httr2::req_headers(Authorization = paste("Bearer", token)) |>
-    httr2::req_body_json(payload) |>
-    httr2::req_method("POST") |>
-    httr2::req_error(is_error = function(r) FALSE) |>
-    httr2::req_perform()
-
-  if (httr2::resp_status(resp) >= 400L) {
-    cli::cli_abort(c(
-      "Zenodo returned HTTP {httr2::resp_status(resp)}.",
-      "x" = httr2::resp_body_string(resp)
-    ))
-  }
-
-  deposit <- jsonlite::fromJSON(httr2::resp_body_string(resp),
-                                 simplifyVector = FALSE)
-  upload_url <- deposit$links$bucket %||%
-                sprintf("%s/files", deposit$links$self)
-
-  file_resp <- httr2::request(sprintf("%s/%s", upload_url,
-                                       basename(manifest_path))) |>
-    httr2::req_headers(Authorization = paste("Bearer", token)) |>
-    httr2::req_method("PUT") |>
-    httr2::req_body_file(manifest_path) |>
-    httr2::req_perform()
-
-  if (httr2::resp_status(file_resp) >= 400L) {
-    cli::cli_warn(c(
-      "Manifest upload returned HTTP {httr2::resp_status(file_resp)}.",
-      "i" = "Deposit created but file upload failed. Complete manually."
-    ))
-  }
-
-  cli::cli_inform(c(
-    "v" = "Zenodo deposit created.",
-    "i" = "DOI (pre-reserved): {.val {deposit$metadata$prereserve_doi$doi}}",
-    "i" = "Review and publish at {.url {deposit$links$html}}"
+  payload <- list(metadata = list(
+    title = title, upload_type = "dataset", description = description,
+    creators = creators, keywords = as.list(keywords),
+    access_right = "open", license = "other-at",
+    related_identifiers = lapply(used$url, function(u) list(identifier = u, relation = "isDerivedFrom")),
+    prereserve_doi = TRUE
   ))
+  out <- list(payload = payload, files = files)
+  if (!upload) {
+    cli::cli_inform(c("v" = "Ready to deposit {nrow(files)} file{?s}. Nothing has been sent.",
+                      "i" = "To make a draft on Zenodo, use {.code upload = TRUE}."))
+    return(invisible(out))
+  }
 
-  result$deposit_id <- deposit$id
-  result$doi_prereserve <- deposit$metadata$prereserve_doi$doi
-  result$url <- deposit$links$html
-  invisible(result)
+  variable <- if (sandbox) "ZENODO_SANDBOX_TOKEN" else "ZENODO_TOKEN"
+  if (is.null(token)) token <- Sys.getenv(variable)
+  if (!is.character(token) || length(token) != 1L || is.na(token) || !nzchar(token)) {
+    cli::cli_abort(c("Zenodo needs an access token.",
+                     "i" = "Set the environment variable {.envvar {variable}}, or use {.arg token}."), call = NULL)
+  }
+  site <- if (sandbox) "https://sandbox.zenodo.org" else "https://zenodo.org"
+  draft <- httr2::request(paste0(site, "/api/deposit/depositions")) |>
+    httr2::req_body_json(payload) |>
+    zenodo_perform(token, "make the draft")
+  draft <- httr2::resp_body_json(draft)
+  out$deposit_id <- draft$id
+  out$doi <- draft$metadata$prereserve_doi$doi
+  out$url <- draft$links$html
+
+  for (i in seq_len(nrow(files))) {
+    sent <- tryCatch(
+      httr2::request(draft$links$bucket) |>
+        httr2::req_url_path_append(files$name[i]) |>
+        httr2::req_method("PUT") |>
+        httr2::req_body_file(files$path[i], type = "application/octet-stream") |>
+        zenodo_perform(token, paste("upload", files$name[i])),
+      error = function(e) {
+        cli::cli_abort(c("The draft was made, but not all files were uploaded ({i - 1} of {nrow(files)}).",
+                         "x" = "{first_line(conditionMessage(e))}",
+                         "i" = "Finish it or delete it at {.url {out$url}}."), call = NULL)
+      }
+    )
+  }
+  cli::cli_inform(c("v" = "Made a draft on Zenodo with {nrow(files)} file{?s}. It is not public.",
+                    "i" = "Check it and publish it at {.url {out$url}}.",
+                    "i" = "Its DOI will be {.val {out$doi}}."))
+  invisible(out)
+}
+
+check_creators <- function(creators) {
+  ok <- is.list(creators) && length(creators) > 0L && all(vapply(creators, function(x) {
+    is.list(x) && is.character(x$name) && length(x$name) == 1L && !is.na(x$name) && nzchar(x$name)
+  }, NA))
+  if (!ok) {
+    cli::cli_abort(c("{.arg creators} must say who is making the deposit.",
+                     "i" = "For example {.code creators = list(list(name = \"Smith, Jane\"))}."), call = NULL)
+  }
+}
+
+# The files as they were read, under the names they have on data.gov.au, and
+# the manifest.
+zenodo_files <- function(used) {
+  path <- file.path(ato_cache_dir(), ato_cache_name(used$url))
+  same <- vapply(seq_along(path), function(i) identical(ato_sha256(path[i]), used$sha256[i]), NA)
+  if (!all(same)) {
+    cli::cli_abort(c("{sum(!same)} file{?s} used in this session {?is/are} no longer in the cache, or {?has/have} changed since:",
+                     stats::setNames(used$title[!same], rep("*", sum(!same))),
+                     "i" = "Start a new session, get the data again and repeat the analysis."), call = NULL)
+  }
+  ending <- vapply(path, function(p) switch(file_kind(readBin(p, "raw", 512L)), xlsx = ".xlsx", xls = ".xls", ".csv"), "")
+  name <- sub("[-.](csv|xlsx?|excel)$", "", basename(used$url))
+  manifest <- tempfile("ato_manifest_", fileext = ".csv")
+  ato_manifest_write(manifest)
+  data.frame(path = c(path, manifest), name = c(make.unique(unname(paste0(name, ending)), "_"), "manifest.csv"))
+}
+
+zenodo_perform <- function(req, token, what) {
+  req <- httr2::req_headers_redacted(req, Authorization = paste("Bearer", token))
+  req <- httr2::req_timeout(req, 300)
+  req <- httr2::req_error(req, is_error = function(resp) FALSE)
+  resp <- tryCatch(httr2::req_perform(req), error = function(e) {
+    cli::cli_abort(c("Could not reach Zenodo to {what}.", "x" = "{first_line(conditionMessage(e))}"), call = NULL)
+  })
+  status <- httr2::resp_status(resp)
+  if (status >= 400L) {
+    said <- tryCatch(httr2::resp_body_json(resp)$message, error = function(e) NULL)
+    cli::cli_abort(c("Zenodo refused to {what} (HTTP {status}).",
+                     "x" = if (is.character(said)) "{said}",
+                     "i" = if (status %in% c(401L, 403L)) "Check the token: it must be able to write deposits."), call = NULL)
+  }
+  resp
 }

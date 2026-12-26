@@ -2,61 +2,62 @@
 % Please edit documentation in R/individuals.R
 \name{ato_individuals}
 \alias{ato_individuals}
-\title{Individual Taxation Statistics snapshot}
+\title{Individuals: headline figures}
 \source{
-Australian Taxation Office Taxation Statistics
-\url{https://www.ato.gov.au/about-ato/research-and-statistics/}.
-Licensed CC BY 2.5 AU.
+Australian Taxation Office, Taxation Statistics, on
+\href{https://data.gov.au/data/organization/australiantaxationoffice}{data.gov.au}.
 }
 \usage{
-ato_individuals(year = "latest")
+ato_individuals(year = "latest", history = FALSE)
 }
 \arguments{
-\item{year}{Year in \code{"YYYY-YY"} form (e.g. \code{"2023-24"}) or
-\code{"latest"}. \code{"latest"} is resolved against the live CKAN
-catalogue at call time, so it tracks new ATO releases without
-a package update. As at August 2026 it resolves to 2023-24.}
+\item{year}{Income year, such as \code{"2023-24"}, or \code{"latest"} for the newest
+release. A number is the year it starts in. Give several to put the
+headline figures of several releases together.}
+
+\item{history}{\code{TRUE} for every year in the release, not just \code{year}.}
 }
 \value{
-An \code{ato_tbl} with one row per aggregate line-item and
-columns for count and amount in nominal AUD.
+A data frame with one row per item, unit and year:
+\describe{
+\item{section}{The heading it stands under in the ATO's table.}
+\item{item}{The ATO's name for it, such as \code{"Salary or wages"}.}
+\item{unit}{\code{"no"} for the number of people and \code{"$"} for the total
+amount in Australian dollars of the year.}
+\item{year}{The income year.}
+\item{value}{The figure. \code{NA} where the ATO gives none.}
+\item{row}{The item's place in the ATO's table.}
+}
 }
 \description{
-Returns the Individuals Table 1 snapshot: aggregate counts,
-total income, taxable income, tax payable, and deductions
-across all individual returns (roughly 14 million per year).
-The snapshot is the headline table; for finer cuts use the
-dedicated functions:
-\itemize{
-\item \code{\link[=ato_individuals_postcode]{ato_individuals_postcode()}} for geographic breakdowns,
-\item \code{\link[=ato_individuals_occupation]{ato_individuals_occupation()}} for occupation × sex × income-range
-detail, or
-\item \code{\link[=ato_download]{ato_download()}} with a custom \code{pattern} for specific
-Tables 2 to 27 (age, sex, state, industry, source of income,
-deductions, offsets, CGT, non-residents).
-}
+The ATO's summary of all individual tax returns (Individuals Table 1): how
+many people lodged, by sex, state, age and way of lodging, and the number
+and total amount of every kind of income, deduction, offset and tax.
 }
 \details{
-Monetary values are nominal AUD of the reporting year. Use
-\code{inflateR::inflate()} or the ABS CPI series if you need
-real-term comparisons.
+A release has figures for every year since 1978-79. Those for the newest year
+count the returns processed by 31 October of the year after it ended, so they
+are low. The ATO adds later returns in the next two releases: net tax for
+2022-23 was AUD 298.0 billion in the release for that year and AUD 308.1
+billion in the next. So a year read from its own release is lower than the
+same year read from a later one with \code{history = TRUE}. The ATO revises the
+figures of companies and superannuation funds in the same way.
 }
 \examples{
 \donttest{
 op <- options(ato.cache_dir = tempdir())
 try({
-  ind <- ato_individuals(year = "2022-23")
-  head(ind)
+  x <- ato_individuals("2023-24")
+  x[x$item == "Net tax", ]
 })
 options(op)
 }
 }
 \seealso{
 Other individuals:
+\code{\link[=ato_help]{ato_help()}},
 \code{\link[=ato_individuals_age]{ato_individuals_age()}},
 \code{\link[=ato_individuals_occupation]{ato_individuals_occupation()}},
-\code{\link[=ato_individuals_postcode]{ato_individuals_postcode()}},
-\code{\link[=ato_individuals_sex]{ato_individuals_sex()}},
-\code{\link[=ato_individuals_state]{ato_individuals_state()}}
+\code{\link[=ato_individuals_postcode]{ato_individuals_postcode()}}
 }
 \concept{individuals}

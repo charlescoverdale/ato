@@ -2,36 +2,31 @@
 % Please edit documentation in R/deflate.R
 \name{ato_per_capita}
 \alias{ato_per_capita}
-\title{Express an aggregate per capita using ABS ERP}
+\title{Amounts per head of population}
 \usage{
 ato_per_capita(x, year, erp = NULL)
 }
 \arguments{
-\item{x}{Numeric vector of aggregate values (same length as
-\code{year}).}
+\item{x}{Totals.}
 
-\item{year}{Character vector of financial years.}
+\item{year}{The income year of each total, such as \code{"2022-23"}, or one year
+for all of them.}
 
-\item{erp}{Optional override: data frame with columns
-\code{financial_year} and \code{erp_june_australia_thousands}.}
+\item{erp}{Your own population: a data frame with the columns
+\code{financial_year} and \code{erp_june_australia_thousands}. \code{NULL} (the default)
+uses the package's. See \code{\link[=ato_crosswalk]{ato_crosswalk()}}.}
 }
 \value{
-Numeric vector of per-capita values (same units as \code{x}
-per person).
+A numeric vector, in the units of \code{x} per person. A total from a
+year without a population is \code{NA}, with a warning.
 }
 \description{
-Express an aggregate per capita using ABS ERP
-}
-\details{
-Divides the input by Estimated Resident Population at 30 June
-of the financial year's end (a stock measure). For flow-style
-measures where a mid-year-average population is preferable,
-substitute a custom \verb{erp =} argument. ERP is ABS's preferred
-population-denominator concept for per-capita economic
-statistics (see cat. 3101.0 methodology).
+Divides each amount by the estimated resident population at 30 June, the
+last day of the financial year. That counts everybody, children included,
+not just taxpayers.
 }
 \examples{
-# Income tax per person, 2022-23 FBO headline
+# Income tax and other withholding per person in 2022-23
 ato_per_capita(296.658e9, "2022-23")
 }
 \references{
@@ -39,12 +34,11 @@ Australian Bureau of Statistics (quarterly). \emph{National, State
 and Territory Population}. Catalogue 3101.0.
 }
 \seealso{
-Other harmonisation:
+Other helpers:
 \code{\link[=ato_crosswalk]{ato_crosswalk()}},
 \code{\link[=ato_deflate]{ato_deflate()}},
 \code{\link[=ato_harmonise]{ato_harmonise()}},
 \code{\link[=ato_reconcile]{ato_reconcile()}},
-\code{\link[=ato_schema_map]{ato_schema_map()}},
 \code{\link[=ato_to_taxstats]{ato_to_taxstats()}}
 }
-\concept{harmonisation}
+\concept{helpers}

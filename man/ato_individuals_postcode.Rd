@@ -2,78 +2,66 @@
 % Please edit documentation in R/individuals.R
 \name{ato_individuals_postcode}
 \alias{ato_individuals_postcode}
-\title{Individual tax data by postcode}
+\title{Individuals by postcode}
 \source{
-Australian Taxation Office Taxation Statistics
-postcode release. Licensed CC BY 2.5 AU.
+Australian Taxation Office, Taxation Statistics, on
+\href{https://data.gov.au/data/organization/australiantaxationoffice}{data.gov.au}.
 }
 \usage{
-ato_individuals_postcode(year = "latest", state = NULL, postcode = NULL)
+ato_individuals_postcode(
+  year = "latest",
+  state = NULL,
+  postcode = NULL,
+  detail = FALSE
+)
 }
 \arguments{
-\item{year}{\code{"YYYY-YY"} or \code{"latest"}. Pass a vector of years
-(e.g. \code{c("2020-21", "2021-22", "2022-23")} or \code{2018:2022})
-to stack multiple years with a \code{year} column added to the
-output. Useful for time-series analysis.}
+\item{year}{Income year, such as \code{"2023-24"}, or \code{"latest"}. Give several
+for a panel. A number is the year it starts in.}
 
-\item{state}{Optional character vector of state codes (e.g.
-\code{"NSW"}, \code{c("VIC", "QLD")}).}
+\item{state}{Keep these states and territories, such as \code{"NSW"} or
+\code{c("VIC", "QLD")}.}
 
-\item{postcode}{Optional character vector of 4-digit postcodes.}
+\item{postcode}{Keep these postcodes. Text such as \code{"0800"}, or numbers.}
+
+\item{detail}{\code{FALSE} (the default) for one row per postcode. \code{TRUE} for
+two, people who paid tax and people who did not, in \code{taxable_status}.}
 }
 \value{
-An \code{ato_tbl} with one row per postcode (or per postcode
-per year for multi-year queries), including state, return
-count, total income, taxable income, and tax payable. Schema
-drifts year to year (SA3/SA4 columns present from 2017
-onwards).
+A data frame with one row per postcode: \code{state}, \code{postcode} and,
+from 2022-23, \code{sa4} (the ABS region the postcode is in), then a column
+for each item. Names that end in \verb{_no} are numbers of people. The others
+are total amounts in Australian dollars of the year. With several years
+there is a \code{year} column.
 }
 \description{
-Returns the Individuals Table 6 (or standalone postcode
-dataset): taxable income, tax payable, and return counts by
-4-digit postcode. Headline dataset for income-distribution
-journalism.
+The number of people who lodged a tax return in each postcode, and the
+number and total amount for every kind of income, deduction, offset and tax
+(Individuals Table 6).
 }
 \details{
-\strong{Privacy suppression.} The ATO suppresses postcodes with
-fewer than 50 returns; those cells are returned as \code{NA} after
-parsing (the package maps \code{"np"}, \code{"*"}, and similar tokens
-to \code{NA} so numeric columns stay numeric). Small or remote
-postcodes will be silently missing from the output.
+Postcodes with few people are left out or put together by the ATO, so
+small places are missing.
 
-Monetary values are nominal AUD of the reporting year. Use
-\code{inflateR::inflate()} for real-term series.
+For an average, divide an amount by its count: \code{salary_or_wages / salary_or_wages_no} is the average among people with a salary, and
+\code{taxable_income_or_loss / individuals_no} the average over everybody who
+lodged.
 }
 \examples{
 \donttest{
 op <- options(ato.cache_dir = tempdir())
 try({
-  # Single year
-  p <- ato_individuals_postcode(year = "2022-23", state = "NSW")
-  head(p)
-  # Multi-year stack with year column
-  panel <- ato_individuals_postcode(year = c("2020-21", "2021-22"),
-                                    state = "NSW")
+  x <- ato_individuals_postcode("2023-24", state = "ACT")
+  x[1:5, c("postcode", "individuals_no", "taxable_income_or_loss")]
 })
 options(op)
 }
 }
-\references{
-Atkinson, A.B. and Leigh, A. (2007). "The Distribution of Top
-Incomes in Australia." \emph{Economic Record}, 83(262),
-247-261. \doi{10.1111/j.1475-4932.2007.00412.x}
-
-Burkhauser, R.V., Hahn, M.H. and Wilkins, R. (2015). "Measuring
-top incomes using tax record data: a cautionary tale from
-Australia." \emph{Journal of Economic Inequality}, 13(2),
-181-205. \doi{10.1007/s10888-014-9281-z}
-}
 \seealso{
 Other individuals:
+\code{\link[=ato_help]{ato_help()}},
 \code{\link[=ato_individuals]{ato_individuals()}},
 \code{\link[=ato_individuals_age]{ato_individuals_age()}},
-\code{\link[=ato_individuals_occupation]{ato_individuals_occupation()}},
-\code{\link[=ato_individuals_sex]{ato_individuals_sex()}},
-\code{\link[=ato_individuals_state]{ato_individuals_state()}}
+\code{\link[=ato_individuals_occupation]{ato_individuals_occupation()}}
 }
 \concept{individuals}

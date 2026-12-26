@@ -2,29 +2,26 @@
 % Please edit documentation in R/snapshot.R
 \name{ato_snapshot}
 \alias{ato_snapshot}
-\title{Pin or inspect the session snapshot date}
+\title{Label a session with a date}
 \usage{
 ato_snapshot(date)
 }
 \arguments{
-\item{date}{ISO \code{"YYYY-MM-DD"} character, \code{Date}, or \code{POSIXct}.
-Pass \code{NULL} to clear.}
+\item{date}{A date, or text such as \code{"2026-04-24"}. \code{NULL} removes it. Leave
+it out to see the date set.}
 }
 \value{
-Invisibly, the new pinned date (as \code{Date}), or \code{NULL}.
+The date, or \code{NULL} if there is none. Invisibly when setting it.
 }
 \description{
-Call once at the top of an analysis script to declare the vintage
-of ATO data you intend to use. Every subsequent \verb{ato_*} fetch
-records this date in the \code{ato_tbl} provenance header, in
-\code{ato_manifest()} entries, and in \code{ato_cite()} output. Combined
-with SHA-256 integrity (see \code{\link[=ato_sha256]{ato_sha256()}} and \code{\link[=ato_manifest]{ato_manifest()}}),
-this gives a reproducible audit trail acceptable for PBO or
-Grattan-style published work.
+Records a date that is then written into the header of every table, into
+\code{\link[=ato_manifest]{ato_manifest()}} and into \code{\link[=ato_cite]{ato_cite()}}. Use it to say which edition of the
+data an analysis is meant to be based on.
 }
 \details{
-If called with no arguments, returns the current pin (or \code{NULL}
-if unset).
+It is only a label. It does not fetch the data as they were on that date:
+the ATO does not publish old versions of its files. To be able to repeat an
+analysis, keep the files (see \code{\link[=ato_cache_info]{ato_cache_info()}}) and the manifest.
 }
 \examples{
 ato_snapshot("2026-04-24")
@@ -33,6 +30,7 @@ ato_snapshot(NULL)
 }
 \seealso{
 Other reproducibility:
+\code{\link[=ato_cite]{ato_cite()}},
 \code{\link[=ato_deposit_zenodo]{ato_deposit_zenodo()}},
 \code{\link[=ato_manifest]{ato_manifest()}},
 \code{\link[=ato_manifest_clear]{ato_manifest_clear()}},

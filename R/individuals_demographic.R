@@ -1,148 +1,82 @@
-# Individuals demographic cuts: age, sex, state.
+# Individuals by age, sex and state.
 
-#' Individual tax data by age range
+#' Individuals by age, sex or state
 #'
-#' Returns Taxation Statistics Individuals Table 2 (approximately):
-#' counts, total income, taxable income, and tax payable by age
-#' range and (usually) sex. Age ranges are 5-year bands for most
-#' of working life plus wider bands at the tails.
+#' People who lodged a tax return, by age range, by sex, or by state or
+#' territory, with the number and total amount for every kind of income,
+#' deduction, offset and tax.
 #'
-#' @param year `"YYYY-YY"`, `"latest"`, or a vector of years.
-#' @param sex One of `"all"` (default), `"male"`, or `"female"`.
+#' The ATO's own tables cut the figures several ways at once: Individuals
+#' Table 2 has a row for every combination of lodgment method, sex, taxable
+#' status, state and age, Table 3 for sex, taxable status, age and taxable
+#' income, and Table 4 for sex, taxable status, state and taxable income. By
+#' default these functions add the rows up. The totals agree with the ATO's
+#' headline figures in [ato_individuals()]. Use `detail = TRUE` for the ATO's
+#' table as it is.
 #'
-#' @return An `ato_tbl`.
+#' The ATO does not know the sex of some people (10,245 in 2023-24). They are
+#' shown apart in [ato_individuals()], but these tables have only male and
+#' female, which add up to everybody.
 #'
-#' @source Australian Taxation Office Taxation Statistics Individuals.
-#'   Licensed CC BY 2.5 AU.
+#' @param year Income year, such as `"2023-24"`, or `"latest"`. Give several
+#'   for a panel. A number is the year it starts in.
+#' @param sex `"all"` (the default), `"male"` or `"female"`.
+#' @param detail `FALSE` (the default) for one row per age range, sex or
+#'   state. `TRUE` for every row of the ATO's table.
 #'
-#' @references
-#' Australian Taxation Office (annual). \emph{Taxation Statistics}.
-#'   \url{https://www.ato.gov.au/about-ato/research-and-statistics/in-detail/taxation-statistics/}
-#'
+#' @return A data frame with one row per age range (`age_range`), sex (`sex`)
+#'   or state (`state`) and a column for each item. Names that end in `_no`
+#'   are numbers of people. The others are total amounts in Australian dollars
+#'   of the year. With several years there is a `year` column.
+#' @source Australian Taxation Office, Taxation Statistics, on
+#'   [data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice).
 #' @family individuals
 #' @export
 #' @examples
 #' \donttest{
 #' op <- options(ato.cache_dir = tempdir())
-#' try(ato_individuals_age(year = "2022-23", sex = "female"))
+#' try({
+#'   x <- ato_individuals_age("2023-24", sex = "female")
+#'   x[, c("age_range", "individuals_no", "net_tax")]
+#'   ato_individuals_sex("2023-24")[, c("sex", "individuals_no")]
+#'   ato_individuals_state("2023-24")[, c("state", "individuals_no")]
+#' })
 #' options(op)
 #' }
-ato_individuals_age <- function(year = "latest",
-                                 sex = c("all", "male", "female")) {
-  sex <- match.arg(sex)
-  if (length(year) > 1L) {
-    resolved <- vapply(as.list(year), ato_resolve_year, character(1))
-    fn <- function(year) ato_individuals_age(year = year, sex = sex)
-    return(ato_stack_years(fn, resolved,
-                           title_prefix = "ATO individuals by age"))
+ato_individuals_age <- function(year = "latest", sex = c("all", "male", "female"), detail = FALSE) {
+  sex <- pick_sex(sex)
+  check_flag(detail, "detail")
+  one <- function(y) {
+    df <- taxstats_table(y, "individuals_age", "individuals by lodgment method, sex, taxable status, state and age")
+    need_columns(df, c("sex", "age_range"), "ages")
+    if (sex != "all") df <- keep_rows(df, tolower(df$sex) == sex, "sex", sex)
+    if (detail) return(df)
+    by <- c(if (sex != "all") "sex", "age_range")
+    add_up(df, by)
   }
-  id <- ato_ts_package_id(year)
-  res <- ato_ckan_resolve(id, c("individual02", "individual_02", "age"),
-                          exclude = "snapshot")
-  url <- res$url %||% ""
-  df <- ato_fetch_xlsx(url, sheet = 1)
-  if (sex != "all") {
-    sex_col <- ato_find_col(df, "sex")
-    if (is.na(sex_col)) {
-      cli::cli_warn(c("Cannot filter by sex: no sex column found.",
-                      "i" = "Returning all rows unfiltered."))
-    } else {
-      df <- df[tolower(df[[sex_col]]) == sex, , drop = FALSE]
-    }
-  }
-  rownames(df) <- NULL
-  new_ato_tbl(df,
-              source = url,
-              licence = "CC BY 2.5 AU",
-              title = paste0("ATO individuals by age ", year))
+  over_years(year, one, "individuals by age")
 }
 
-#' Individual tax data by sex
-#'
-#' Returns counts and aggregates split by sex. Thin wrapper around
-#' the ATO "Selected items by sex" table.
-#'
-#' @param year `"YYYY-YY"`, `"latest"`, or a vector of years.
-#'
-#' @return An `ato_tbl`.
-#'
-#' @source Australian Taxation Office Taxation Statistics Individuals.
-#'   Licensed CC BY 2.5 AU.
-#'
-#' @references
-#' Australian Taxation Office (annual). \emph{Taxation Statistics}.
-#'   \url{https://www.ato.gov.au/about-ato/research-and-statistics/in-detail/taxation-statistics/}
-#'
-#' @family individuals
+#' @rdname ato_individuals_age
 #' @export
-#' @examples
-#' \donttest{
-#' op <- options(ato.cache_dir = tempdir())
-#' try(ato_individuals_sex(year = "2022-23"))
-#' options(op)
-#' }
-ato_individuals_sex <- function(year = "latest") {
-  if (length(year) > 1L) {
-    resolved <- vapply(as.list(year), ato_resolve_year, character(1))
-    fn <- function(year) ato_individuals_sex(year = year)
-    return(ato_stack_years(fn, resolved,
-                           title_prefix = "ATO individuals by sex"))
+ato_individuals_sex <- function(year = "latest", detail = FALSE) {
+  check_flag(detail, "detail")
+  one <- function(y) {
+    df <- taxstats_table(y, "individuals_sex", "individuals by sex, taxable status, age and taxable income")
+    need_columns(df, "sex", "sexes")
+    if (detail) df else add_up(df, "sex")
   }
-  id <- ato_ts_package_id(year)
-  # A bare "sex" pattern matches "...lodgmentmethodsex..." (Table 2),
-  # so anchor on the table number and never fall back to it.
-  res <- ato_ckan_resolve(id, c("individual03", "individual_03"),
-                          exclude = "snapshot")
-  url <- res$url %||% ""
-  df <- ato_fetch_xlsx(url, sheet = 1)
-  rownames(df) <- NULL
-  new_ato_tbl(df,
-              source = url,
-              licence = "CC BY 2.5 AU",
-              title = paste0("ATO individuals by sex ", year))
+  over_years(year, one, "individuals by sex")
 }
 
-#' Individual tax data by state or territory
-#'
-#' Returns counts and aggregates by state. Thin wrapper around
-#' the ATO "Selected items by state/territory" table.
-#'
-#' @param year `"YYYY-YY"`, `"latest"`, or a vector of years.
-#'
-#' @return An `ato_tbl`.
-#'
-#' @source Australian Taxation Office Taxation Statistics Individuals.
-#'   Licensed CC BY 2.5 AU.
-#'
-#' @references
-#' Australian Taxation Office (annual). \emph{Taxation Statistics}.
-#'   \url{https://www.ato.gov.au/about-ato/research-and-statistics/in-detail/taxation-statistics/}
-#'
-#' @family individuals
+#' @rdname ato_individuals_age
 #' @export
-#' @examples
-#' \donttest{
-#' op <- options(ato.cache_dir = tempdir())
-#' try(ato_individuals_state(year = "2022-23"))
-#' options(op)
-#' }
-ato_individuals_state <- function(year = "latest") {
-  if (length(year) > 1L) {
-    resolved <- vapply(as.list(year), ato_resolve_year, character(1))
-    fn <- function(year) ato_individuals_state(year = year)
-    return(ato_stack_years(fn, resolved,
-                           title_prefix = "ATO individuals by state"))
+ato_individuals_state <- function(year = "latest", detail = FALSE) {
+  check_flag(detail, "detail")
+  one <- function(y) {
+    df <- taxstats_table(y, "individuals_state", "individuals by sex, taxable status, state and taxable income")
+    need_columns(df, "state", "states")
+    if (detail) df else add_up(df, "state")
   }
-  id <- ato_ts_package_id(year)
-  # "state" and "territory" appear in the filenames of Snapshot 7 and
-  # Individuals Tables 2, 5, 6 and 8, all of which precede Table 4.
-  res <- ato_ckan_resolve(id, c("individual04", "individual_04"),
-                          exclude = "snapshot")
-  url <- res$url %||% ""
-  df <- ato_fetch_xlsx(url, sheet = 1)
-  rownames(df) <- NULL
-  new_ato_tbl(df,
-              source = url,
-              licence = "CC BY 2.5 AU",
-              title = paste0("ATO individuals by state ", year))
+  over_years(year, one, "individuals by state")
 }

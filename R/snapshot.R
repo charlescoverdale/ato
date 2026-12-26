@@ -1,28 +1,16 @@
-# Reproducibility: session-level snapshot date pin.
-#
-# The snapshot_date is an ISO date the user records as the intended
-# vintage of the data. Fetchers record it in provenance attributes
-# and in the manifest. It does not alter CKAN requests (CKAN does
-# not generally serve historical URLs), but gives a human-readable
-# pin that pairs with SHA-256 integrity checks.
-
-#' Pin or inspect the session snapshot date
+#' Label a session with a date
 #'
-#' Call once at the top of an analysis script to declare the vintage
-#' of ATO data you intend to use. Every subsequent `ato_*` fetch
-#' records this date in the `ato_tbl` provenance header, in
-#' `ato_manifest()` entries, and in `ato_cite()` output. Combined
-#' with SHA-256 integrity (see [ato_sha256()] and [ato_manifest()]),
-#' this gives a reproducible audit trail acceptable for PBO or
-#' Grattan-style published work.
+#' Records a date that is then written into the header of every table, into
+#' [ato_manifest()] and into [ato_cite()]. Use it to say which edition of the
+#' data an analysis is meant to be based on.
 #'
-#' If called with no arguments, returns the current pin (or `NULL`
-#' if unset).
+#' It is only a label. It does not fetch the data as they were on that date:
+#' the ATO does not publish old versions of its files. To be able to repeat an
+#' analysis, keep the files (see [ato_cache_info()]) and the manifest.
 #'
-#' @param date ISO `"YYYY-MM-DD"` character, `Date`, or `POSIXct`.
-#'   Pass `NULL` to clear.
-#'
-#' @return Invisibly, the new pinned date (as `Date`), or `NULL`.
+#' @param date A date, or text such as `"2026-04-24"`. `NULL` removes it. Leave
+#'   it out to see the date set.
+#' @return The date, or `NULL` if there is none. Invisibly when setting it.
 #' @family reproducibility
 #' @export
 #' @examples
@@ -30,26 +18,20 @@
 #' ato_snapshot()
 #' ato_snapshot(NULL)
 ato_snapshot <- function(date) {
-  if (missing(date)) {
-    return(.ato_env$snapshot_date %||% NULL)
-  }
-  if (is.null(date)) {
-    .ato_env$snapshot_date <- NULL
-    return(invisible(NULL))
-  }
-  d <- tryCatch(as.Date(date), error = function(e) NA)
-  if (is.na(d)) {
-    cli::cli_abort(
-      "Could not parse {.arg date} as a date. Use {.val YYYY-MM-DD}."
-    )
-  }
-  .ato_env$snapshot_date <- d
-  invisible(d)
+  if (missing(date)) return(.ato_env$snapshot_date)
+  .ato_env$snapshot_date <- one_date(date, "date")
+  invisible(.ato_env$snapshot_date)
 }
 
-#' Get the current snapshot pin as a character string (or NA)
-#' @noRd
+one_date <- function(x, arg) {
+  if (is.null(x)) return(NULL)
+  out <- if (inherits(x, "Date")) x else if (is.character(x)) as.Date(x, format = "%Y-%m-%d")
+  if (length(out) != 1L || is.na(out)) {
+    cli::cli_abort("{.arg {arg}} must be one date, such as {.val 2026-04-24}.", call = NULL)
+  }
+  out
+}
+
 ato_snapshot_str <- function() {
-  d <- .ato_env$snapshot_date %||% NULL
-  if (is.null(d)) NA_character_ else format(d, "%Y-%m-%d")
+  if (is.null(.ato_env$snapshot_date)) NA_character_ else format(.ato_env$snapshot_date, "%Y-%m-%d")
 }

@@ -1,102 +1,74 @@
-# Session-level manifest: every fetch appends a row recording the
-# dataset URL, resource UUID (if known), SHA-256, retrieval time,
-# snapshot pin, and any dataset title. ato_manifest() returns the
-# full record for attachment to a paper appendix or deposit to
-# Zenodo for DOI minting.
+# The session manifest: which files were used, exactly.
 
-#' @noRd
-.ato_manifest_append <- function(url, file = NA_character_,
-                                  title = NA_character_,
-                                  resource_id = NA_character_,
-                                  package_id = NA_character_,
-                                  licence = NA_character_) {
-  sha <- if (!is.na(file) && file.exists(file)) ato_sha256(file) else NA_character_
-  size <- if (!is.na(file) && file.exists(file)) {
-    as.numeric(file.info(file)$size)
-  } else {
-    NA_real_
-  }
-  row <- data.frame(
-    url            = url,
-    title          = title,
-    resource_id    = resource_id,
-    package_id     = package_id,
-    licence        = licence,
-    sha256         = sha,
-    size_bytes     = size,
-    retrieved      = format(Sys.time(), "%Y-%m-%dT%H:%M:%S%z"),
-    snapshot_date  = ato_snapshot_str(),
-    r_version      = as.character(getRversion()),
-    ato_version    = as.character(utils::packageVersion("ato")),
-    stringsAsFactors = FALSE
+# Called by ato_file() each time a data function reads a file.
+ato_manifest_add <- function(file) {
+  .ato_env$manifest[[file$url]] <- data.frame(
+    url = file$url, title = file$title, publisher = file$publisher,
+    resource_id = resource_id(file$url), package_id = file$dataset, licence = file$licence, sha256 = file$sha256,
+    size_bytes = file.size(file$path),
+    retrieved = format(file$retrieved, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
+    snapshot_date = ato_snapshot_str(),
+    r_version = as.character(getRversion()),
+    ato_version = as.character(utils::packageVersion("ato"))
   )
-  key <- url
-  existing <- .ato_env$manifest %||% list()
-  existing[[key]] <- row
-  .ato_env$manifest <- existing
-  invisible(row)
+  invisible(NULL)
 }
 
-#' Return the session manifest of fetched ATO datasets
+# The identifier data.gov.au gives a file, which is part of its address.
+resource_id <- function(url) {
+  m <- regmatches(url, regexec("/resource/([0-9a-f-]{36})/", url))[[1L]]
+  if (length(m) == 2L) m[2L] else NA_character_
+}
+
+#' The files used in this session
 #'
-#' Every call to a data function (`ato_individuals()`,
-#' `ato_companies()`, etc.) appends one row to the session
-#' manifest, recording URL, dataset title, CKAN resource and
-#' package IDs where resolvable, SHA-256 of the cached file,
-#' size, retrieval timestamp, and the snapshot pin set via
-#' [ato_snapshot()]. Duplicate URLs within a session are
-#' deduplicated (last fetch wins).
+#' Every file that a function of this package has read since R was started, or
+#' since [ato_manifest_clear()]. A file read several times is listed once.
 #'
-#' Attach the output to your paper's appendix, deposit it to
-#' Zenodo with [ato_deposit_zenodo()] to mint a DOI, or export
-#' with [ato_manifest_write()] for CI artefacts.
+#' The ATO corrects files after publication and overwrites some of them each
+#' quarter or year, so an address alone does not say which data were used. The
+#' SHA-256 digest does: two files with the same digest are the same file. Keep
+#' the files themselves if you will need them again: [ato_cache_info()] says
+#' where they are.
 #'
-#' @param format One of `"df"` (default, tidy data frame),
-#'   `"yaml"`, or `"json"`.
-#'
-#' @return A data frame, YAML string, or JSON string depending on
-#'   `format`.
+#' @param format `"df"` for a data frame (the default), `"yaml"` or `"json"`
+#'   for text. JSON needs the jsonlite package.
+#' @return One row or entry per file: `url`, `title`, `publisher`,
+#'   `resource_id` and `package_id` (the identifiers of the file and its
+#'   dataset on data.gov.au), `licence`, `sha256`, `size_bytes`, `retrieved`
+#'   (when it was downloaded, in UTC), `snapshot_date` (see [ato_snapshot()]),
+#'   `r_version` and `ato_version`.
 #' @family reproducibility
 #' @export
 #' @examples
-#' \donttest{
-#' op <- options(ato.cache_dir = tempdir())
-#' ato_manifest_clear()
-#' ato_snapshot("2026-04-24")
-#' try(ato_individuals(year = "2022-23"))
 #' ato_manifest()
-#' options(op)
-#' }
 ato_manifest <- function(format = c("df", "yaml", "json")) {
   format <- match.arg(format)
-  rows <- .ato_env$manifest %||% list()
+  rows <- .ato_env$manifest
   if (length(rows) == 0L) {
-    df <- data.frame(
-      url = character(0), title = character(0),
-      resource_id = character(0), package_id = character(0),
-      licence = character(0), sha256 = character(0),
-      size_bytes = numeric(0), retrieved = character(0),
-      snapshot_date = character(0), r_version = character(0),
-      ato_version = character(0),
-      stringsAsFactors = FALSE
-    )
+    df <- data.frame(url = character(), title = character(), publisher = character(),
+                     resource_id = character(), package_id = character(), licence = character(),
+                     sha256 = character(), size_bytes = numeric(), retrieved = character(),
+                     snapshot_date = character(), r_version = character(), ato_version = character())
   } else {
-    df <- do.call(rbind, rows)
-    rownames(df) <- NULL
+    df <- do.call(rbind, unname(rows))
   }
-  if (format == "df") return(df)
-  if (format == "json") {
-    return(jsonlite::toJSON(df, pretty = TRUE, auto_unbox = TRUE,
-                            na = "null"))
-  }
-  # YAML path: build by hand (no yaml dep).
-  ato_to_yaml(df)
+  switch(format,
+    df = df,
+    yaml = ato_to_yaml(df),
+    json = {
+      need_package("jsonlite", "The JSON form")
+      as.character(jsonlite::toJSON(df, pretty = TRUE, na = "null", digits = NA))
+    }
+  )
 }
 
-#' Clear the session manifest
+#' Forget the files used so far
 #'
-#' @return Invisibly `NULL`. Useful at the top of a script when
-#'   running repeatedly.
+#' Empties [ato_manifest()]. Downloaded files stay where they are: to delete
+#' those, use [ato_clear_cache()].
+#'
+#' @return `NULL`, invisibly.
 #' @family reproducibility
 #' @export
 #' @examples
@@ -106,69 +78,72 @@ ato_manifest_clear <- function() {
   invisible(NULL)
 }
 
-#' Write the session manifest to a file
+#' Save the session manifest
 #'
-#' Writes the manifest to a file in the requested format. Call
-#' at the end of an analysis script; commit the manifest
-#' alongside the paper for full reproducibility.
-#'
-#' @param path Output file path. Extension determines format if
-#'   `format = "auto"`: `.csv` to CSV, `.yaml`/`.yml` to YAML,
-#'   `.json` to JSON.
-#' @param format One of `"auto"` (infer from extension), `"csv"`,
-#'   `"yaml"`, or `"json"`.
-#'
-#' @return Invisibly, the absolute path to the written file.
+#' @param path The file to write. It is replaced if it exists.
+#' @param format `"csv"`, `"yaml"` or `"json"`, or `"auto"` (the default) to go
+#'   by the end of the file name.
+#' @return The full path of the file, invisibly.
 #' @family reproducibility
 #' @export
 #' @examples
-#' \donttest{
-#' p <- tempfile(fileext = ".csv")
-#' ato_manifest_clear()
-#' ato_manifest_write(p)
-#' }
-ato_manifest_write <- function(path,
-                                format = c("auto", "csv", "yaml", "json")) {
+#' path <- tempfile(fileext = ".csv")
+#' ato_manifest_write(path)
+#' unlink(path)
+ato_manifest_write <- function(path, format = c("auto", "csv", "yaml", "json")) {
   format <- match.arg(format)
   if (format == "auto") {
     ext <- tolower(tools::file_ext(path))
-    format <- switch(ext,
-      csv = "csv",
-      yaml = "yaml", yml = "yaml",
-      json = "json",
-      "csv"
-    )
+    format <- switch(ext, csv = "csv", yaml = , yml = "yaml", json = "json", {
+      cli::cli_abort(c("Cannot tell the format from {.file {basename(path)}}.",
+                       "i" = "End the name in .csv, .yaml or .json, or use {.arg format}."), call = NULL)
+    })
   }
   if (format == "csv") {
-    utils::write.csv(ato_manifest("df"), path, row.names = FALSE)
-  } else if (format == "yaml") {
-    writeLines(ato_manifest("yaml"), path)
+    utils::write.csv(ato_manifest(), path, row.names = FALSE, na = "")
   } else {
-    writeLines(ato_manifest("json"), path)
+    writeLines(ato_manifest(format), path, useBytes = TRUE)
   }
-  invisible(normalizePath(path, mustWork = FALSE))
+  invisible(normalizePath(path))
 }
 
-#' Minimal YAML writer for data frames (avoids a yaml package dep)
-#' @noRd
+# Text goes in double quotes, with quotes and backslashes escaped, which is
+# valid YAML whatever it contains.
 ato_to_yaml <- function(df) {
-  if (nrow(df) == 0L) return("# empty manifest\n")
-  entries <- vapply(seq_len(nrow(df)), function(i) {
-    lines <- vapply(names(df), function(k) {
-      v <- df[i, k, drop = TRUE]
-      v <- if (is.na(v)) "null" else {
-        s <- as.character(v)
-        # quote if contains YAML-special chars
-        if (grepl("[:#\\-\\[\\]{}!&*]|^ | $", s)) {
-          paste0("\"", gsub("\"", "\\\"", s, fixed = TRUE), "\"")
-        } else {
-          s
-        }
-      }
-      sprintf("  %s: %s", k, v)
-    }, character(1))
-    paste0("- ", sub("^  ", "", lines[1]), "\n",
-           paste(lines[-1], collapse = "\n"))
-  }, character(1))
-  paste(entries, collapse = "\n")
+  if (nrow(df) == 0L) return("[]")
+  value <- function(v) {
+    if (is.na(v)) return("null")
+    if (is.numeric(v)) return(format(v, scientific = FALSE, trim = TRUE))
+    paste0("\"", gsub("([\"\\\\])", "\\\\\\1", v), "\"")
+  }
+  entry <- vapply(seq_len(nrow(df)), function(i) {
+    lines <- paste0(names(df), ": ", vapply(df, function(column) value(column[i]), ""))
+    paste0(rep(c("- ", "  "), c(1L, length(lines) - 1L)), lines, collapse = "\n")
+  }, "")
+  paste(entry, collapse = "\n")
+}
+
+need_package <- function(package, what) {
+  if (!requireNamespace(package, quietly = TRUE)) {
+    cli::cli_abort("{what} needs the {.pkg {package}} package.", call = NULL)
+  }
+}
+
+#' SHA-256 digest of a file
+#'
+#' @param file Path of a file.
+#' @return The digest as 64 characters, or `NA` if there is no such file.
+#' @family reproducibility
+#' @export
+#' @examples
+#' path <- tempfile()
+#' writeBin(charToRaw("abc"), path)
+#' ato_sha256(path)
+#' unlink(path)
+ato_sha256 <- function(file) {
+  if (!is.character(file) || length(file) != 1L || is.na(file)) {
+    cli::cli_abort("{.arg file} must be the path of one file.", call = NULL)
+  }
+  if (!file.exists(file)) return(NA_character_)
+  cli::hash_file_sha256(file)
 }

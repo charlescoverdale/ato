@@ -1,120 +1,102 @@
-# Deflation: convert nominal AUD to real AUD of a chosen base
-# financial year, using ABS CPI All Groups Australia (bundled).
+# Real terms and per head.
 
-#' Deflate nominal AUD to real AUD
-#'
-#' Converts a numeric vector of nominal AUD figures indexed by
-#' financial year to real AUD of a chosen base year using the
-#' bundled ABS CPI series (annual, All Groups Australia,
-#' 2011-12 = 1.0). For the user's `inflateR` workflow in
-#' non-Australian contexts, bundle a matching CPI series and
-#' call this with a custom `cpi =` argument.
-#'
-#' @details
-#' Uses proportional (Laspeyres-style) adjustment:
-#' \eqn{real = nominal \times (CPI_{base} / CPI_{source})}. The
-#' bundled CPI is the ABS annual All Groups Australia index
-#' published in cat. 6401.0, rebased so that 2011-12 = 1.000.
-#' This is the standard rebasing used in most Australian
-#' time-series work and is consistent with ABS System of National
-#' Accounts methodology (cat. 5204.0).
-#'
-#' The formula is exact for a chain-linked index after 1949 (when
-#' the ABS CPI was introduced) and approximate for earlier values
-#' that rely on Commonwealth Statistician retail-price series. Use
-#' a custom `cpi =` argument if you need a different deflator
-#' (e.g. GDP deflator, wage price index, or industry-specific PPI).
-#'
-#' @param x Numeric vector of nominal AUD values.
-#' @param year Character vector of financial years for each entry
-#'   in `x`, in `"YYYY-YY"` form. Must be the same length as `x`.
-#' @param base Base financial year for real terms (default
-#'   `"2022-23"`).
-#' @param cpi Optional override: a data frame with columns
-#'   `financial_year` and `cpi_all_groups_australia`. Default
-#'   uses the bundled ABS series.
-#'
-#' @return Numeric vector of real AUD values in base-year prices.
-#'
-#' @references
-#' Australian Bureau of Statistics (2018). \emph{Consumer Price Index:
-#'   Concepts, Sources and Methods}. Catalogue 6461.0.
-#'
-#' Australian Bureau of Statistics (quarterly). \emph{Consumer Price
-#'   Index, Australia}. Catalogue 6401.0.
-#'
-#' Diewert, W.E. (1998). "Index Number Issues in the Consumer Price
-#'   Index." \emph{Journal of Economic Perspectives}, 12(1),
-#'   47-58. \doi{10.1257/jep.12.1.47}
-#'
-#' @family harmonisation
-#' @export
-#' @examples
-#' ato_deflate(c(100, 100, 100),
-#'             year = c("2012-13", "2017-18", "2022-23"),
-#'             base = "2022-23")
-ato_deflate <- function(x, year, base = "2022-23", cpi = NULL) {
-  stopifnot(is.numeric(x), is.character(year), length(x) == length(year))
-  if (is.null(cpi)) cpi <- ato_crosswalk("cpi")
-  cpi_vec <- stats::setNames(cpi$cpi_all_groups_australia, cpi$financial_year)
-  base_val <- cpi_vec[[base]]
-  if (is.null(base_val) || is.na(base_val)) {
-    cli::cli_abort(c(
-      "Base year {.val {base}} not in CPI series.",
-      "i" = "Available: {.val {names(cpi_vec)}}."
-    ))
+# One value of a yearly series for each year asked for.
+by_year <- function(year, series, column, what) {
+  if (!is.data.frame(series) || !all(c("financial_year", column) %in% names(series))) {
+    cli::cli_abort("The {what} must be a data frame with columns {.field financial_year} and {.field {column}}.", call = NULL)
   }
-  ratios <- base_val / cpi_vec[year]
-  missing <- is.na(ratios)
-  if (any(missing)) {
-    cli::cli_warn(c(
-      "CPI missing for {.val {unique(year[missing])}}; \\
-       those entries returned as {.val NA}."
-    ))
+  if (anyDuplicated(series$financial_year) > 0L) {
+    cli::cli_abort("The {what} has a financial year more than once.", call = NULL)
   }
-  unname(x * ratios)
+  values <- series[[column]]
+  if (!is.numeric(values)) cli::cli_abort("The column {.field {column}} of the {what} must be numbers.", call = NULL)
+  values[match(year, series$financial_year)]
 }
 
-#' Express an aggregate per capita using ABS ERP
+check_amounts <- function(x, year) {
+  if (!is.numeric(x)) cli::cli_abort("{.arg x} must be numbers.", call = NULL)
+  if (length(year) != 1L && length(year) != length(x)) {
+    cli::cli_abort("{.arg year} must be one year, or one for each value of {.arg x}: there are {length(x)} value{?s} and {length(year)} year{?s}.",
+                   call = NULL)
+  }
+  if (length(year) == 0L) return(character(0))
+  each <- unique(year)
+  rep_len(vapply(each, function(y) ato_year(y), "")[match(year, each)], length(x))
+}
+
+warn_missing <- function(year, value, what) {
+  lost <- unique(year[is.na(value)])
+  if (length(lost) > 0L) cli::cli_warn("There is no {what} for {lost}. Those values are {.val {NA}}.")
+}
+
+#' Convert amounts to the prices of one year
 #'
-#' @details
-#' Divides the input by Estimated Resident Population at 30 June
-#' of the financial year's end (a stock measure). For flow-style
-#' measures where a mid-year-average population is preferable,
-#' substitute a custom `erp =` argument. ERP is ABS's preferred
-#' population-denominator concept for per-capita economic
-#' statistics (see cat. 3101.0 methodology).
+#' Multiplies each amount by the price index of the base year over that of its
+#' own year. The ATO's amounts are all in the dollars of their own year.
 #'
-#' @param x Numeric vector of aggregate values (same length as
-#'   `year`).
-#' @param year Character vector of financial years.
-#' @param erp Optional override: data frame with columns
-#'   `financial_year` and `erp_june_australia_thousands`.
+#' The index that comes with the package is the consumer price index, as the
+#' mean of the four quarters of each financial year, to one decimal place. See
+#' [ato_crosswalk()]. It measures what households buy. For another index, such
+#' as the GDP deflator or wages, give your own as `cpi`.
 #'
-#' @return Numeric vector of per-capita values (same units as `x`
-#'   per person).
+#' @param x Amounts.
+#' @param year The income year of each amount, such as `"2017-18"`, or one year
+#'   for all of them. A number is the year it starts in.
+#' @param base The year whose prices to use.
+#' @param cpi Your own index: a data frame with the columns `financial_year`
+#'   and `cpi_all_groups_australia`, whatever the index is. `NULL` (the
+#'   default) uses the package's.
+#' @return A numeric vector. An amount from a year without an index is `NA`,
+#'   with a warning.
+#' @references
+#' Australian Bureau of Statistics (quarterly). \emph{Consumer Price
+#'   Index, Australia}. Catalogue 6401.0.
+#' @family helpers
+#' @export
+#' @examples
+#' # AUD 100 of 2012-13 and of 2017-18, in prices of 2022-23
+#' ato_deflate(c(100, 100), c("2012-13", "2017-18"), base = "2022-23")
+ato_deflate <- function(x, year, base = "2022-23", cpi = NULL) {
+  year <- check_amounts(x, year)
+  if (length(base) != 1L) cli::cli_abort("{.arg base} must be one year.", call = NULL)
+  base <- ato_year(base, "base")
+  if (is.null(cpi)) cpi <- ato_crosswalk("cpi")
+  top <- by_year(base, cpi, "cpi_all_groups_australia", "price index")
+  if (is.na(top)) {
+    cli::cli_abort(c("There is no price index for the base year {.val {base}}.",
+                     "i" = "It covers {min(cpi$financial_year)} to {max(cpi$financial_year)}."), call = NULL)
+  }
+  index <- by_year(year, cpi, "cpi_all_groups_australia", "price index")
+  warn_missing(year, index, "price index")
+  unname(x * top / index)
+}
+
+#' Amounts per head of population
 #'
+#' Divides each amount by the estimated resident population at 30 June, the
+#' last day of the financial year. That counts everybody, children included,
+#' not just taxpayers.
+#'
+#' @param x Totals.
+#' @param year The income year of each total, such as `"2022-23"`, or one year
+#'   for all of them.
+#' @param erp Your own population: a data frame with the columns
+#'   `financial_year` and `erp_june_australia_thousands`. `NULL` (the default)
+#'   uses the package's. See [ato_crosswalk()].
+#' @return A numeric vector, in the units of `x` per person. A total from a
+#'   year without a population is `NA`, with a warning.
 #' @references
 #' Australian Bureau of Statistics (quarterly). \emph{National, State
 #'   and Territory Population}. Catalogue 3101.0.
-#'
-#' @family harmonisation
+#' @family helpers
 #' @export
 #' @examples
-#' # Income tax per person, 2022-23 FBO headline
+#' # Income tax and other withholding per person in 2022-23
 #' ato_per_capita(296.658e9, "2022-23")
 ato_per_capita <- function(x, year, erp = NULL) {
-  stopifnot(is.numeric(x), is.character(year), length(x) == length(year))
+  year <- check_amounts(x, year)
   if (is.null(erp)) erp <- ato_crosswalk("erp")
-  erp_vec <- stats::setNames(erp$erp_june_australia_thousands * 1e3,
-                       erp$financial_year)
-  pop <- erp_vec[year]
-  missing <- is.na(pop)
-  if (any(missing)) {
-    cli::cli_warn(c(
-      "ERP missing for {.val {unique(year[missing])}}; \\
-       those entries returned as {.val NA}."
-    ))
-  }
-  unname(x / pop)
+  people <- 1000 * by_year(year, erp, "erp_june_australia_thousands", "population")
+  warn_missing(year, people, "population")
+  unname(x / people)
 }

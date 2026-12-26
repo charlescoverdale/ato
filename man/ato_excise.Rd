@@ -2,38 +2,67 @@
 % Please edit documentation in R/excise.R
 \name{ato_excise}
 \alias{ato_excise}
-\title{Excise and fuel tax credit rates and clearances}
+\title{Excise duty rates and weekly clearances of alcohol}
 \source{
-Australian Taxation Office excise data.
-Licensed CC BY 2.5 AU.
+Australian Taxation Office, Excise data, on
+\href{https://data.gov.au/data/dataset/excise-data}{data.gov.au}.
 }
 \usage{
 ato_excise(table = c("excise_rates", "ftc_rates", "beer", "spirits"))
 }
 \arguments{
-\item{table}{One of \code{"beer"}, \code{"spirits"}, \code{"excise_rates"}
-(default), or \code{"ftc_rates"}.}
+\item{table}{Which table: \code{"excise_rates"} (the default), \code{"ftc_rates"},
+\code{"beer"} or \code{"spirits"}.}
 }
 \value{
-An \code{ato_tbl}. Rates are in AUD per litre (or per kg
-for tobacco); volumes are in megalitres or similar.
+A data frame. The columns depend on the table.
+
+\code{"excise_rates"}: one row per good and date of a new rate, with
+\code{tariff_item}, \code{product}, \code{description}, \code{unit} (\code{"L"} litres, \code{"L/A"}
+litres of alcohol, \code{"KG"}, \code{"KL"}, \code{"Sticks"}), \code{from} (the first day of
+the rate), \code{rate} (Australian dollars per unit) and \code{note}, the ATO's
+word where there is no number. Goods that are free of duty have a rate
+of 0. The numbering of tariff items changed on 1 July 2006.
+
+\code{"ftc_rates"}: one row per use, fuel and period, with \code{use}, \code{fuel},
+\code{from}, \code{to} (\code{NA} for the current rate), \code{rate} and \code{unit} (cents per
+litre or per kilogram).
+
+\code{"beer"} and \code{"spirits"}: one row per week and tariff item, with \code{year},
+\code{week} (1 is the first week of July), \code{tariff_item}, \code{product} and
+\code{litres_of_alcohol}, which is the pure alcohol in the drinks and not
+their volume.
 }
 \description{
-Returns ATO excise data, covering four sub-releases:
-\itemize{
-\item \strong{beer} : beer clearances summary (volumes by product class)
-\item \strong{spirits} : spirits and other excisable beverages clearances
-\item \strong{excise_rates} : historical excise rate schedule (all
-excise categories, quarterly indexed rates)
-\item \strong{ftc_rates} : historical Fuel Tax Credit rates
+Four tables from the ATO's "Excise data", which it updates through the
+year:
+\describe{
+\item{\code{"excise_rates"}}{Every excise duty rate since August 2000, for
+fuel, alcohol, tobacco and oil.}
+\item{\code{"ftc_rates"}}{Fuel tax credit rates since July 2016.}
+\item{\code{"beer"}}{Beer cleared for home consumption each week, by strength
+and size of container, from 2003-04.}
+\item{\code{"spirits"}}{Spirits and pre-mixed drinks cleared each week, from
+2015-16.}
 }
+}
+\details{
+Weekly clearances count returns in the week the ATO processed them, so a
+week can be zero or very large, above all around Christmas and in weeks 7
+and 8 of 2023-24, when the ATO changed its system. Yearly totals are
+steadier. They differ a little from the excise tables in Taxation
+Statistics, which go by the period a return is for.
+
+For duty collected by product see \code{ato_download("taxation-statistics-2023-24", "excise01")}. The same workbooks have older rates, back to 1965 for some
+goods, in sheets with other layouts, which \code{\link[=ato_download]{ato_download()}} can also read.
 }
 \examples{
 \donttest{
 op <- options(ato.cache_dir = tempdir())
 try({
   rates <- ato_excise("excise_rates")
-  head(rates)
+  # The duty on petrol
+  head(rates[rates$tariff_item == "10.05", c("from", "rate")])
 })
 options(op)
 }
@@ -43,19 +72,7 @@ Commonwealth of Australia. \emph{Excise Act 1901};
 \emph{Excise Tariff Act 1921}; \emph{Fuel Tax Act 2006}.
 }
 \seealso{
-Other discovery:
-\code{\link[=ato_catalog]{ato_catalog()}},
-\code{\link[=ato_charities]{ato_charities()}},
-\code{\link[=ato_cite]{ato_cite()}},
-\code{\link[=ato_download]{ato_download()}},
-\code{\link[=ato_fbt]{ato_fbt()}},
-\code{\link[=ato_help]{ato_help()}},
-\code{\link[=ato_irpd]{ato_irpd()}},
-\code{\link[=ato_payg]{ato_payg()}},
-\code{\link[=ato_rdti]{ato_rdti()}},
-\code{\link[=ato_sme_benchmarks]{ato_sme_benchmarks()}},
-\code{\link[=ato_tax_gaps]{ato_tax_gaps()}},
-\code{\link[=ato_top_taxpayers]{ato_top_taxpayers()}},
-\code{\link[=ato_vttc]{ato_vttc()}}
+Other excise:
+\code{\link[=ato_fuel_tax_credits]{ato_fuel_tax_credits()}}
 }
-\concept{discovery}
+\concept{excise}

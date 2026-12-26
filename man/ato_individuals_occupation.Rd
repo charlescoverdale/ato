@@ -2,69 +2,59 @@
 % Please edit documentation in R/individuals.R
 \name{ato_individuals_occupation}
 \alias{ato_individuals_occupation}
-\title{Individual tax data by occupation}
+\title{Individuals by occupation}
 \source{
-Australian Taxation Office Taxation Statistics.
-Licensed CC BY 2.5 AU.
+Australian Taxation Office, Taxation Statistics, on
+\href{https://data.gov.au/data/organization/australiantaxationoffice}{data.gov.au}.
 }
 \usage{
 ato_individuals_occupation(
   year = "latest",
   occupation = NULL,
-  sex = c("all", "male", "female", "m", "f")
+  sex = c("all", "male", "female")
 )
 }
 \arguments{
-\item{year}{\code{"YYYY-YY"}, \code{"latest"}, or a vector of years for
-a multi-year panel (e.g. \code{c("2020-21", "2021-22", "2022-23")}).}
+\item{year}{Income year, such as \code{"2023-24"}, or \code{"latest"}. Give several
+for a panel. A number is the year it starts in.}
 
-\item{occupation}{Optional substring filter (case-insensitive)
-applied to the occupation description column.}
+\item{occupation}{Keep occupations whose name contains this text, whatever
+the case: \code{"economist"}, or several.}
 
-\item{sex}{One of \code{"all"} (default), \code{"male"}, or \code{"female"}.
-Rows with sex recorded as \code{"Not stated"} are dropped when
-filtering to male or female. Short forms \code{"m"}/\code{"f"} are
-accepted.}
+\item{sex}{\code{"all"} (the default), \code{"male"} or \code{"female"}.}
 }
 \value{
-An \code{ato_tbl} with one row per occupation-sex-income
-combination. Multi-year queries add a \code{year} column.
-Monetary values in nominal AUD of the reporting year.
+A data frame with one row per occupation, sex and band of taxable
+income, and a column for each item. Names that end in \verb{_no} are numbers
+of people. The others are total amounts in Australian dollars of the
+year. With several years there is a \code{year} column.
 }
 \description{
-Returns the Individuals Table 14 (occupation by sex by taxable
-income range). Around 1,000 occupations classified by ANZSCO
-with aggregate counts, total income, taxable income, and tax
-payable. The ATO migrated from ANZSCO 2013 to ANZSCO 2021
-across the 2022-23 release; cross-year joins on occupation
-name or code must account for the recode.
+People who lodged a tax return by occupation, sex and taxable income: how
+many there are, and their salaries, other income, deductions and tax
+(Individuals Table 14, or 13 before 2013-14).
 }
 \details{
-\strong{Classification break.} Releases from 2022-23 onwards use
-ANZSCO 2021; earlier releases use ANZSCO 2013. A warning is
-emitted when the requested year(s) are at or after this boundary,
-or when a multi-year request spans it.
+Occupations are the unit groups of the ABS's classification of
+occupations, with four-digit codes. The occupation is what people enter in
+their return. Many leave it blank, and they are counted under
+\code{"0000 Occupation blank"}.
 }
 \examples{
 \donttest{
 op <- options(ato.cache_dir = tempdir())
 try({
-  occ <- ato_individuals_occupation(year = "2022-23",
-                                    occupation = "economist")
-  head(occ)
-  # Multi-year panel
-  panel <- ato_individuals_occupation(year = c("2021-22", "2022-23"),
-                                      occupation = "nurse")
+  x <- ato_individuals_occupation("2023-24", occupation = "economist")
+  x[, 1:4]
 })
 options(op)
 }
 }
 \seealso{
 Other individuals:
+\code{\link[=ato_help]{ato_help()}},
 \code{\link[=ato_individuals]{ato_individuals()}},
 \code{\link[=ato_individuals_age]{ato_individuals_age()}},
-\code{\link[=ato_individuals_postcode]{ato_individuals_postcode()}},
-\code{\link[=ato_individuals_sex]{ato_individuals_sex()}},
-\code{\link[=ato_individuals_state]{ato_individuals_state()}}
+\code{\link[=ato_individuals_postcode]{ato_individuals_postcode()}}
 }
 \concept{individuals}

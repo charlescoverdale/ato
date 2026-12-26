@@ -1,118 +1,82 @@
-# Microdata bridge: remap ATO aggregate column names to the
-# `taxstats` / `taxstats2` DRAT package schema, so analyses can
-# move between aggregate and 2%-sample microdata views with
-# consistent variable definitions.
+# Names of variables in the ATO's sample files of individual returns, as in
+# Hugh Parsonage's taxstats package. Each pair was matched on the description
+# of the variable that the ATO publishes with the sample file.
 
-#' Schema map: ATO aggregate columns -> taxstats microdata columns
-#' @noRd
-ATO_TAXSTATS_SCHEMA_MAP <- list(
-  # Aggregate -> microdata canonical name
-  total_income_or_loss      = "Tot_inc_amt",
-  total_income              = "Tot_inc_amt",
-  taxable_income            = "Taxable_Income",
-  net_tax                   = "Tax_free_threshold_amt",
-  tax_payable               = "Tax_assessed_amt",
-  medicare_levy             = "Medicare_levy",
-  salary_wages              = "Sw_amt",
-  allowances                = "All_amt",
-  deductions_total          = "Total_deductions_amt",
-  work_related_car          = "WRE_car_amt",
-  work_related_travel       = "WRE_travel_amt",
-  work_related_clothing     = "WRE_uniform_amt",
-  donations                 = "Gifts_amt",
-  rental_income             = "Rent_inc_amt",
-  rental_interest           = "Rent_int_ded_amt",
-  franking_credits          = "Franking_credits_amt",
-  interest_income           = "Total_IT_amt",
-  dividends                 = "Div_unfranked_amt",
-  cgt_net                   = "Net_CG_amt",
-  hecs_repayment            = "HELP_repay_amt",
-  postcode                  = "Postcode",
-  age_range                 = "age_range",
-  sex                       = "Gender",
-  state                     = "State"
+SAMPLE_FILE_NAMES <- c(
+  salary_or_wages = "Sw_amt",
+  allowances_earnings_tips_directors_fees_etc = "Alow_ben_amt",
+  employment_termination_payments_taxable_component = "ETP_txbl_amt",
+  gross_interest = "Grs_int_amt",
+  dividends_unfranked = "Unfranked_Div_amt",
+  dividends_franked = "Frk_Div_amt",
+  dividends_franking_credit = "Dividends_franking_cr_amt",
+  gross_rent = "Gross_rent_amt",
+  rent_interest_deductions = "Rent_int_ded_amt",
+  rent_capital_works_deductions = "Rent_cap_wks_amt",
+  rent_other_rental_deductions = "Other_rent_ded_amt",
+  net_rent = "Net_rent_amt",
+  capital_gains_net_capital_gain = "Net_CG_amt",
+  capital_gains_total_current_year_capital_gains = "Tot_CY_CG_amt",
+  total_income_or_loss = "Tot_inc_amt",
+  total_work_related_car_expenses = "WRE_car_amt",
+  work_related_travel_expenses = "WRE_trvl_amt",
+  total_work_related_uniform_clothing_expenses = "WRE_uniform_amt",
+  total_work_related_self_education_expenses = "WRE_self_amt",
+  other_work_related_expenses = "WRE_other_amt",
+  interest_deductions = "Intrst_Ded_amt",
+  dividend_deductions = "Div_Ded_amt",
+  gifts_or_donations = "Gift_amt",
+  personal_superannuation_contributions = "Non_emp_spr_amt",
+  total_deductions = "Tot_ded_amt",
+  reportable_employer_superannuation_contributions = "Rptbl_Empr_spr_cont_amt",
+  taxable_income_or_loss = "Taxable_Income",
+  help_debt_balance = "Help_debt",
+  sex = "Gender",
+  age_range = "age_range"
 )
 
-#' Remap an ato_tbl to the taxstats microdata column schema
+#' Use the variable names of the ATO's sample files
 #'
-#' Takes an `ato_tbl` with aggregate column names (produced by any
-#' `ato_*` function) and renames columns to match the `taxstats`
-#' (or `taxstats2`) 2% microdata sample schema used by Hugh
-#' Parsonage's DRAT package. Enables consistent variable
-#' definitions when moving between aggregate views and microdata
-#' prototyping.
+#' The ATO also releases samples of individual tax returns without names, one
+#' row per person. Hugh Parsonage's package taxstats has them. These functions
+#' rename the columns of a table by group to match, or the other way round, so
+#' that the same code can run on both.
 #'
-#' @details
-#' The bundled schema map (\code{ato_schema_map()}) mirrors the
-#' column names from Parsonage's `taxstats` and `taxstats2`
-#' packages, which in turn use the ATO Individual Sample File
-#' variable names. Because `taxstats` is DRAT-distributed and not
-#' on CRAN, this function imposes the mapping as a static table
-#' rather than programmatically introspecting the `taxstats`
-#' namespace. Re-check the bundled map against the `taxstats`
-#' NAMESPACE when the ATO publishes a revised Sample File schema.
+#' Only the names change, and the two are still different things. A column of
+#' [ato_individuals_postcode()] is the total of a group, and the sample has one
+#' person's amount. The codes differ too: the sample has `Gender` as 0 for male
+#' and 1 for female, and `age_range` as 0 (70 and over) to 11 (under 20), where
+#' the tables have words and other age groups. The sample files have no net
+#' tax, Medicare levy, postcode or state, only a region code, so those columns
+#' keep their names.
 #'
-#' Unknown columns pass through unchanged. Use
-#' \code{\link{ato_harmonise}} first if the input panel has drift
-#' in source column names.
-#'
-#' @param df An `ato_tbl` or data frame.
-#' @param direction `"to_taxstats"` (default, aggregate -> microdata)
-#'   or `"from_taxstats"` (microdata -> aggregate).
-#'
-#' @return A data frame with renamed columns. `ato_tbl` class and
-#'   provenance attributes preserved.
-#'
+#' @param df A data frame.
+#' @param direction `"to_taxstats"` (the default), or `"from_taxstats"` to turn
+#'   the sample file's names into this package's.
+#' @return For `ato_to_taxstats()`, `df` with the new names. Other columns keep
+#'   theirs. For `ato_schema_map()`, a data frame with the pairs of names:
+#'   `ato_aggregate` and `taxstats_microdata`.
 #' @references
 #' Parsonage, H. \emph{taxstats}: R package of the ATO's sample files.
 #'   \url{https://github.com/HughParsonage/taxstats}
-#'
-#' Parsonage, H. and others. \emph{grattan: Australian Tax Policy
-#'   Analysis}. R package.
-#'   \url{https://cran.r-project.org/package=grattan}
-#'
-#' @family harmonisation
+#' @family helpers
 #' @export
 #' @examples
-#' df <- data.frame(postcode = "2000", taxable_income = 80000,
-#'                  medicare_levy = 1600)
-#' ato_to_taxstats(df)
-ato_to_taxstats <- function(df,
-                             direction = c("to_taxstats",
-                                           "from_taxstats")) {
+#' ato_to_taxstats(data.frame(postcode = "2000", salary_or_wages = 1e6, total_deductions = 5e4))
+ato_to_taxstats <- function(df, direction = c("to_taxstats", "from_taxstats")) {
   direction <- match.arg(direction)
-  map <- ATO_TAXSTATS_SCHEMA_MAP
-  if (direction == "from_taxstats") {
-    # Invert; for many-to-one mappings, the first aggregate name wins.
-    inv <- list()
-    for (k in names(map)) {
-      v <- map[[k]]
-      if (is.null(inv[[v]])) inv[[v]] <- k
-    }
-    map <- inv
+  if (!is.data.frame(df)) cli::cli_abort("{.arg df} must be a data frame.", call = NULL)
+  map <- if (direction == "to_taxstats") SAMPLE_FILE_NAMES else stats::setNames(names(SAMPLE_FILE_NAMES), SAMPLE_FILE_NAMES)
+  at <- match(names(df), names(map))
+  names(df)[!is.na(at)] <- unname(map[at[!is.na(at)]])
+  if (anyDuplicated(names(df)) > 0L) {
+    cli::cli_abort("The table already has a column called {.field {names(df)[duplicated(names(df))]}}.", call = NULL)
   }
-  nm <- names(df)
-  for (i in seq_along(nm)) {
-    if (!is.null(map[[nm[i]]])) nm[i] <- map[[nm[i]]]
-  }
-  names(df) <- nm
   df
 }
 
-#' Print the ATO -> taxstats schema map
-#'
-#' Convenience accessor for the bundled column-name mapping.
-#'
-#' @return A data frame with columns `ato_aggregate` and
-#'   `taxstats_microdata`.
-#' @family harmonisation
+#' @rdname ato_to_taxstats
 #' @export
-#' @examples
-#' head(ato_schema_map())
 ato_schema_map <- function() {
-  data.frame(
-    ato_aggregate       = names(ATO_TAXSTATS_SCHEMA_MAP),
-    taxstats_microdata  = unlist(ATO_TAXSTATS_SCHEMA_MAP, use.names = FALSE),
-    stringsAsFactors = FALSE
-  )
+  data.frame(ato_aggregate = names(SAMPLE_FILE_NAMES), taxstats_microdata = unname(SAMPLE_FILE_NAMES))
 }

@@ -1,29 +1,23 @@
 Package: ato
-Title: Download and Tidy Australian Taxation Office Data
+Title: Read Data of the Australian Taxation Office
 Version: 0.1.2.9000
 Authors@R:
     person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
       comment = c(ORCID = "0009-0005-0405-6153"))
-Description: Fetch Australian Taxation Office (ATO) Taxation
-    Statistics and related datasets via the data.gov.au Comprehensive
-    Knowledge Archive Network ('CKAN') API
-    <https://data.gov.au/data/api/3/>. Provides tidy access to
-    individual, company, superannuation, goods and services tax
-    (GST), fringe benefits tax (FBT), Voluntary Tax Transparency
-    Code (VTTC), Pay As You Go (PAYG) withholding, charity,
-    excise, and Corporate Tax Transparency data, plus Petroleum
-    Resource Rent Tax, Medicare Levy Surcharge, and fuel tax
-    credit aggregates.
-    Includes reproducibility helpers (snapshot pinning, SHA-256
-    cache integrity, session manifest, optional 'Zenodo' deposit),
-    classification tables (ANZSIC 2006, ANZSCO 2013 to 2021), panel harmonisation, reconciliation against Final
-    Budget Outcome totals, and real-terms and per-capita helpers
-    backed by bundled Australian Bureau of Statistics (ABS)
-    Consumer Price Index and Estimated Resident Population series.
-    Bridges to the 'taxstats' 2 per cent microdata sample via
-    column-schema mapping. Data is published by the Australian
-    Taxation Office under Creative Commons Attribution 2.5 Australia
-    or 3.0 Australia licences (dataset-dependent).
+Description: Reads the tables of the Australian Taxation Office (ATO) into
+    data frames, from the government's data portal <https://data.gov.au>: Taxation
+    Statistics for individuals, companies, superannuation funds and
+    charities; goods and services tax, fringe benefits tax, excise,
+    fuel tax credits, petroleum resource rent tax and pay as you go
+    withholding; the tax paid by each large company; claims for the
+    research and development tax incentive; dealings with related
+    parties abroad; small business benchmarks; tax gaps; and study
+    loans. Also reads the estimates of tax expenditures by the
+    Treasury. Tables keep their source, licence and checksum, so
+    that the files behind a result can be cited, listed and deposited. Includes tables of
+    postcodes, industry codes, consumer prices, population and budget
+    receipts to convert amounts to real terms or per head and to
+    compare totals with the budget.
 Depends: R (>= 4.1.0)
 License: MIT + file LICENSE
 Encoding: UTF-8
@@ -31,17 +25,17 @@ Language: en-GB
 Roxygen: list(markdown = TRUE)
 Imports:
     cli (>= 3.6.0),
-    httr2 (>= 1.0.0),
+    httr2 (>= 1.2.2),
     jsonlite,
     readxl (>= 1.4.0),
+    stats,
     tools,
     utils
 Suggests:
-    digest,
     knitr,
-    openssl,
     rmarkdown,
-    testthat (>= 3.0.0)
+    testthat (>= 3.0.0),
+    writexl
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 URL: https://charlescoverdale.github.io/ato/, https://github.com/charlescoverdale/ato

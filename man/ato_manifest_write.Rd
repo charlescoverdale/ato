@@ -2,35 +2,30 @@
 % Please edit documentation in R/manifest.R
 \name{ato_manifest_write}
 \alias{ato_manifest_write}
-\title{Write the session manifest to a file}
+\title{Save the session manifest}
 \usage{
 ato_manifest_write(path, format = c("auto", "csv", "yaml", "json"))
 }
 \arguments{
-\item{path}{Output file path. Extension determines format if
-\code{format = "auto"}: \code{.csv} to CSV, \code{.yaml}/\code{.yml} to YAML,
-\code{.json} to JSON.}
+\item{path}{The file to write. It is replaced if it exists.}
 
-\item{format}{One of \code{"auto"} (infer from extension), \code{"csv"},
-\code{"yaml"}, or \code{"json"}.}
+\item{format}{\code{"csv"}, \code{"yaml"} or \code{"json"}, or \code{"auto"} (the default) to go
+by the end of the file name.}
 }
 \value{
-Invisibly, the absolute path to the written file.
+The full path of the file, invisibly.
 }
 \description{
-Writes the manifest to a file in the requested format. Call
-at the end of an analysis script; commit the manifest
-alongside the paper for full reproducibility.
+Save the session manifest
 }
 \examples{
-\donttest{
-p <- tempfile(fileext = ".csv")
-ato_manifest_clear()
-ato_manifest_write(p)
-}
+path <- tempfile(fileext = ".csv")
+ato_manifest_write(path)
+unlink(path)
 }
 \seealso{
 Other reproducibility:
+\code{\link[=ato_cite]{ato_cite()}},
 \code{\link[=ato_deposit_zenodo]{ato_deposit_zenodo()}},
 \code{\link[=ato_manifest]{ato_manifest()}},
 \code{\link[=ato_manifest_clear]{ato_manifest_clear()}},

@@ -2,65 +2,60 @@
 % Please edit documentation in R/crosswalk.R
 \name{ato_crosswalk}
 \alias{ato_crosswalk}
-\title{Load a bundled ATO crosswalk table}
+\title{Reference tables: postcodes, industries, prices, population and the budget}
+\source{
+Australian Taxation Office, Taxation Statistics 2023-24 (postcodes
+and industries); Australian Bureau of Statistics (occupations, prices and
+population); the Treasury, Final Budget Outcome (receipts).
+}
 \usage{
 ato_crosswalk(name = c("anzsic", "anzsco", "postcode", "cpi", "erp", "budget"))
 }
 \arguments{
-\item{name}{One of \code{"anzsic"}, \code{"anzsco"}, \code{"postcode"},
-\code{"cpi"}, \code{"erp"}, \code{"budget"}.}
+\item{name}{Which table: see above.}
 }
 \value{
 A data frame.
 }
 \description{
-Returns one of the bundled classification crosswalks. Used
-internally by \code{\link[=ato_harmonise]{ato_harmonise()}} and available for user-level
-panel work.
+These come with the package, so they need no download. Printing one shows
+where it came from and when it was made.
 }
 \details{
-Bundled crosswalks (at division/major-group level):
-\itemize{
-\item \code{"anzsic"}: the 19 divisions of ANZSIC 2006. The table has a second
-set of columns labelled 2020, which repeats the first: there is no
-2020 edition
-\item \code{"anzsco"}: ANZSCO 2013 to 2021 (8 major groups, complete)
-\item \code{"postcode"}: postcode first-digit to state anchors
-\item \code{"cpi"}: ABS CPI annual, base 2011-12 = 1.0
-\item \code{"erp"}: ABS Estimated Resident Population, June 30 annual
-\item \code{"budget"}: Final Budget Outcome reference totals
+\describe{
+\item{\code{"postcode"}}{Every postcode in the ATO's table for 2023-24, with
+its \code{state} and \code{sa4} (Statistical Area Level 4). Where a postcode spans
+several areas the ATO puts it in the one with most of it. Postcodes with
+few taxpayers are not in the table.}
+\item{\code{"anzsic"}}{The industry codes used on tax returns: the five-digit
+\code{industry_code} and its name \code{industry}, and the \code{group} (three digits)
+and \code{division} (a letter) it belongs to in the Australian and New
+Zealand Standard Industrial Classification (ANZSIC) 2006.}
+\item{\code{"anzsco"}}{The eight major groups of the Australian and New Zealand
+Standard Classification of Occupations (ANZSCO). They are the first
+digit of the ATO's occupation codes. The groups are the same in the
+editions of 2013, 2021 and 2022; codes within them changed.}
+\item{\code{"cpi"}}{The consumer price index by financial year: the mean of the
+four quarters, all groups, eight capital cities, with 2011-12 as 100.
+\code{base_2011_12} is the same with 2011-12 as 1.}
+\item{\code{"erp"}}{Estimated resident population at 30 June, the last day of
+the financial year, in thousands.}
+\item{\code{"budget"}}{Tax receipts from the Final Budget Outcome of each year
+from 2019-20, in billions of Australian dollars, with the table each
+came from. \code{\link[=ato_reconcile]{ato_reconcile()}} uses it.}
 }
-
-For 4-digit ANZSIC, 6-digit ANZSCO, or postcode-to-SA2/LGA/CED
-crosswalks, fetch the full tables from ABS. The bundled
-division/major-group level covers cross-year ATO Taxation
-Statistics joins at the industry headings used in all ATO
-tables.
 }
 \examples{
-ato_crosswalk("anzsic")
-ato_crosswalk("cpi")
-}
-\references{
-Australian Bureau of Statistics (2013). \emph{Australian and New
-Zealand Standard Industrial Classification (ANZSIC), 2006
-(Revision 2.0)}. Catalogue 1292.0.
-
-Australian Bureau of Statistics (2013). \emph{ANZSCO: Australian and
-New Zealand Standard Classification of Occupations, 2013, Version
-1.2}. Catalogue 1220.0.
-
-Australian Bureau of Statistics (2021). \emph{ANZSCO: Australian and
-New Zealand Standard Classification of Occupations, 2021 Australian
-Update}.
+pc <- ato_crosswalk("postcode")
+pc[pc$postcode \%in\% c("0800", "3000"), ]
+tail(ato_crosswalk("cpi"))
 }
 \seealso{
-Other harmonisation:
+Other helpers:
 \code{\link[=ato_deflate]{ato_deflate()}},
 \code{\link[=ato_harmonise]{ato_harmonise()}},
 \code{\link[=ato_per_capita]{ato_per_capita()}},
 \code{\link[=ato_reconcile]{ato_reconcile()}},
-\code{\link[=ato_schema_map]{ato_schema_map()}},
 \code{\link[=ato_to_taxstats]{ato_to_taxstats()}}
 }
-\concept{harmonisation}
+\concept{helpers}

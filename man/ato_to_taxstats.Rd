@@ -2,62 +2,52 @@
 % Please edit documentation in R/to_taxstats.R
 \name{ato_to_taxstats}
 \alias{ato_to_taxstats}
-\title{Remap an ato_tbl to the taxstats microdata column schema}
+\alias{ato_schema_map}
+\title{Use the variable names of the ATO's sample files}
 \usage{
 ato_to_taxstats(df, direction = c("to_taxstats", "from_taxstats"))
+
+ato_schema_map()
 }
 \arguments{
-\item{df}{An \code{ato_tbl} or data frame.}
+\item{df}{A data frame.}
 
-\item{direction}{\code{"to_taxstats"} (default, aggregate -> microdata)
-or \code{"from_taxstats"} (microdata -> aggregate).}
+\item{direction}{\code{"to_taxstats"} (the default), or \code{"from_taxstats"} to turn
+the sample file's names into this package's.}
 }
 \value{
-A data frame with renamed columns. \code{ato_tbl} class and
-provenance attributes preserved.
+For \code{ato_to_taxstats()}, \code{df} with the new names. Other columns keep
+theirs. For \code{ato_schema_map()}, a data frame with the pairs of names:
+\code{ato_aggregate} and \code{taxstats_microdata}.
 }
 \description{
-Takes an \code{ato_tbl} with aggregate column names (produced by any
-\verb{ato_*} function) and renames columns to match the \code{taxstats}
-(or \code{taxstats2}) 2\% microdata sample schema used by Hugh
-Parsonage's DRAT package. Enables consistent variable
-definitions when moving between aggregate views and microdata
-prototyping.
+The ATO also releases samples of individual tax returns without names, one
+row per person. Hugh Parsonage's package taxstats has them. These functions
+rename the columns of a table by group to match, or the other way round, so
+that the same code can run on both.
 }
 \details{
-The bundled schema map (\code{ato_schema_map()}) mirrors the
-column names from Parsonage's \code{taxstats} and \code{taxstats2}
-packages, which in turn use the ATO Individual Sample File
-variable names. Because \code{taxstats} is DRAT-distributed and not
-on CRAN, this function imposes the mapping as a static table
-rather than programmatically introspecting the \code{taxstats}
-namespace. Re-check the bundled map against the \code{taxstats}
-NAMESPACE when the ATO publishes a revised Sample File schema.
-
-Unknown columns pass through unchanged. Use
-\code{\link{ato_harmonise}} first if the input panel has drift
-in source column names.
+Only the names change, and the two are still different things. A column of
+\code{\link[=ato_individuals_postcode]{ato_individuals_postcode()}} is the total of a group, and the sample has one
+person's amount. The codes differ too: the sample has \code{Gender} as 0 for male
+and 1 for female, and \code{age_range} as 0 (70 and over) to 11 (under 20), where
+the tables have words and other age groups. The sample files have no net
+tax, Medicare levy, postcode or state, only a region code, so those columns
+keep their names.
 }
 \examples{
-df <- data.frame(postcode = "2000", taxable_income = 80000,
-                 medicare_levy = 1600)
-ato_to_taxstats(df)
+ato_to_taxstats(data.frame(postcode = "2000", salary_or_wages = 1e6, total_deductions = 5e4))
 }
 \references{
 Parsonage, H. \emph{taxstats}: R package of the ATO's sample files.
 \url{https://github.com/HughParsonage/taxstats}
-
-Parsonage, H. and others. \emph{grattan: Australian Tax Policy
-Analysis}. R package.
-\url{https://cran.r-project.org/package=grattan}
 }
 \seealso{
-Other harmonisation:
+Other helpers:
 \code{\link[=ato_crosswalk]{ato_crosswalk()}},
 \code{\link[=ato_deflate]{ato_deflate()}},
 \code{\link[=ato_harmonise]{ato_harmonise()}},
 \code{\link[=ato_per_capita]{ato_per_capita()}},
-\code{\link[=ato_reconcile]{ato_reconcile()}},
-\code{\link[=ato_schema_map]{ato_schema_map()}}
+\code{\link[=ato_reconcile]{ato_reconcile()}}
 }
-\concept{harmonisation}
+\concept{helpers}

@@ -2,60 +2,69 @@
 % Please edit documentation in R/tax_expenditures.R
 \name{ato_tax_expenditures}
 \alias{ato_tax_expenditures}
-\title{Tax Expenditures and Insights Statement (TEIS)}
+\title{Tax expenditures: revenue forgone through concessions}
 \source{
-Treasury Tax Expenditures and Insights Statement
-\url{https://treasury.gov.au/publication/p2025-721342}.
+The Treasury, \emph{Tax Expenditures and Insights Statement}, data
+file, under CC BY 4.0.
 }
 \usage{
 ato_tax_expenditures(year = "latest")
 }
 \arguments{
-\item{year}{Reference year for the TEIS release, e.g. \code{"2024"}
-or \code{"latest"}. Treasury publishes one TEIS per calendar year.}
+\item{year}{The year in the title of the statement, such as \code{"2026-27"}, or
+\code{"latest"} for the newest that this version of the package knows:
+2026-27, published in December 2026. The first with a data file is
+2023-24. Give several to compare statements.}
 }
 \value{
-An \code{ato_tbl} with one row per tax expenditure: label,
-category, estimated revenue forgone in AUD millions by year.
+A data frame with one row per concession and year: \code{code} (which can
+change from one statement to the next), \code{title}, \code{year} (the financial
+year of the estimate), \code{revenue_forgone_million} (Australian dollars),
+\code{status} and \code{statement}. \code{status} is \code{"estimate"}, \code{"nil"} (the figure is
+0), \code{"rounds to zero"} (also 0), \code{"unquantifiable"} or
+\code{"not for publication"} (both \code{NA}).
 }
 \description{
-Returns the Treasury TEIS annual table of concession-by-concession
-tax expenditure estimates in AUD millions. TEIS is the
-authoritative cost-of-concessions dataset used in PBO and Grattan
-tax reform costings.
+The Treasury's estimate of what each tax concession costs, from its yearly
+Tax Expenditures and Insights Statement: about 300 concessions, each for
+eight years, the later ones projected.
 }
 \details{
-TEIS is published by Treasury, not ATO; the function attempts a
-CKAN search on data.gov.au for the TEIS release, and falls back
-to the Treasury web URL if not indexed.
+The estimates compare the tax paid with what would be paid under a benchmark
+that the Treasury chooses, if nobody changed what they do. So they are not
+what the budget would gain from ending a concession. The Treasury warns
+against adding them up without care, because concessions overlap, and
+against comparing one year's statement with another's, because the methods
+change. A negative figure is a rule that raises more tax than the benchmark.
 
-Key concessions covered: CGT main residence exemption, CGT 50\%
-discount, superannuation earnings tax concession, franking credit
-refundability, work-related deductions, fuel tax credit scheme,
-R&D tax incentive, GST food exemption, and many more.
+Nearly half have no figure. \code{status} says why, and the statement itself
+gives an order of magnitude for those.
 }
 \examples{
 \donttest{
 op <- options(ato.cache_dir = tempdir())
-try(head(ato_tax_expenditures("latest")))
+try({
+  te <- ato_tax_expenditures("2026-27")
+  now <- te[te$year == "2026-27", ]
+  head(now[order(-now$revenue_forgone_million), c("title", "revenue_forgone_million")])
+})
 options(op)
 }
 }
 \references{
-Commonwealth of Australia (annual). \emph{Tax Expenditures
-and Insights Statement}. The Treasury, Canberra.
-\url{https://treasury.gov.au/publication/p2025-721342}
+The Treasury (2026). \emph{2026-27 Tax Expenditures and Insights
+Statement}. Commonwealth of Australia.
+\url{https://treasury.gov.au/publication/p2026-831375}
 }
 \seealso{
-Other specialist:
-\code{\link[=ato_compliance]{ato_compliance()}},
-\code{\link[=ato_division293]{ato_division293()}},
-\code{\link[=ato_fuel_tax_credits]{ato_fuel_tax_credits()}},
-\code{\link[=ato_international]{ato_international()}},
+Other single taxes:
+\code{\link[=ato_charities]{ato_charities()}},
+\code{\link[=ato_fbt]{ato_fbt()}},
+\code{\link[=ato_gst]{ato_gst()}},
 \code{\link[=ato_medicare_levy]{ato_medicare_levy()}},
+\code{\link[=ato_payg]{ato_payg()}},
 \code{\link[=ato_prrt]{ato_prrt()}},
-\code{\link[=ato_rba]{ato_rba()}},
-\code{\link[=ato_state_tax]{ato_state_tax()}},
-\code{\link[=ato_whm]{ato_whm()}}
+\code{\link[=ato_super_funds]{ato_super_funds()}},
+\code{\link[=ato_tax_gaps]{ato_tax_gaps()}}
 }
-\concept{specialist}
+\concept{single taxes}

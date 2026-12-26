@@ -2,70 +2,75 @@
 % Please edit documentation in R/companies.R
 \name{ato_companies}
 \alias{ato_companies}
-\title{Company Taxation Statistics}
+\title{Companies}
 \source{
-Australian Taxation Office Taxation Statistics Company
-Tables. Licensed CC BY 2.5 AU.
+Australian Taxation Office, Taxation Statistics, on
+\href{https://data.gov.au/data/organization/australiantaxationoffice}{data.gov.au}.
 }
 \usage{
 ato_companies(
   year = "latest",
-  table = c("industry", "snapshot", "key_items_by_size", "entity_type",
-    "industry_by_size", "sub_industry", "taxable_status", "source", "expenses"),
-  industry = NULL
+  table = c("industry", "sub_industry", "snapshot", "industry_by_year", "net_tax",
+    "entity_type", "taxable_status", "size", "ratios", "international"),
+  industry = NULL,
+  history = FALSE
 )
 }
 \arguments{
-\item{year}{\code{"YYYY-YY"}, \code{"latest"}, or a vector of years for
-a multi-year panel. Multi-year requests add a \code{year} column.}
+\item{year}{Income year, such as \code{"2023-24"}, or \code{"latest"}. A number is
+the year it starts in. Give several for a panel.}
 
-\item{table}{One of \code{"snapshot"}, \code{"key_items_by_size"},
-\code{"entity_type"}, \code{"industry"} (default), \code{"industry_by_size"},
-\code{"sub_industry"}, \code{"taxable_status"}, \code{"source"}, or
-\code{"expenses"}.}
+\item{table}{Which table: see above.}
 
-\item{industry}{Optional substring filter on industry name
-(applied only when the fetched table has an industry column).}
+\item{industry}{Text to look for in the names of industries, such as
+\code{"mining"}, for the tables by industry.}
+
+\item{history}{\code{TRUE} for every year in the release, not just \code{year}. For
+\code{"snapshot"}, \code{"industry_by_year"} and \code{"international"}.}
 }
 \value{
-An \code{ato_tbl}. Monetary values in nominal AUD of the
-reporting year.
+A data frame. For tables of all items there is one row per group,
+and for each item the number of companies with it, in a column that ends
+in \verb{_no}, and its amount in Australian dollars of the year. \code{"snapshot"}
+and \code{"international"} have one row per item instead: see
+\code{\link[=ato_individuals]{ato_individuals()}} for the columns.
 }
 \description{
-Returns the annual Company Taxation Statistics tables. The
-Company release ships tables covering entity type, turnover
-band, industry, taxable status, source of income, and
-expense deductions. Pick the table that matches your
-question:
+The Companies tables of Taxation Statistics:
+\describe{
+\item{\code{"industry"}}{All items of the company tax return, by industry
+(ANZSIC group, three digits).}
+\item{\code{"sub_industry"}}{The same by business activity (five digits).
+Activities with few companies are put together.}
+\item{\code{"snapshot"}}{All items for all companies.}
+\item{\code{"industry_by_year"}}{A few main items by industry, for every year
+from 2009-10. In releases since 2017-18.}
+\item{\code{"net_tax"}}{All items, by type of company and range of net tax.}
+\item{\code{"entity_type"}}{All items, by type of company (private, public,
+strata title, other), taxable status and range of taxable income.}
+\item{\code{"taxable_status"}}{All items, by taxable status, type and size.}
+\item{\code{"size"}}{All items, by size and range of taxable income. In
+releases since 2022-23.}
+\item{\code{"ratios"}}{Return on assets, profit margin and other ratios, by
+size, taxable status and industry.}
+\item{\code{"international"}}{Dealings with related parties abroad, by year.}
+}
 }
 \details{
-\itemize{
-\item \strong{snapshot} (T1): aggregate counts, total income, net tax
-across all companies (~1m entities)
-\item \strong{key_items_by_size} (T2): net tax by company size band
-\item \strong{entity_type} (T3): split by public/private/co-operative
-\item \strong{industry} (T4, default): key items by 2-digit ANZSIC
-subdivision
-\item \strong{industry_by_size} (T5): industry x turnover band
-\item \strong{sub_industry} (T6): 4-digit ANZSIC class detail
-\item \strong{taxable_status} (T7): items by taxable status
-\item \strong{source} (T8): source of income
-\item \strong{expenses} (T9): expense and deduction categories
-}
+The ATO renumbers these tables from year to year, so the package finds each
+by the name of its file. Size is the ATO's grouping by total business
+income.
 
-\strong{Industry codes.} Industries are divisions and classes of ANZSIC
-2006, in every release.
+Up to version 0.1.2 five of these labels gave a table other than the one
+they named. \code{"key_items_by_size"}, \code{"industry_by_size"}, \code{"source"} and
+\code{"expenses"} stand for tables the ATO does not publish and are gone.
 }
 \examples{
 \donttest{
 op <- options(ato.cache_dir = tempdir())
 try({
-  s <- ato_companies(year = "2022-23", table = "snapshot")
-  head(s)
-  m <- ato_companies(year = "2022-23", industry = "mining")
-  head(m)
-  # Multi-year industry panel
-  panel <- ato_companies(year = c("2021-22", "2022-23"))
+  mining <- ato_companies("2023-24", industry = "mining")
+  mining[, c("fine_industry", "companies_no", "total_income", "net_tax")]
 })
 options(op)
 }
@@ -77,5 +82,14 @@ Australian Taxation Office (annual). \emph{Taxation Statistics}.
 Australian Bureau of Statistics (2013). \emph{Australian and New
 Zealand Standard Industrial Classification (ANZSIC), 2006
 (Revision 2.0)}. Catalogue 1292.0.
+}
+\seealso{
+Other companies:
+\code{\link[=ato_industry]{ato_industry()}},
+\code{\link[=ato_irpd]{ato_irpd()}},
+\code{\link[=ato_rdti]{ato_rdti()}},
+\code{\link[=ato_sme_benchmarks]{ato_sme_benchmarks()}},
+\code{\link[=ato_top_taxpayers]{ato_top_taxpayers()}},
+\code{\link[=ato_vttc]{ato_vttc()}}
 }
 \concept{companies}

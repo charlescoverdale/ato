@@ -2,73 +2,77 @@
 % Please edit documentation in R/zenodo.R
 \name{ato_deposit_zenodo}
 \alias{ato_deposit_zenodo}
-\title{Prepare a Zenodo deposit payload for the session manifest}
+\title{Deposit the files used in this session on Zenodo}
+\source{
+Zenodo's interface: \url{https://developers.zenodo.org/}.
+}
 \usage{
 ato_deposit_zenodo(
   title = NULL,
   description = NULL,
-  creators = list(list(name = "Anonymous")),
-  keywords = c("ATO", "taxation", "Australia", "reproducibility"),
+  creators = NULL,
+  keywords = c("Australian Taxation Office", "Australia", "taxation statistics"),
   upload = FALSE,
   sandbox = FALSE,
-  token = Sys.getenv("ZENODO_TOKEN")
+  token = NULL
 )
 }
 \arguments{
-\item{title}{Deposit title. Defaults to "ATO data snapshot
-YYYY-MM-DD" using the current snapshot pin.}
+\item{title, description}{The deposit's title and description. By default
+they say what the files are and when they were downloaded.}
 
-\item{description}{Free-text description. Defaults to a short
-auto-generated note listing the datasets fetched.}
+\item{creators}{Who is making the deposit, as a list of lists: each has a
+\code{name} ("Family name, Given names") and may have an \code{affiliation} and an
+\code{orcid}. Needed for an upload.}
 
-\item{creators}{List of creator records. Each should be a list
-with \code{name}, optional \code{affiliation}, \code{orcid}. Defaults to a
-single anonymous entry; override for published work.}
+\item{keywords}{Keywords, as text.}
 
-\item{keywords}{Character vector of keywords. Defaults to
-\code{c("ATO", "taxation", "Australia", "reproducibility")}.}
+\item{upload}{\code{TRUE} to make the draft. \code{FALSE} (the default) only prepares
+it.}
 
-\item{upload}{Logical; if \code{TRUE}, POSTs the deposit to Zenodo
-and uploads the manifest CSV. Default \code{FALSE} (dry run).}
+\item{sandbox}{\code{TRUE} to use Zenodo's test site, which has its own accounts
+and tokens.}
 
-\item{sandbox}{Logical; if \code{TRUE}, uses Zenodo Sandbox
-(sandbox.zenodo.org) for testing. Default \code{FALSE}.}
-
-\item{token}{Zenodo personal access token. Defaults to
-\code{Sys.getenv("ZENODO_TOKEN")}.}
+\item{token}{A Zenodo access token that may write deposits. By default it is
+read from the environment variable \code{ZENODO_TOKEN}, or
+\code{ZENODO_SANDBOX_TOKEN} with \code{sandbox = TRUE}.}
 }
 \value{
-A list with \code{payload} (the JSON metadata), \code{manifest_path}
-(where the CSV manifest was staged), and if \code{upload = TRUE},
-\code{deposit_id}, \code{doi_prereserve}, and \code{url}.
+Invisibly, a list: \code{payload} (what Zenodo is told about the deposit)
+and \code{files}, a data frame with the \code{path} of each file and its \code{name} in
+the deposit. After an upload also \code{deposit_id}, \code{doi} (reserved, and in use
+once you publish) and \code{url}, the address of the draft.
 }
 \description{
-Builds the JSON metadata payload Zenodo expects for a data
-deposit, using the current \code{ato_manifest()} and the snapshot
-pin set via \code{\link[=ato_snapshot]{ato_snapshot()}}. The function does NOT upload by
-default; it returns the payload and saved manifest path so
-you can inspect before calling with \code{upload = TRUE}.
+The ATO corrects and replaces its files and keeps no old versions. A copy on
+Zenodo, with its own DOI, lets others repeat an analysis on the same data.
+This collects the files in \code{\link[=ato_manifest]{ato_manifest()}}, together with the manifest, and
+can upload them as a draft.
 }
 \details{
-To upload, supply a Zenodo personal access token via the
-\code{ZENODO_TOKEN} environment variable (or the \code{token} argument).
-Tokens can be generated at
-\url{https://zenodo.org/account/settings/applications/}.
+By default nothing is sent: look at the result first. With \code{upload = TRUE} it
+makes a draft on Zenodo. A draft is private and can be deleted. You publish
+it yourself, on Zenodo's website, and that cannot be undone.
+
+The ATO's files are under Creative Commons Attribution licences, which allow
+this as long as the ATO is credited. The description does that and gives the
+licence of each file. Zenodo's list has no Australian versions of these
+licences, so the deposit itself is marked "Other (Attribution)".
 }
 \examples{
 \donttest{
+op <- options(ato.cache_dir = tempdir())
 try({
-  ato_snapshot("2026-04-24")
-  ato_deposit_zenodo(
-  title = "ATO data snapshot for working paper v1",
-  creators = list(list(name = "Coverdale, Charles")),
-  upload = FALSE
-  )
+  ato_payg("2023-24")
+  d <- ato_deposit_zenodo(creators = list(list(name = "Coverdale, Charles")))
+  d$files$name
 })
+options(op)
 }
 }
 \seealso{
 Other reproducibility:
+\code{\link[=ato_cite]{ato_cite()}},
 \code{\link[=ato_manifest]{ato_manifest()}},
 \code{\link[=ato_manifest_clear]{ato_manifest_clear()}},
 \code{\link[=ato_manifest_write]{ato_manifest_write()}},

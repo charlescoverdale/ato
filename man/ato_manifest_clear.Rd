@@ -2,22 +2,23 @@
 % Please edit documentation in R/manifest.R
 \name{ato_manifest_clear}
 \alias{ato_manifest_clear}
-\title{Clear the session manifest}
+\title{Forget the files used so far}
 \usage{
 ato_manifest_clear()
 }
 \value{
-Invisibly \code{NULL}. Useful at the top of a script when
-running repeatedly.
+\code{NULL}, invisibly.
 }
 \description{
-Clear the session manifest
+Empties \code{\link[=ato_manifest]{ato_manifest()}}. Downloaded files stay where they are: to delete
+those, use \code{\link[=ato_clear_cache]{ato_clear_cache()}}.
 }
 \examples{
 ato_manifest_clear()
 }
 \seealso{
 Other reproducibility:
+\code{\link[=ato_cite]{ato_cite()}},
 \code{\link[=ato_deposit_zenodo]{ato_deposit_zenodo()}},
 \code{\link[=ato_manifest]{ato_manifest()}},
 \code{\link[=ato_manifest_write]{ato_manifest_write()}},

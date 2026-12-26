@@ -2,26 +2,26 @@
 % Please edit documentation in R/ato_tbl.R
 \name{print.ato_tbl}
 \alias{print.ato_tbl}
-\title{Print an ato_tbl}
+\title{Print a table with its source}
 \usage{
 \method{print}{ato_tbl}(x, ...)
 }
 \arguments{
-\item{x}{An \code{ato_tbl} object.}
+\item{x}{An \code{ato_tbl}.}
 
-\item{...}{Passed to the next print method.}
+\item{...}{Passed on to the method for data frames.}
 }
 \value{
-Invisibly returns \code{x}.
+\code{x}, invisibly.
 }
 \description{
-Prints a provenance header (title, source, licence, retrieval
-time, dimensions) followed by the data frame.
+The package's functions return data frames of class \code{ato_tbl}, which print
+with where the data came from: the address of the file, its licence, when it
+was downloaded and the start of its SHA-256 digest. In every other way they
+are ordinary data frames. A selection of rows keeps the header; most other
+operations drop it. A table made from several files says how many, and
+\code{attr(x, "ato_source")} has all the addresses.
 }
 \examples{
-x <- data.frame(postcode = "2000", taxable_income = 82000)
-x <- structure(x, ato_title = "Demo", ato_source = "https://data.gov.au",
-               ato_licence = "CC BY 2.5 AU", ato_retrieved = Sys.time(),
-               class = c("ato_tbl", "data.frame"))
-print(x)
+ato_crosswalk("cpi")[1:3, ]
 }

@@ -1,263 +1,164 @@
+<!-- README.md is made from README.Rmd by vignettes/precompute.R. Edit that file. -->
+
+
+
 # ato
 
-[![CRAN status](https://www.r-pkg.org/badges/version/ato)](https://CRAN.R-project.org/package=ato) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/ato)](https://cran.r-project.org/package=ato) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/ato)](https://CRAN.R-project.org/package=ato) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![CRAN status](https://www.r-pkg.org/badges/version/ato)](https://CRAN.R-project.org/package=ato) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/ato)](https://CRAN.R-project.org/package=ato) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/ato)](https://CRAN.R-project.org/package=ato) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/license/MIT)
 
-An R package for accessing statistical data published by the [Australian Taxation Office](https://www.ato.gov.au). Individual tax returns by postcode and occupation, company tax by industry, superannuation aggregates, Corporate Tax Transparency, GST, tax gaps, R&D tax incentive, and more.
+Data of the Australian Taxation Office (ATO) in R: people's tax by postcode, occupation, age and state, companies' tax by industry and by name, superannuation funds, GST, fuel, fringe benefits, study loans and the tax that goes uncollected.
 
-## What is the ATO?
-
-The Australian Taxation Office is the Commonwealth agency responsible for collecting federal taxes. In 2023-24 it collected **AUD 610.6 billion in net tax** from AUD 769.7 billion gross (Commissioner of Taxation annual report 2023-24), equivalent to around 87% of the AUD 704.5 billion total Commonwealth revenue reported in the Final Budget Outcome. It administers personal income tax, company tax, GST, fringe benefits tax, fuel tax credits, the Research and Development Tax Incentive, the Super Guarantee compliance regime, self-managed superannuation funds (SMSFs), and the Corporate Tax Transparency regime. Superannuation policy sits with Treasury; prudential regulation of APRA-regulated super funds is APRA's domain; conduct and disclosure are ASIC's.
-
-The ATO's flagship public data release is **Taxation Statistics**: an annual XLSX-heavy publication covering 16.6 million individual tax returns, 1.3 million company returns, and all APRA-regulated and self-managed superannuation funds (2023-24 entity counts). Each release ships 90-plus tables across Individuals, Companies, Partnerships, Trusts, Super, GST, FBT, CGT, Excise, and Activity Statement Ratios, plus a separate Corporate Tax Transparency release and a multi-year postcode series. Beyond Taxation Statistics, the 43 ATO datasets on data.gov.au include Tax Gaps estimates, Small Business Benchmarks, International Related Party Dealings (IRPD), R&D Tax Incentive claimants, HELP repayments, and the foreign-ownership register.
-
-Taxation Statistics underlies much of the public income-distribution and top-incomes literature in Australia. Atkinson and Leigh (2007) used the ATO aggregates to reconstruct century-long top-income shares; the Burkhauser-Hahn-Wilkins and Wilkins series followed. Work from the Grattan Institute, e61 Institute, the ANU Tax and Transfer Policy Institute, and the Australia Institute routinely draws on these tables, and the **Corporate Tax Transparency** release drives an October-November news cycle every year as journalists tally which large entities paid zero tax. Where longitudinal microdata is needed, researchers apply for access to **ALife** (the ATO Longitudinal Information Files) through the ATO's DataLab; the Parliamentary Budget Office accesses richer microdata through separate arrangements.
-
-## Why does this package exist?
-
-The ATO's annual **Taxation Statistics** publication is free and available under Creative Commons, but getting it into R has always been tedious. The ATO's own statistics site at ato.gov.au renders via JavaScript and blocks bulk crawlers. The canonical machine interface is the data.gov.au CKAN mirror, but CKAN resource UUIDs change on every annual release, column names drift from year to year, table numbers shift (occupation data was Individuals Table 13 up to 2012-13 and Tables 14 and 15 from 2013-14), and the historical series from 1994-95 to 2008-09 is a separate package of 36 mixed ZIP, `.xls` and PDF resources rather than per-table workbooks.
-
-```r
-# Without this package
-api  <- "https://data.gov.au/data/api/3/action/package_show?id=taxation-statistics-2023-24"
-resp <- jsonlite::fromJSON(api)
-res  <- resp$result$resources
-url  <- res$url[grep("postcode", res$name, ignore.case = TRUE)][1]
-path <- tempfile(fileext = ".xlsx")
-download.file(url, path)
-df   <- readxl::read_excel(path, sheet = 1)
-names(df) <- tolower(gsub("[^a-z0-9]+", "_", tolower(names(df))))
-# ... rename, strip totals rows, parse postcodes as characters, ...
-
-# With this package
-library(ato)
-ato_individuals_postcode(year = "2023-24", state = "NSW")
-```
-
-Resource URLs are resolved at runtime via `package_show`, so the package doesn't break when CKAN UUIDs rotate. Year is accepted in any sensible form (`"2022-23"`, `"2022/23"`, `2022`, `"latest"`). Column names are cleaned to snake_case. Data frames carry provenance (source URL, retrieval date, licence) in a lightweight `ato_tbl` S3 class.
-
-## How does ato compare to grattan and taxstats?
-
-Hugh Parsonage and the Grattan Institute have done the most work on Australian tax in R. Their contributions sit alongside this package rather than compete:
-
-| Package | Role | Status |
-|---|---|---|
-| [**grattan**](https://github.com/HughParsonage/grattan) | Tax *calculator*. Computes income tax liabilities, transfer payments, CPI and wage inflators, and long-run fiscal projections under a given policy parameterisation | CRAN, active (v2026.1.1) |
-| [**taxstats**](https://github.com/HughParsonage/taxstats) | Ships the ATO's 2% individual sample files as lazy-loaded data objects | GitHub DRAT, dormant since 2019 |
-| **ato** | Data *access*. Fetches aggregate Taxation Statistics tables, postcode series, Corporate Tax Transparency, SMSF overviews, tax gaps | CRAN |
-
-If you are modelling a policy change, use `grattan`. If you want to work with the 2% sample file, install `taxstats` from Hugh's DRAT. If you want the published aggregate statistics or the Corporate Tax Transparency release in a clean tidy data frame, use `ato`.
+The ATO publishes these as workbooks on [data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice). Their addresses, table numbers, layouts and column names change from year to year. `ato` finds the right file, reads the right sheet and gives back a data frame with the same names whatever the year.
 
 ## Installation
 
 ```r
 install.packages("ato")
 
-# Or install the development version from GitHub
-# install.packages("devtools")
-devtools::install_github("charlescoverdale/ato")
+# Or the development version, which this page describes
+# install.packages("pak")
+pak::pak("charlescoverdale/ato")
 ```
 
-## Quick start
+The version on CRAN (0.1.2) has serious faults that the development version corrects. [NEWS](https://charlescoverdale.github.io/ato/news/) lists them.
 
-```r
+## Where the highest incomes are
+
+
+``` r
 library(ato)
 
-# All 43 ATO datasets on data.gov.au
-cat <- ato_catalog()
+p <- ato_individuals_postcode("2023-24")
+p$mean_income <- p$taxable_income_or_loss / p$individuals_no
 
-# Individual tax returns by NSW postcode for 2023-24
-p <- ato_individuals_postcode(year = "2023-24", state = "NSW")
-head(p)
-
-# Corporate Tax Transparency (4,110 entities in 2023-24)
-top <- ato_top_taxpayers(year = "2023-24")
-head(top)
-
-# Company tax by industry
-c <- ato_companies(year = "2023-24", industry = "mining")
-head(c)
+top <- p[p$individuals_no >= 1000, ]
+top <- top[order(-top$mean_income), c("state", "sa4", "postcode", "individuals_no", "mean_income")]
+head(as.data.frame(top), 5)
+#>      state                      sa4 postcode individuals_no mean_income
+#> 1698   VIC        Melbourne - Inner     3142           9933    277708.0
+#> 47     NSW Sydney - Eastern Suburbs     2023           7814    250899.2
+#> 54     NSW Sydney - Eastern Suburbs     2030          10094    246731.6
+#> 2284    WA            Perth - Inner     6011           7150    239012.9
+#> 51     NSW Sydney - Eastern Suburbs     2027           5966    238954.0
 ```
 
-## Functions
+## Large companies with no tax to pay
 
-### Taxation Statistics
+Every year the ATO names the large companies that lodged a return, with their income and tax. A company with no tax to pay is blank in its report, and `NA` here.
 
-| Function | Description | Coverage |
-|---|---|---|
-| `ato_individuals()` | Individuals Table 1 snapshot (counts, taxable income, tax payable, deductions) | 2011-12 - present |
-| `ato_individuals_postcode()` | Individual tax return items by 4-digit postcode and state | 2011-12 - present |
-| `ato_individuals_occupation()` | Individuals by occupation, sex, and taxable income range (~1,000 occupations) | 2011-12 - present |
-| `ato_individuals_age()`, `ato_individuals_sex()`, `ato_individuals_state()` | Individual tax data by age range, by sex, and by state or territory | Varies by release |
-| `ato_companies()` | Company tax aggregates by ANZSIC industry, turnover band, entity type | 2011-12 - present |
-| `ato_industry()` | Industry aggregates joined across Individual and Company tables | 2011-12 - present |
-| `ato_super_funds()` | APRA-regulated fund aggregates plus SMSF statistical overview | 2011-12 - present |
-| `ato_gst()` | GST and Activity Statement Ratios tables | 2011-12 - present |
-| `ato_fbt()` | Fringe Benefits Tax statistics | Varies by release |
-| `ato_payg()` | PAYG withholding data | Varies by release |
-| `ato_medicare_levy()` | Medicare Levy and Medicare Levy Surcharge | Varies by release |
-| `ato_prrt()` | Petroleum Resource Rent Tax | Varies by release |
-| `ato_fuel_tax_credits()` | Fuel tax credits by industry and claim period | Varies by release |
 
-Coverage starts at 2011-12 because that is the earliest Taxation
-Statistics release on data.gov.au that ships individual tables as
-separate resources: it has 101, where 2009-10 and 2010-11 have
-three apiece (a PDF, an index and a ZIP). Earlier years live in
-`taxation-statstics-1994-95-to-2008-09`. Reach either with
-`ato_download()` directly.
+``` r
+large <- ato_top_taxpayers("2023-24")
 
-One caveat on the back catalogue: `ato_individuals_occupation()`
-resolves correctly for 2011-12 and 2012-13 but those releases
-publish a coarser occupation table (about 100 rows, against 3,000
-or more from 2013-14 onwards). That is the ATO's own change of
-granularity, not a parsing artefact.
+nrow(large)
+#> [1] 4110
+mean(is.na(large$tax_payable))
+#> [1] 0.276399
 
-### Other ATO releases
+head(as.data.frame(large)[order(-large$tax_payable), c("name", "total_income", "tax_payable")], 5)
+#>                                    name total_income tax_payable
+#> 3161                      RIO TINTO LTD  52750986603  6252268070
+#> 590                   BHP GROUP LIMITED  62528557496  6007654291
+#> 1452                      FORTESCUE LTD  28380243392  3934268084
+#> 867  CHEVRON AUSTRALIA HOLDINGS PTY LTD  19430282295  3515275856
+#> 960      COMMONWEALTH BANK OF AUSTRALIA  61492803786  3434894484
+```
 
-| Function | Description |
+No tax to pay does not mean that a company has done something wrong: it may have made a loss, or be using losses of earlier years.
+
+## Tax by industry
+
+
+``` r
+firms <- ato_companies("2023-24")
+tax <- aggregate(net_tax ~ broad_industry, firms, sum)
+tax$share <- round(tax$net_tax / sum(tax$net_tax), 3)
+head(tax[order(-tax$net_tax), ], 5)
+#>                                        broad_industry     net_tax share
+#> 2                                           B. Mining 47290613157 0.327
+#> 11                K. Financial and Insurance Services 30281603331 0.209
+#> 6                                  F. Wholesale Trade 10349826258 0.072
+#> 13 M. Professional, Scientific and Technical Services  9395064652 0.065
+#> 3                                    C. Manufacturing  8647133666 0.060
+```
+
+## Several years, in today's money
+
+Give several years to get them in one table. `ato_deflate()` takes out inflation.
+
+
+``` r
+loans <- as.data.frame(ato_help("help", "age"))
+young <- loans[loans$age_range == "20-29", ]
+young <- aggregate(cbind(debt, debtors_no) ~ year, young, sum)
+young$mean_debt <- young$debt / young$debtors_no
+young$real <- ato_deflate(young$mean_debt, young$year, base = "2024-25")
+young[young$year %in% c("2005-06", "2014-15", "2024-25"), c("year", "mean_debt", "real")]
+#>       year mean_debt     real
+#> 1  2005-06  12556.97 20858.85
+#> 10 2014-15  21626.72 28390.14
+#> 20 2024-25  31726.50 31726.50
+```
+
+## What there is
+
+| Topic | Functions |
 |---|---|
-| `ato_top_taxpayers()` | Corporate Tax Transparency: income, taxable income and tax payable for large entities (2013-14 onwards) |
-| `ato_vttc()` | Voluntary Tax Transparency Code disclosures |
-| `ato_irpd()` | International Related Party Dealings |
-| `ato_rdti()` | R&D Tax Incentive claimants |
-| `ato_tax_gaps()` | Australian tax gap estimates |
-| `ato_tax_expenditures()` | Tax Expenditures and Insights Statement |
-| `ato_sme_benchmarks()` | Small Business Benchmarks |
-| `ato_compliance()` | Compliance program outcomes |
-| `ato_charities()` | Charity and deductible gift recipient data |
-| `ato_division293()` | Division 293 tax assessments (high-income super contributions) |
-| `ato_help()` | Study and training support loans (HELP, AASL, VSL) |
-| `ato_excise()` | Excise and fuel tax credit rates and clearances |
-| `ato_whm()` | Defunct: the ATO publishes no Working Holiday Maker aggregates as open data; the function says where to look instead |
+| People | `ato_individuals()`, `ato_individuals_postcode()`, `ato_individuals_occupation()`, `ato_individuals_age()`, `ato_individuals_sex()`, `ato_individuals_state()`, `ato_medicare_levy()` |
+| Study loans | `ato_help()` |
+| Companies by group | `ato_companies()`, `ato_industry()`, `ato_sme_benchmarks()`, `ato_irpd()` |
+| Companies by name | `ato_top_taxpayers()`, `ato_rdti()`, `ato_vttc()` |
+| Funds and charities | `ato_super_funds()`, `ato_charities()` |
+| Single taxes | `ato_gst()`, `ato_fbt()`, `ato_payg()`, `ato_excise()`, `ato_fuel_tax_credits()`, `ato_prrt()` |
+| Tax not collected | `ato_tax_gaps()`, `ato_tax_expenditures()` (from the Treasury) |
+| Any other file | `ato_catalog()`, `ato_meta()`, `ato_download()` |
+| Real terms, per head, checks | `ato_deflate()`, `ato_per_capita()`, `ato_reconcile()`, `ato_crosswalk()` |
+| Column names | `ato_harmonise()`, `ato_to_taxstats()`, `ato_schema_map()` |
+| Records of what was used | `ato_cite()`, `ato_manifest()`, `ato_manifest_write()`, `ato_snapshot()`, `ato_sha256()`, `ato_deposit_zenodo()` |
+| Saved files | `ato_cache_info()`, `ato_clear_cache()` |
 
-### Other agencies
+Tables from Taxation Statistics start in 2011-12, the first release with a file for each table. Not every table is in every release: a missing one is an error that says so.
 
-| Function | Description |
-|---|---|
-| `ato_rba()` | RBA Commonwealth receipts (statistical table H1) |
-| `ato_state_tax()` | State and territory tax revenue (ABS Taxation Revenue) |
-| `ato_international()` | OECD Revenue Statistics comparison |
+## Before you use the numbers
 
-### Analysis helpers
+* **Amounts are in the dollars of their year.** Use `ato_deflate()` before comparing years.
+* **The ATO hides small groups.** It leaves them out, or puts them in rows such as "NSW other".
+* **The ATO revises old years.** A table that covers many years has newer figures for 2019-20 than the 2019-20 release has.
+* **These are not the budget's totals.** They follow the income year that a return is for, and the budget counts cash as it comes in. `ato_reconcile()` shows the two side by side.
 
-| Function | Description |
-|---|---|
-| `ato_deflate()` | Deflate nominal AUD to real AUD with the ABS CPI (financial-year average, 2011-12 = 100, to 2025-26) |
-| `ato_per_capita()` | Express an aggregate per head of ABS estimated resident population (to June 2025) |
-| `ato_reconcile()` | Compare an aggregate with the Final Budget Outcome cash receipts for the same year (2019-20 to 2025-26) |
-| `ato_crosswalk()` | Bundled crosswalks and reference tables (ANZSIC, ANZSCO, postcode to state, CPI, population, budget totals) |
-| `ato_harmonise()` | Harmonise column names across a multi-year panel |
-| `ato_to_taxstats()`, `ato_schema_map()` | Remap an `ato_tbl` to the `taxstats` microdata schema, and show the mapping |
+## If data.gov.au is down
 
-### Discovery, reproducibility and cache
-
-| Function | Description |
-|---|---|
-| `ato_catalog()` | Summary of every ATO dataset on data.gov.au: id, title, licence, resource count, last modified |
-| `ato_meta()` | CKAN metadata for one ATO dataset |
-| `ato_download()` | Generic CKAN resource downloader with auto CSV or XLSX parsing |
-| `ato_cite()` | Cite an `ato_tbl` (or URL) in BibTeX and plain text |
-| `ato_manifest()`, `ato_manifest_write()`, `ato_manifest_clear()` | The session manifest of fetched datasets: view, write to file, clear |
-| `ato_snapshot()` | Pin or inspect the session snapshot date |
-| `ato_sha256()` | SHA-256 digest of a file |
-| `ato_deposit_zenodo()` | Prepare a Zenodo deposit payload from the session manifest |
-| `ato_cache_info()`, `ato_clear_cache()` | Inspect or clear the local cache |
-
-## Examples
-
-### Individual tax by postcode
+Files that you have already used are kept on your computer, and still work. For others, the Internet Archive has copies of many:
 
 ```r
-library(ato)
-
-p <- ato_individuals_postcode(year = "2023-24", state = "NSW")
-
-# Table 6 reports counts and totals, not averages, and carries the
-# ATO's footnote digits in the column names. Find the two columns
-# you need rather than hardcoding a year's spelling of them.
-n_col  <- grep("^individuals_no$", names(p), value = TRUE)
-inc_col <- grep("^taxable_income_or_loss[0-9]*$", names(p), value = TRUE)[1]
-
-# Top 10 postcodes by mean taxable income per individual
-p$mean_taxable_income <- p[[inc_col]] / p[[n_col]]
-cols <- c("postcode", n_col, inc_col, "mean_taxable_income")
-head(p[order(-p$mean_taxable_income), cols], 10)
+options(ato.base_url = "https://web.archive.org/web/2026id_/https://data.gov.au")
 ```
 
-### Corporate Tax Transparency
+The results on this page were made that way, in December 2026, when data.gov.au was not answering.
 
-The Corporate Tax Transparency release is required by section 3C of the *Taxation Administration Act 1953*. It names every Australian public or foreign-owned company with more than AUD 100 million total income, and every Australian-owned private company above AUD 100 million (the private-company threshold was lowered from AUD 200 million to AUD 100 million for the 2022-23 income year onwards). The 2023-24 release published 1 October 2025 covered 4,110 entities. Each release generates a press cycle as journalists compute how many large entities paid zero tax in the prior year.
+## Guides
 
-```r
-# 2023-24 release (published 1 October 2025)
-top <- ato_top_taxpayers(year = "2023-24")
-nrow(top)  # 4,110
-
-# Ten largest taxpayers
-cols <- c("name", "total_income", "taxable_income", "tax_payable")
-head(top[order(-top$tax_payable), cols], 10)
-
-# Entities with positive income but zero tax payable
-zero <- top[top$total_income > 0 & (is.na(top$tax_payable) | top$tax_payable == 0), ]
-nrow(zero)
-```
-
-### Occupation-level tax returns
-
-```r
-# All economists (any occupation with "economist" in the name)
-occ <- ato_individuals_occupation(year = "2023-24", occupation = "economist")
-head(occ)
-```
-
-### Top-income shares (Atkinson-Leigh style)
-
-```r
-# Build a simple top-1% share estimate from Individuals Table 1
-ind <- ato_individuals(year = "2023-24")
-head(ind)
-# (Pair with ABS SIH or ALife microdata for a full top-incomes analysis.)
-```
-
-### Catalogue inspection
-
-```r
-# Every ATO dataset on data.gov.au (43 packages)
-cat <- ato_catalog()
-
-# Filter to Taxation Statistics years
-ts <- cat[grepl("^taxation-statistics-", cat$id), ]
-ts[order(-as.numeric(substr(ts$id, 21, 24))), c("id", "n_resources", "modified")]
-```
-
-## Data source and licence
-
-Data is published by the ATO at <https://www.ato.gov.au/about-ato/research-and-statistics/> and mirrored at <https://data.gov.au/data/organization/australiantaxationoffice>. Of the 43 ATO packages, 31 are licensed **Creative Commons Attribution 2.5 Australia** and 12 are **CC BY 3.0 Australia**, the latter including the Corporate Tax Transparency release and the Voluntary Tax Transparency Code. This package caches downloads to `tools::R_user_dir("ato", "cache")`.
-
-The mixed licence is preserved on each returned `ato_tbl`: the `ato_licence` attribute (inspectable via `print()`) reports CC BY 2.5 AU or 3.0 AU per table.
+* [Three questions the data can answer](https://charlescoverdale.github.io/ato/articles/canonical-replications.html): incomes by area, companies' tax rates, and the tax gap
+* [Several years at once](https://charlescoverdale.github.io/ato/articles/panel-and-reconcile.html): changes of names and definitions, inflation, population, and the budget
+* [Saying exactly what you used](https://charlescoverdale.github.io/ato/articles/reproducibility.html): citations, digests, and a deposit on Zenodo
+* [How the package reads the ATO's files](https://charlescoverdale.github.io/ato/articles/methodology.html), and how it was checked
+* [Working with samples of individual returns](https://charlescoverdale.github.io/ato/articles/interop-grattan-taxstats.html)
 
 ## Related packages
 
-| Package | Description |
+| Package | What it does |
 |---|---|
-| [`hmrc`](https://github.com/charlescoverdale/hmrc) | UK parallel: HM Revenue and Customs tax receipts, VAT, duties, R&D tax credits, Income Tax by income range |
-| [`cer`](https://github.com/charlescoverdale/cer) | Australian Clean Energy Regulator (carbon, renewables) |
-| [`aemo`](https://github.com/charlescoverdale/aemo) | Australian Energy Market Operator (NEM prices, demand, dispatch) |
-| [`inflateR`](https://github.com/charlescoverdale/inflateR) | Inflation adjustment for price series (useful for real-term income distributions) |
-| [`inequality`](https://github.com/charlescoverdale/inequality) | Inequality and poverty measurement |
-| [`grattan`](https://github.com/HughParsonage/grattan) | Australian tax calculator (Parsonage, Coates, Cowgill) |
-| [`readabs`](https://github.com/mattcowgill/readabs) | Australian Bureau of Statistics economic data |
-| [`readrba`](https://github.com/mattcowgill/readrba) | Reserve Bank of Australia statistical tables |
+| [`grattan`](https://CRAN.R-project.org/package=grattan) | Calculates Australian income tax and transfers |
+| [`taxstats`](https://github.com/HughParsonage/taxstats) | The ATO's samples of individual returns |
+| [`readabs`](https://CRAN.R-project.org/package=readabs) | Data of the Australian Bureau of Statistics |
+| [`readrba`](https://CRAN.R-project.org/package=readrba) | Data of the Reserve Bank of Australia |
+| [`hmrc`](https://github.com/charlescoverdale/hmrc) | The same idea for the United Kingdom's tax statistics |
+| [`inequality`](https://github.com/charlescoverdale/inequality) | Measures of inequality and poverty |
 
-## Citation
+## Licence and citation
 
-```r
-citation("ato")
-```
+The ATO publishes the data under Creative Commons Attribution licences, 2.5 Australia or 3.0 Australia. Each table says which when it is printed. `ato_cite()` writes the reference.
 
-## Issues
+The package is not made or endorsed by the ATO. Its code is under the MIT licence. To cite it, see `citation("ato")`.
 
-Please report bugs or requests at <https://github.com/charlescoverdale/ato/issues>.
-
-## Keywords
-
-ATO, Australian Taxation Office, Australian tax data, taxation statistics, individual tax, company tax, corporate tax, capital gains tax, GST, superannuation, excise duty, fringe benefits tax, R&D tax incentive, HELP debt, Medicare levy, tax gap, compliance, data.gov.au, R package, Australian government data
+Please report problems at <https://github.com/charlescoverdale/ato/issues>.

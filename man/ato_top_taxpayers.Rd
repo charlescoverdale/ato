@@ -2,68 +2,69 @@
 % Please edit documentation in R/top_taxpayers.R
 \name{ato_top_taxpayers}
 \alias{ato_top_taxpayers}
-\title{Corporate Tax Transparency}
+\title{Tax of large companies, by name}
 \source{
-Australian Taxation Office Corporate Tax Transparency
-release. Licensed CC BY 3.0 AU.
+Australian Taxation Office, Corporate tax transparency, on
+\href{https://data.gov.au/data/dataset/corporate-transparency}{data.gov.au}.
 }
 \usage{
 ato_top_taxpayers(
   year = "latest",
-  entity_type = c("all", "public", "private", "foreign"),
-  sheet = c("income_tax", "prrt")
+  sheet = c("income_tax", "prrt"),
+  late = FALSE,
+  entity_type = NULL
 )
 }
 \arguments{
-\item{year}{\code{"YYYY-YY"} (e.g. \code{"2023-24"}) or \code{"latest"}.}
+\item{year}{Income year, such as \code{"2023-24"}, or \code{"latest"}. The first is
+2013-14. Give several for a panel. A number is the year it starts in.}
 
-\item{entity_type}{One of \code{"all"} (default), \code{"public"},
-\code{"private"}, or \code{"foreign"}. Matches the CTT \verb{Entity type}
-column values \code{"Australian public"}, \code{"Australian private"},
-\code{"Foreign-owned"}.}
+\item{sheet}{\code{"income_tax"} (the default) or \code{"prrt"} for the companies
+with petroleum resource rent tax to pay.}
 
-\item{sheet}{One of \code{"income_tax"} (default, the ~4,000-entity
-income-tax sheet) or \code{"prrt"} (petroleum resource rent tax
-filers, typically 10-20 entities).}
+\item{late}{\code{TRUE} to add companies that lodged late.}
+
+\item{entity_type}{No longer used. The ATO's files have never had the type
+of company, so this never worked.}
 }
 \value{
-An \code{ato_tbl} with one row per disclosed entity. All
-monetary values are nominal AUD of the reporting year.
+A data frame with one row per company. For income tax: \code{name},
+\code{abn} (text of 11 digits), \code{total_income}, \code{taxable_income},
+\code{tax_payable} (Australian dollars of the year) and \code{year}. For petroleum
+resource rent tax: \code{name}, \code{abn}, \code{prrt_payable} and \code{year}.
 }
 \description{
-Returns the ATO's annual Corporate Tax Transparency release,
-required by section 3C of the \emph{Taxation Administration Act
-1953}. Covers every Australian public company, foreign-owned
-company, or Australian-owned private company above the
-AUD 100 million total-income threshold (the private-company
-threshold was lowered from AUD 200 million to AUD 100 million
-for the 2022-23 income year onwards, making all three
-categories uniform). The 2023-24 release was published 1
-October 2025 and covered 4,110 entities.
+The ATO's yearly report of the total income, taxable income and tax payable
+of every large company, which section 3C of the Taxation Administration Act
+1953 requires. It covers Australian public and foreign-owned companies with
+total income of AUD 100 million or more, and Australian-owned private
+companies with AUD 200 million or more up to 2021-22 and AUD 100 million
+or more from 2022-23.
 }
 \details{
-The underlying XLSX has three sheets:
-\itemize{
-\item \strong{Information} (cover/metadata, ~7 rows).
-\item \strong{Income tax details} (the headline dataset, ~4,000
-entities: total income, taxable income, tax payable).
-\item \strong{PRRT details} (petroleum resource rent tax filers,
-typically 10-20 entities).
-}
+\strong{Blank is not missing.} The law does not let the ATO publish an amount of
+zero or less, so it leaves those blank, and they are \code{NA} here. A company
+with \code{NA} for \code{tax_payable} paid no company tax for the year. Do not drop
+those companies: \code{sum(x$tax_payable, na.rm = TRUE)} is right for a total,
+and \code{mean(is.na(x$tax_payable))} is the share that had no tax to pay.
 
-Licensed under \strong{CC BY 3.0 Australia} (the Corporate Tax
-Transparency and Voluntary Tax Transparency Code releases use
-CC BY 3.0 AU; most other Taxation Statistics use CC BY 2.5 AU).
+\strong{Late lodgers.} Each report also lists companies that lodged too late for
+the reports of earlier years. With \code{late = TRUE} those that appear in later
+reports are added to the year asked for, and \code{report} says where each row
+comes from.
+
+The report does not say which companies are public, private or foreign. It
+goes by the entity that lodges a return, which for a consolidated group is
+its head company, and takes no account of groups beyond that.
 }
 \examples{
 \donttest{
 op <- options(ato.cache_dir = tempdir())
 try({
-  top <- ato_top_taxpayers(year = "2023-24")
-  head(top)
-  # Petroleum resource rent tax sheet
-  prrt <- ato_top_taxpayers(year = "2023-24", sheet = "prrt")
-  head(prrt)
+  x <- ato_top_taxpayers("2023-24")
+  head(x[order(-x$tax_payable), c("name", "total_income", "tax_payable")])
+  # The share of large companies with no tax to pay
+  mean(is.na(x$tax_payable))
 })
 options(op)
 }
@@ -72,27 +73,17 @@ options(op)
 Commonwealth of Australia. \emph{Taxation Administration Act 1953},
 section 3C, under which the data are published.
 
-Australian Taxation Office (annual). \emph{Report of entity tax
-information}.
-
 The Treasury (2013). \emph{Improving the transparency of Australia's
 business tax system}. Discussion paper, 3 April 2013.
 \url{https://treasury.gov.au/consultation/improving-the-transparency-of-australias-business-tax-system}
 }
 \seealso{
-Other discovery:
-\code{\link[=ato_catalog]{ato_catalog()}},
-\code{\link[=ato_charities]{ato_charities()}},
-\code{\link[=ato_cite]{ato_cite()}},
-\code{\link[=ato_download]{ato_download()}},
-\code{\link[=ato_excise]{ato_excise()}},
-\code{\link[=ato_fbt]{ato_fbt()}},
-\code{\link[=ato_help]{ato_help()}},
+Other companies:
+\code{\link[=ato_companies]{ato_companies()}},
+\code{\link[=ato_industry]{ato_industry()}},
 \code{\link[=ato_irpd]{ato_irpd()}},
-\code{\link[=ato_payg]{ato_payg()}},
 \code{\link[=ato_rdti]{ato_rdti()}},
 \code{\link[=ato_sme_benchmarks]{ato_sme_benchmarks()}},
-\code{\link[=ato_tax_gaps]{ato_tax_gaps()}},
 \code{\link[=ato_vttc]{ato_vttc()}}
 }
-\concept{discovery}
+\concept{companies}

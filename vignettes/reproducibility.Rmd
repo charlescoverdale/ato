@@ -1,93 +1,134 @@
 ---
-title: "Reproducibility workflow: snapshot, manifest, SHA-256, Zenodo"
+title: "Saying exactly what you used"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Reproducibility workflow: snapshot, manifest, SHA-256, Zenodo}
+  %\VignetteIndexEntry{Saying exactly what you used}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r, include = FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
-```
 
-Published tax research (PBO costings, Grattan reform papers, Tax
-Institute briefs) has a reproducibility bar that goes beyond "I
-called `ato_individuals()` and summed column X." Reviewers need to
-verify that the data you used is exactly the data you say you used.
-`ato` provides four features to meet that bar:
 
-1. **Snapshot pin** : declare the intended vintage of the data.
-2. **SHA-256 integrity** : every cached file is hashed; drift warns.
-3. **Session manifest** : every fetch is recorded with URL, SHA,
-   retrieval time, and snapshot pin.
-4. **Zenodo DOI** : mint a DOI for the manifest so a paper can cite
-   the exact data snapshot.
+The ATO adds and replaces files after a release comes out. The release of Taxation Statistics for 2023-24 was first published in April 2026 and last changed in November. So "downloaded from data.gov.au" is not enough for someone else to repeat your work. This guide shows how to record which files you used, and how to keep them.
 
-## Setup
+The addresses below are those of the Internet Archive, because data.gov.au was down when this page was made. Usually you will see data.gov.au's own.
 
-```{r}
+## Every table knows its source
+
+
+``` r
 library(ato)
-
-ato_snapshot("2026-04-24")
 ato_manifest_clear()
+
+gst <- ato_gst("2023-24")
+print(gst[1:3, ])
+#> # Title:     GST, wine equalisation tax and luxury car tax by year, 2023-24
+#> # Source:    https://web.archive.org/web/2026id_/https://data.gov.au/data/dataset/faea4485-f407-457d-97f8-3f0822ccd654/resource/b2374549-6ca0-4783-8e6e-6c21656ea0ec/download/ts24gst01gstwetlctbyyearmonth.xlsx
+#> # Licence:   CC BY 2.5 AU
+#> # Retrieved: 2026-12-26
+#> # SHA-256:   acd0c8b2b7a1c3f0...
+#> # Size:      3 rows, 6 columns
+#> 
+#>      year                                section                             item unit
+#> 1 2023-24 GST > Tax Office processed liabilities                Gross GST payable   $m
+#> 2 2023-24 GST > Tax Office processed liabilities                Input tax credits   $m
+#> 3 2023-24 GST > Tax Office processed liabilities Deferred GST payments on imports   $m
+#>    value row
+#> 1 441023   1
+#> 2 402342   2
+#> 3  40608   3
 ```
 
-## Fetch your datasets
+`SHA-256` is a digest of the file: change one byte of the file and the digest is different. If your digest and a colleague's are the same, you have the same file.
 
-```{r}
-ind <- ato_individuals_postcode(
-  year = c("2020-21", "2021-22", "2022-23"),
-  state = "NSW"
+`ato_cite()` writes the reference:
+
+
+``` r
+ato_cite(gst)
+#> [1] "Australian Taxation Office. GST, wine equalisation tax and luxury car tax by year, 2023-24. Retrieved 2026-12-26 from https://web.archive.org/web/2026id_/https://data.gov.au/data/dataset/faea4485-f407-457d-97f8-3f0822ccd654/resource/b2374549-6ca0-4783-8e6e-6c21656ea0ec/download/ts24gst01gstwetlctbyyearmonth.xlsx. Licensed under CC BY 2.5 AU. SHA-256 acd0c8b2b7a1c3f0."
+cat(ato_cite(gst, "bibtex"))
+#> @misc{ato_gst_wine_equalisation_tax_and_luxury_car_tax_by_year_2023_24_20261226,
+#>   author = {{Australian Taxation Office}},
+#>   title = {{GST, wine equalisation tax and luxury car tax by year, 2023-24}},
+#>   note = {Retrieved 2026-12-26; Licensed under CC BY 2.5 AU; SHA-256 acd0c8b2b7a1c3f0},
+#>   url = {https://web.archive.org/web/2026id_/https://data.gov.au/data/dataset/faea4485-f407-457d-97f8-3f0822ccd654/resource/b2374549-6ca0-4783-8e6e-6c21656ea0ec/download/ts24gst01gstwetlctbyyearmonth.xlsx},
+#>   urldate = {2026-12-26}
+#> }
+```
+
+Joining or summarising a table makes a new one that does not have the source. Cite the table you started with.
+
+## The list of files behind a piece of work
+
+The package keeps a list of every file that it read in the session. Clear it at the top of a script, as above, and write it out at the end.
+
+
+``` r
+top <- ato_top_taxpayers("2023-24")
+
+files <- ato_manifest()
+data.frame(title = files$title, licence = files$licence, digest = substr(files$sha256, 1, 12), read = files$retrieved)
+#>                                                                                title
+#> 1 Taxation Statistics 2023-24, GST, wine equalisation tax and luxury car tax by year
+#> 2                                          Report of entity tax information, 2023-24
+#>        licence       digest                 read
+#> 1 CC BY 2.5 AU acd0c8b2b7a1 2026-12-26T21:11:53Z
+#> 2 CC BY 3.0 AU 6b47837efab9 2026-12-26T21:16:14Z
+```
+
+
+``` r
+path <- file.path(tempdir(), "files.csv")
+ato_manifest_write(path)
+```
+
+The name decides the format: `.csv`, `.yaml` or `.json`.
+
+`ato_snapshot("2026-12-01")` adds a date of your choice to the list and to citations, such as the date you froze the data for a paper. It is only a label. It does not fetch the files as they were on that day.
+
+## Has the file changed?
+
+To check later, or on another computer, get the data again and compare digests:
+
+
+``` r
+before <- utils::read.csv(path)
+now <- ato_manifest()
+all(before$sha256 == now$sha256[match(before$url, now$url)])
+#> [1] TRUE
+```
+
+The package keeps downloaded files and uses them until the catalogue says that the ATO has changed them. `ato_clear_cache()` makes sure that you get fresh copies.
+
+## Keeping the files
+
+The licences let you share the files if you say where they come from. The best safeguard is to deposit them with your paper. `ato_deposit_zenodo()` puts the files that you used, and the list of them, in a draft on [Zenodo](https://zenodo.org), which gives the deposit a DOI. Without `upload = TRUE` it sends nothing and shows what it would send:
+
+
+``` r
+deposit <- ato_deposit_zenodo()
+basename(deposit$files$name)
+#> [1] "ts24gst01gstwetlctbyyearmonth.xlsx"                     
+#> [2] "2023-24-corporate-report-of-entity-tax-information.xlsx"
+#> [3] "manifest.csv"
+cat(strwrap(deposit$payload$metadata$description, 88), sep = "\n")
+#> Files published by the Australian Taxation Office, as downloaded 2026-12-26: Taxation
+#> Statistics 2023-24, GST, wine equalisation tax and luxury car tax by year (CC BY 2.5
+#> AU); Report of entity tax information, 2023-24 (CC BY 3.0 AU). The manifest gives the
+#> address, licence, time of download and SHA-256 digest of each file. Collected with the
+#> R package ato, version 0.1.2.9000.
+```
+
+To make the draft you need an account and a token from Zenodo, in the environment variable `ZENODO_TOKEN`:
+
+```r
+deposit <- ato_deposit_zenodo(
+  title = "Tax data for my paper",
+  creators = list(list(name = "Smith, Jane")),
+  upload = TRUE
 )
-
-companies <- ato_companies(year = "2022-23", table = "industry")
-tax_gap   <- ato_tax_gaps()
+deposit$url
 ```
 
-Each `ato_tbl` prints with the snapshot pin and SHA-256 digest in
-its provenance header.
-
-## Inspect the session manifest
-
-```{r}
-man <- ato_manifest()
-man[, c("title", "sha256", "retrieved", "snapshot_date")]
-```
-
-## Export the manifest for your paper appendix
-
-```{r}
-ato_manifest_write("appendix/ato_manifest.csv")
-ato_manifest_write("appendix/ato_manifest.yaml")
-```
-
-## Mint a DOI via Zenodo
-
-A DOI makes "retrieved from data.gov.au on 2026-04-24" citable and
-immutable. Your paper then cites `doi:10.5281/zenodo.XXXXXXXX`
-instead of a URL that might rotate.
-
-```{r}
-dep <- ato_deposit_zenodo(
-  title = "ATO data snapshot for working paper v1",
-  creators = list(list(name = "Author, A.", orcid = "0000-0000-0000-0000")),
-  upload = FALSE  # dry run; inspect payload first
-)
-dep$payload$metadata$title
-
-# When ready to actually deposit:
-# Sys.setenv(ZENODO_TOKEN = "...your token...")
-# dep <- ato_deposit_zenodo(upload = TRUE)
-# dep$doi_prereserve
-```
-
-## Citing a dataset with full provenance
-
-```{r}
-ato_cite(ind, style = "bibtex", doi = "10.5281/zenodo.XXXXXXXX")
-```
-
-The BibTeX `note` field includes the snapshot date and first 12
-hex characters of the SHA-256. That is the verifiable audit trail
-a reviewer would ask for.
+The draft is private until you publish it on Zenodo's site. Then cite it with its DOI, `ato_cite(gst, doi = deposit$doi)`.

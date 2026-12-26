@@ -4,93 +4,57 @@
 \name{ato-package}
 \alias{ato}
 \alias{ato-package}
-\title{ato: Australian Taxation Office Data}
+\title{ato: data of the Australian Taxation Office}
 \description{
-Tidy R access to Australian Taxation Office ('ATO') Taxation
-Statistics and related datasets via the 'data.gov.au' CKAN API.
+Reads the tables that the Australian Taxation Office (ATO) publishes on
+data.gov.au into data frames, from Taxation Statistics to the tax paid by
+each large company.
 }
-\section{Main function families}{
+\section{Where to start}{
 
 \itemize{
-\item \code{\link[=ato_catalog]{ato_catalog()}}, \code{\link[=ato_download]{ato_download()}}: discovery and generic
-resource access.
-\item \code{\link[=ato_individuals]{ato_individuals()}}, \code{\link[=ato_individuals_postcode]{ato_individuals_postcode()}},
-\code{\link[=ato_individuals_occupation]{ato_individuals_occupation()}}: individual tax return items.
-\code{ato_individuals_postcode()} accepts a vector of years for
-time-series panels.
-\item \code{\link[=ato_companies]{ato_companies()}}: company tax across Tables 1-9 (snapshot,
-by size, by entity type, by industry, by industry-and-size,
-by sub-industry, by taxable status, by source, by expenses).
-\item \code{\link[=ato_super_funds]{ato_super_funds()}}: APRA-regulated super funds and SMSFs.
-\item \code{\link[=ato_top_taxpayers]{ato_top_taxpayers()}}: Corporate Tax Transparency release
-(Income tax or PRRT sheet).
-\item \code{\link[=ato_gst]{ato_gst()}}, \code{\link[=ato_industry]{ato_industry()}}: GST and industry aggregates.
-\item \code{\link[=ato_tax_gaps]{ato_tax_gaps()}}: annual Tax Gap estimates across tax heads.
-\item \code{\link[=ato_rdti]{ato_rdti()}}: Research and Development Tax Incentive
-claimants.
-\item \code{\link[=ato_irpd]{ato_irpd()}}: International Related Party Dealings (BEPS /
-transfer pricing).
-\item \code{\link[=ato_excise]{ato_excise()}}: excise rates, fuel tax credits, beer and
-spirits clearances.
-\item \code{\link[=ato_sme_benchmarks]{ato_sme_benchmarks()}}: Small Business Benchmarks.
-\item \code{\link[=ato_help]{ato_help()}}: HELP / AASL / VSL student-loan statistics.
-\item \code{\link[=ato_cite]{ato_cite()}}: citation helper (BibTeX, APA, plain text).
-\item \code{\link[=ato_cache_info]{ato_cache_info()}}, \code{\link[=ato_clear_cache]{ato_clear_cache()}}: cache management.
+\item People: \code{\link[=ato_individuals]{ato_individuals()}}, and by \link[=ato_individuals_postcode]{postcode},
+\link[=ato_individuals_occupation]{occupation}, \link[=ato_individuals_age]{age},
+\link[=ato_individuals_sex]{sex} and \link[=ato_individuals_state]{state}. Study
+loans: \code{\link[=ato_help]{ato_help()}}.
+\item Companies: \code{\link[=ato_companies]{ato_companies()}}, \code{\link[=ato_industry]{ato_industry()}}, and by name in
+\code{\link[=ato_top_taxpayers]{ato_top_taxpayers()}}, \code{\link[=ato_rdti]{ato_rdti()}} and \code{\link[=ato_vttc]{ato_vttc()}}. Dealings with
+related parties abroad: \code{\link[=ato_irpd]{ato_irpd()}}. Small business benchmarks:
+\code{\link[=ato_sme_benchmarks]{ato_sme_benchmarks()}}.
+\item Superannuation funds and charities: \code{\link[=ato_super_funds]{ato_super_funds()}},
+\code{\link[=ato_charities]{ato_charities()}}.
+\item Single taxes: \code{\link[=ato_gst]{ato_gst()}}, \code{\link[=ato_fbt]{ato_fbt()}}, \code{\link[=ato_payg]{ato_payg()}}, \code{\link[=ato_excise]{ato_excise()}},
+\code{\link[=ato_fuel_tax_credits]{ato_fuel_tax_credits()}}, \code{\link[=ato_prrt]{ato_prrt()}}, \code{\link[=ato_medicare_levy]{ato_medicare_levy()}}.
+\item What is not collected: \code{\link[=ato_tax_gaps]{ato_tax_gaps()}} and \code{\link[=ato_tax_expenditures]{ato_tax_expenditures()}}.
+\item Anything else: \code{\link[=ato_catalog]{ato_catalog()}}, \code{\link[=ato_meta]{ato_meta()}} and \code{\link[=ato_download]{ato_download()}}.
 }
 }
 
-\section{Caveats for users of ATO data}{
+\section{Before you use the numbers}{
 
-
-\strong{Nominal AUD.} All monetary values are in nominal Australian
-dollars of the reporting year. Use \code{inflateR::inflate()} or
-ABS CPI series for real-term comparisons across years.
-
-\strong{Fiscal year convention.} \code{"2022-23"} refers to the
-Australian income year from 1 July 2022 to 30 June 2023.
-
-\strong{Confidentiality suppression.} The ATO replaces values with
-\code{"np"} (not published), \code{"*"}, \code{"\\u2021"}, or similar tokens when
-fewer than ten taxpayers (or fewer than 50 returns for
-postcode data) fall in a cell. The package coerces these to
-\code{NA} so numeric columns stay numeric. Summing a column with
-\code{na.rm = TRUE} is the correct default; be explicit about what
-you do with suppressed cells in any distributional analysis.
-
-\strong{Schema drift.} Column names and table numbering shift
-year-to-year (e.g. occupation data has been T13, T14, T15 in
-different years). The package cleans names to snake_case on
-ingestion but does not normalise schemas across years. A
-cross-year join requires explicit column mapping.
-
-\strong{Classification migration.} The ANZSCO 2013 to ANZSCO 2021
-recode affects occupation series. Users stacking across releases should
-inspect the classification version used in each release.
-
-\strong{Silent revisions.} CKAN \code{metadata_modified} timestamps
-change without a version bump when the ATO republishes a
-corrected file. Run \code{\link[=ato_clear_cache]{ato_clear_cache()}} to force a refresh.
-
-\strong{Microdata is out of scope.} The 2\% Individual Sample File
-is distributed separately through Hugh Parsonage's
-\href{https://github.com/HughParsonage/taxstats}{taxstats} DRAT
-repo. ALife (the ATO Longitudinal Information Files) is
-restricted-access microdata via the ATO DataLab and requires
-a researcher application; it is not provided by this package.
-
-\strong{Citation.} Use \code{\link[=ato_cite]{ato_cite()}} on any returned \code{ato_tbl} to
-produce a Treasury-grade footnote, APA reference, or BibTeX
-entry with the source URL, licence, retrieval date, and title.
+\itemize{
+\item Amounts are in the dollars of their own year. \code{\link[=ato_deflate]{ato_deflate()}} converts
+them.
+\item An income year runs from 1 July to 30 June. \code{"2023-24"} ends on 30 June
+2024, and most tables for it came out in 2026.
+\item To protect privacy the ATO leaves out small groups or adds them to others,
+and adds rows such as \code{"NSW other"}. Rows add up to the total, but a small
+group's own row can miss people.
+\item The ATO revises earlier years. A table that covers many years has newer
+figures for 2019-20 than the release for 2019-20 does.
+\item The ATO can replace a file after it is published. \code{\link[=ato_manifest]{ato_manifest()}} and
+\code{\link[=ato_cite]{ato_cite()}} record which file a result came from, and when it was read.
+}
 }
 
-\section{Data source}{
+\section{Options}{
 
-Taxation Statistics are published annually by the ATO on
-\url{https://www.ato.gov.au/about-ato/research-and-statistics/} and
-mirrored at \url{https://data.gov.au/data/organization/australiantaxationoffice}.
-Most datasets are licensed under Creative Commons Attribution 2.5
-Australia; Corporate Tax Transparency and the Voluntary Tax
-Transparency Code are CC BY 3.0 Australia.
+\itemize{
+\item \code{ato.cache_dir}: where downloaded files are kept. See \code{\link[=ato_cache_info]{ato_cache_info()}}.
+\item \code{ato.base_url}: where to look for data.gov.au. While that site is down,
+the Internet Archive has copies of many of its files:
+\code{options(ato.base_url = "https://web.archive.org/web/2026id_/https://data.gov.au")}.
+}
 }
 
 \seealso{
@@ -111,7 +75,4 @@ Authors:
 }
 
 }
-\concept{Australian tax}
-\concept{income distribution}
-\concept{taxation statistics}
 \keyword{internal}

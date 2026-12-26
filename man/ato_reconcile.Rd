@@ -2,77 +2,67 @@
 % Please edit documentation in R/reconcile.R
 \name{ato_reconcile}
 \alias{ato_reconcile}
-\title{Reconcile an aggregate against Commonwealth budget totals}
+\title{Compare a total with the Commonwealth's budget}
 \usage{
-ato_reconcile(value, year, measure, sum_column = NULL)
+ato_reconcile(value, year, measure, sum_column = NULL, tolerance = 0.1)
 }
 \arguments{
-\item{value}{Numeric; the figure to check, in AUD (not AUD
-billions). An \code{ato_tbl} can also be passed: pass \code{sum_column}
-to pick which numeric column to sum.}
+\item{value}{A total in Australian dollars, or a data frame to add up.}
 
-\item{year}{Financial year, e.g. \code{"2022-23"}.}
+\item{year}{Income year, such as \code{"2022-23"}.}
 
-\item{measure}{One of the measure codes in \code{ato_crosswalk("budget")},
-for example \code{"individuals_income_tax_net"},
-\code{"company_tax_net"}, \code{"gst_net"}, \code{"fuel_excise_and_customs"},
-\code{"taxation_receipts"}.}
+\item{measure}{Which receipts: one of the codes in the column \code{measure} of
+\code{ato_crosswalk("budget")}, such as \code{"individuals_income_tax_net"},
+\code{"company_tax_net"}, \code{"superannuation_fund_taxes"},
+\code{"fringe_benefits_tax"}, \code{"gst_net"} or \code{"taxation_receipts"}.}
 
-\item{sum_column}{Column name to sum when \code{value} is a data
-frame. Default \code{NULL} (errors if multiple numeric columns
-exist).}
+\item{sum_column}{The column to add up, if \code{value} is a data frame. Not
+needed if it has only one column of numbers.}
+
+\item{tolerance}{Warn if the difference is a larger share of the budget's
+figure than this. The default, 0.1, is 10 per cent.}
 }
 \value{
-A one-row data frame: \code{measure}, \code{year},
-\code{value_aud}, \code{reference_aud}, \code{diff_aud}, \code{pct_diff},
-\code{source}. Emits a warning if \code{abs(pct_diff) > 0.05}.
+A data frame with one row: \code{measure}, \code{year}, \code{value_aud},
+\code{reference_aud}, \code{diff_aud}, \code{pct_diff} (the difference as a share of the
+budget's figure: 0.05 is 5 per cent), \code{definition} (what the budget's
+figure covers) and \code{source}.
 }
 \description{
-Compares a scalar (or data frame total) against the published
-Final Budget Outcome figure for the same year and revenue line.
-Useful as a sanity check on an ATO Taxation Statistics sum
-before reporting it in a paper or brief.
+Sets a total from the ATO's tables beside the tax receipts in the Final
+Budget Outcome of the same year. It catches a sum over the wrong rows, or
+millions taken for dollars. It is not a test of accuracy, because the two
+measure different things:
 }
 \details{
-Discrepancies between ATO Taxation Statistics aggregates and
-the Final Budget Outcome (FBO) are expected and meaningful:
 \itemize{
-\item Taxation Statistics are based on assessments made by a
-cut-off date (usually October of the following calendar
-year) and may exclude late-lodging returns.
-\item FBO figures are cash-basis Commonwealth receipts;
-Taxation Statistics are accrual-basis tax assessed.
-\item GST, excise, and fuel credits have timing and refund
-effects that further distort the cash-vs-assessment gap.
+\item The ATO's tables have the tax assessed on the income of a year. The budget
+has the cash received in that year, much of it on the income of another.
+\item The ATO counts the returns processed by 16 months after the year ends, and
+adds later ones in the next two releases. See \code{\link[=ato_individuals]{ato_individuals()}}.
+\item The budget's line for individuals includes other withholding taxes.
 }
-A 1-3 per cent gap is consistent with the accrual-to-cash
-reconciliation Treasury publishes in the FBO statement of
-revenues; larger gaps warrant investigation. The bundled
-reference totals in \code{inst/extdata/budget_reference_totals.csv}
-are read from the cash receipts table of each Final Budget Outcome
-(2019-20 to 2025-26) by \code{data-raw/budget_reference_totals.R}, with
-the edition and table cited in the \code{source} column of each row.
+
+In the release for 2023-24, for the years from 2019-20, the net tax of
+individuals was between 0.6 per cent below and 8.1 per cent above the
+budget's figure, and that of companies between 6.1 per cent below and 10.3
+per cent above. For superannuation funds the ATO's figure was more than
+twice the budget's in four of the five years.
 }
 \examples{
-ato_reconcile(value = 290e9,
-              year = "2022-23",
-              measure = "individuals_income_tax_net")
+# Net tax of individuals in Taxation Statistics 2023-24, Table 1
+ato_reconcile(329513865188, "2023-24", "individuals_income_tax_net")
 }
 \references{
-Commonwealth of Australia (various years). \emph{Final Budget
-Outcome}. The Treasury, Canberra.
-\url{https://budget.gov.au/content/fbo/index.htm}
-
-Australian Bureau of Statistics (various years).
-\emph{Taxation Revenue, Australia}. Catalogue 5506.0.
+The Treasury (annual). \emph{Final Budget Outcome}. Commonwealth
+of Australia. \url{https://archive.budget.gov.au}
 }
 \seealso{
-Other harmonisation:
+Other helpers:
 \code{\link[=ato_crosswalk]{ato_crosswalk()}},
 \code{\link[=ato_deflate]{ato_deflate()}},
 \code{\link[=ato_harmonise]{ato_harmonise()}},
 \code{\link[=ato_per_capita]{ato_per_capita()}},
-\code{\link[=ato_schema_map]{ato_schema_map()}},
 \code{\link[=ato_to_taxstats]{ato_to_taxstats()}}
 }
-\concept{harmonisation}
+\concept{helpers}

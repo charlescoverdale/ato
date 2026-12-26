@@ -2,45 +2,74 @@
 % Please edit documentation in R/individuals_demographic.R
 \name{ato_individuals_age}
 \alias{ato_individuals_age}
-\title{Individual tax data by age range}
+\alias{ato_individuals_sex}
+\alias{ato_individuals_state}
+\title{Individuals by age, sex or state}
 \source{
-Australian Taxation Office Taxation Statistics Individuals.
-Licensed CC BY 2.5 AU.
+Australian Taxation Office, Taxation Statistics, on
+\href{https://data.gov.au/data/organization/australiantaxationoffice}{data.gov.au}.
 }
 \usage{
-ato_individuals_age(year = "latest", sex = c("all", "male", "female"))
+ato_individuals_age(
+  year = "latest",
+  sex = c("all", "male", "female"),
+  detail = FALSE
+)
+
+ato_individuals_sex(year = "latest", detail = FALSE)
+
+ato_individuals_state(year = "latest", detail = FALSE)
 }
 \arguments{
-\item{year}{\code{"YYYY-YY"}, \code{"latest"}, or a vector of years.}
+\item{year}{Income year, such as \code{"2023-24"}, or \code{"latest"}. Give several
+for a panel. A number is the year it starts in.}
 
-\item{sex}{One of \code{"all"} (default), \code{"male"}, or \code{"female"}.}
+\item{sex}{\code{"all"} (the default), \code{"male"} or \code{"female"}.}
+
+\item{detail}{\code{FALSE} (the default) for one row per age range, sex or
+state. \code{TRUE} for every row of the ATO's table.}
 }
 \value{
-An \code{ato_tbl}.
+A data frame with one row per age range (\code{age_range}), sex (\code{sex})
+or state (\code{state}) and a column for each item. Names that end in \verb{_no}
+are numbers of people. The others are total amounts in Australian dollars
+of the year. With several years there is a \code{year} column.
 }
 \description{
-Returns Taxation Statistics Individuals Table 2 (approximately):
-counts, total income, taxable income, and tax payable by age
-range and (usually) sex. Age ranges are 5-year bands for most
-of working life plus wider bands at the tails.
+People who lodged a tax return, by age range, by sex, or by state or
+territory, with the number and total amount for every kind of income,
+deduction, offset and tax.
+}
+\details{
+The ATO's own tables cut the figures several ways at once: Individuals
+Table 2 has a row for every combination of lodgment method, sex, taxable
+status, state and age, Table 3 for sex, taxable status, age and taxable
+income, and Table 4 for sex, taxable status, state and taxable income. By
+default these functions add the rows up. The totals agree with the ATO's
+headline figures in \code{\link[=ato_individuals]{ato_individuals()}}. Use \code{detail = TRUE} for the ATO's
+table as it is.
+
+The ATO does not know the sex of some people (10,245 in 2023-24). They are
+shown apart in \code{\link[=ato_individuals]{ato_individuals()}}, but these tables have only male and
+female, which add up to everybody.
 }
 \examples{
 \donttest{
 op <- options(ato.cache_dir = tempdir())
-try(ato_individuals_age(year = "2022-23", sex = "female"))
+try({
+  x <- ato_individuals_age("2023-24", sex = "female")
+  x[, c("age_range", "individuals_no", "net_tax")]
+  ato_individuals_sex("2023-24")[, c("sex", "individuals_no")]
+  ato_individuals_state("2023-24")[, c("state", "individuals_no")]
+})
 options(op)
 }
 }
-\references{
-Australian Taxation Office (annual). \emph{Taxation Statistics}.
-\url{https://www.ato.gov.au/about-ato/research-and-statistics/in-detail/taxation-statistics/}
-}
 \seealso{
 Other individuals:
+\code{\link[=ato_help]{ato_help()}},
 \code{\link[=ato_individuals]{ato_individuals()}},
 \code{\link[=ato_individuals_occupation]{ato_individuals_occupation()}},
-\code{\link[=ato_individuals_postcode]{ato_individuals_postcode()}},
-\code{\link[=ato_individuals_sex]{ato_individuals_sex()}},
-\code{\link[=ato_individuals_state]{ato_individuals_state()}}
+\code{\link[=ato_individuals_postcode]{ato_individuals_postcode()}}
 }
 \concept{individuals}

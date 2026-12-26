@@ -2,31 +2,30 @@
 % Please edit documentation in R/cache.R
 \name{ato_clear_cache}
 \alias{ato_clear_cache}
-\title{Clear the ato cache}
+\title{Delete the files this package has downloaded}
 \usage{
 ato_clear_cache()
 }
 \value{
-Invisibly returns \code{NULL}.
+\code{NULL}, invisibly.
 }
 \description{
-Deletes all locally cached files. The next call to any data
-function will re-download.
+Downloaded files are kept until data.gov.au says that the ATO has changed
+them, which the package checks once in each session. So there is no need to
+clear them to get the newest data, only to free the space. For another
+folder use \code{options(ato.cache_dir = "data/ato")}.
 }
 \details{
-In a folder set with \code{options(ato.cache_dir = )}, only files that ato
-downloaded are deleted. Anything else there is left alone.
+Only files that this package wrote are deleted. Anything else in the folder
+is left alone.
 }
 \examples{
-\donttest{
 op <- options(ato.cache_dir = file.path(tempdir(), "ato"))
 ato_clear_cache()
 options(op)
 }
-}
 \seealso{
 Other configuration:
-\code{\link[=ato_cache_info]{ato_cache_info()}},
-\code{\link[=ato_meta]{ato_meta()}}
+\code{\link[=ato_cache_info]{ato_cache_info()}}
 }
 \concept{configuration}

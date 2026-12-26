@@ -2,27 +2,25 @@
 % Please edit documentation in R/cache.R
 \name{ato_cache_info}
 \alias{ato_cache_info}
-\title{Inspect the local ato cache}
+\title{Files this package has downloaded}
 \usage{
 ato_cache_info()
 }
 \value{
-A list with \code{dir}, \code{n_files}, \code{size_bytes},
-\code{size_human}, and \code{files}.
+A list: \code{dir} (the folder), \code{n_files}, \code{size_bytes}, \code{size_human}
+(the size as text) and \code{files}, a data frame with the \code{name}, \code{size_bytes}
+and \code{modified} time of each file, largest first.
 }
 \description{
-Inspect the local ato cache
+Files this package has downloaded
 }
 \examples{
-\donttest{
 op <- options(ato.cache_dir = file.path(tempdir(), "ato"))
-ato_cache_info()
+ato_cache_info()$n_files
 options(op)
-}
 }
 \seealso{
 Other configuration:
-\code{\link[=ato_clear_cache]{ato_clear_cache()}},
-\code{\link[=ato_meta]{ato_meta()}}
+\code{\link[=ato_clear_cache]{ato_clear_cache()}}
 }
 \concept{configuration}

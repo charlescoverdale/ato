@@ -2,51 +2,36 @@
 % Please edit documentation in R/catalog.R
 \name{ato_catalog}
 \alias{ato_catalog}
-\title{ATO dataset catalogue}
+\title{The ATO's datasets on data.gov.au}
 \source{
-'data.gov.au' CKAN endpoint
-\url{https://data.gov.au/data/organization/australiantaxationoffice}.
+\href{https://data.gov.au/data/organization/australiantaxationoffice}{data.gov.au}.
 }
 \usage{
 ato_catalog(q = NULL)
 }
 \arguments{
-\item{q}{Optional free-text filter (CKAN Solr query). \code{NULL}
-returns the full ATO catalogue.}
+\item{q}{Words to search for. \code{NULL} (the default) gives all of them.}
 }
 \value{
-An \code{ato_tbl} with one row per dataset.
+A data frame with one row per dataset: \code{id} (for \code{\link[=ato_meta]{ato_meta()}} and
+\code{\link[=ato_download]{ato_download()}}), \code{title}, \code{notes} (the first 200 characters of the
+description), \code{licence}, \code{n_resources} (how many files) and \code{modified}.
+The site's search can lag behind: a dataset that is missing here may
+still open with \code{\link[=ato_meta]{ato_meta()}}.
 }
 \description{
-Returns a summary of all datasets published by the Australian
-Taxation Office on data.gov.au. Each row is a CKAN "package"
-with an id (slug), title, licence, modification date, and
-resource count.
+The ATO's datasets on data.gov.au
 }
 \examples{
 \donttest{
 op <- options(ato.cache_dir = tempdir())
-try({
-  cat <- ato_catalog()
-  head(cat[, c("id", "title", "licence")])
-})
+try(ato_catalog("superannuation")[, c("id", "title")])
 options(op)
 }
 }
 \seealso{
-Other discovery:
-\code{\link[=ato_charities]{ato_charities()}},
-\code{\link[=ato_cite]{ato_cite()}},
+Other catalogue:
 \code{\link[=ato_download]{ato_download()}},
-\code{\link[=ato_excise]{ato_excise()}},
-\code{\link[=ato_fbt]{ato_fbt()}},
-\code{\link[=ato_help]{ato_help()}},
-\code{\link[=ato_irpd]{ato_irpd()}},
-\code{\link[=ato_payg]{ato_payg()}},
-\code{\link[=ato_rdti]{ato_rdti()}},
-\code{\link[=ato_sme_benchmarks]{ato_sme_benchmarks()}},
-\code{\link[=ato_tax_gaps]{ato_tax_gaps()}},
-\code{\link[=ato_top_taxpayers]{ato_top_taxpayers()}},
-\code{\link[=ato_vttc]{ato_vttc()}}
+\code{\link[=ato_meta]{ato_meta()}}
 }
-\concept{discovery}
+\concept{catalogue}

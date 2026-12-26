@@ -2,43 +2,35 @@
 % Please edit documentation in R/harmonise.R
 \name{ato_harmonise}
 \alias{ato_harmonise}
-\title{Harmonise column names in a multi-year ATO panel}
+\title{Give columns the same names across years}
 \usage{
 ato_harmonise(df)
 }
 \arguments{
-\item{df}{A data frame (typically an \code{ato_tbl} with \code{year}
-column from a multi-year call).}
+\item{df}{A data frame.}
 }
 \value{
-A data frame with harmonised names. \code{ato_tbl} class
-and provenance attributes are preserved.
+\code{df} with the new names. Nothing is dropped.
 }
 \description{
-ATO renames columns across annual releases; a stacked panel
-from \code{ato_individuals_postcode(year = c("2020-21", "2021-22"))}
-may have inconsistent names like \code{total_income} vs
-\code{total_income_or_loss}. \code{ato_harmonise()} renames columns to
-the first variant in \code{ATO_COL_VARIANTS} so panels are join-ready.
+The ATO renames columns now and then: \code{gender} became \code{sex}, for example.
+The functions of this package already allow for the changes found in
+Taxation Statistics from 2011-12. This is for tables that you read yourself,
+with \code{\link[=ato_download]{ato_download()}} or in another way, and want to stack.
 }
 \details{
-Unknown columns are left alone. Columns that collide after
-renaming (because two variants map to the same canonical name)
-emit a warning; the first column wins.
+A column is only renamed if the table does not already have one of the new
+name. The matching column of counts, which ends in \verb{_no}, is renamed too.
 }
 \examples{
-df <- data.frame(postcode = "2000",
-                 total_income_or_loss = 100,
-                 state_territory = "NSW")
-ato_harmonise(df)
+ato_harmonise(data.frame(gender = "Female", total_income_no = 2, total_income = 100))
 }
 \seealso{
-Other harmonisation:
+Other helpers:
 \code{\link[=ato_crosswalk]{ato_crosswalk()}},
 \code{\link[=ato_deflate]{ato_deflate()}},
 \code{\link[=ato_per_capita]{ato_per_capita()}},
 \code{\link[=ato_reconcile]{ato_reconcile()}},
-\code{\link[=ato_schema_map]{ato_schema_map()}},
 \code{\link[=ato_to_taxstats]{ato_to_taxstats()}}
 }
-\concept{harmonisation}
+\concept{helpers}

@@ -2,60 +2,59 @@
 % Please edit documentation in R/catalog.R
 \name{ato_download}
 \alias{ato_download}
-\title{Download a resource from an ATO dataset}
+\title{Download any of the ATO's files}
 \usage{
 ato_download(
   id,
   pattern = NULL,
-  parse = c("auto", "csv", "xlsx", "none"),
-  sheet = 1
+  parse = c("auto", "raw", "none", "xlsx", "csv"),
+  sheet = NULL
 )
 }
 \arguments{
-\item{id}{CKAN package id (e.g. \code{"taxation-statistics-2022-23"}
-or \code{"corporate-transparency"}).}
+\item{id}{The name of a dataset, such as \code{"taxation-statistics-2023-24"}.
+See \code{\link[=ato_catalog]{ato_catalog()}}.}
 
-\item{pattern}{Optional regex applied to the resource filename
-and name.}
+\item{pattern}{A regular expression to look for in the names of the
+dataset's files, whatever the case. \code{NULL} (the default) takes the first
+file. \code{ato_meta(id)$files} lists them.}
 
-\item{parse}{One of \code{"auto"} (default), \code{"csv"}, \code{"xlsx"}, or
-\code{"none"} (returns the cached file path).}
+\item{parse}{\code{"auto"} (the default) to read the file as a table, \code{"raw"} for
+the cells of a sheet or CSV file as text, with nothing interpreted, or
+\code{"none"} for the path of the downloaded file. \code{"xlsx"} and \code{"csv"} are the
+same as \code{"auto"}.}
 
-\item{sheet}{For XLSX resources: sheet index or name.}
+\item{sheet}{The sheet to read: its name, the end of its name such as
+\code{"3A"}, or its number. \code{NULL} (the default) takes the first sheet of data,
+leaving out notes and indexes.}
 }
 \value{
-Either a file path (\code{parse = "none"}) or an \code{ato_tbl}.
+A data frame, or a path for \code{parse = "none"}.
 }
 \description{
-Low-level helper for arbitrary CKAN resources. Resolves the
-package by id (slug) and picks the first resource matching
-\code{pattern}, or the first resource if \code{pattern} is \code{NULL}.
+For the tables that have no function of their own. Taxation Statistics has
+about a hundred files a year, on partnerships, trusts, capital gains, rental
+property and more.
+}
+\details{
+The ATO's tables come in two layouts, and the package tells them apart. A
+table with groups down the side and items across the top is returned as it
+is, with one column per item. A table with years across the top is returned
+with one row per item and year.
 }
 \examples{
 \donttest{
 op <- options(ato.cache_dir = tempdir())
 try({
-  cat <- ato_download("corporate-transparency",
-                      pattern = "2023",
-                      parse = "csv")
+  trusts <- ato_download("taxation-statistics-2023-24", "trusts04")
+  head(trusts[, 1:4])
 })
 options(op)
 }
 }
 \seealso{
-Other discovery:
+Other catalogue:
 \code{\link[=ato_catalog]{ato_catalog()}},
-\code{\link[=ato_charities]{ato_charities()}},
-\code{\link[=ato_cite]{ato_cite()}},
-\code{\link[=ato_excise]{ato_excise()}},
-\code{\link[=ato_fbt]{ato_fbt()}},
-\code{\link[=ato_help]{ato_help()}},
-\code{\link[=ato_irpd]{ato_irpd()}},
-\code{\link[=ato_payg]{ato_payg()}},
-\code{\link[=ato_rdti]{ato_rdti()}},
-\code{\link[=ato_sme_benchmarks]{ato_sme_benchmarks()}},
-\code{\link[=ato_tax_gaps]{ato_tax_gaps()}},
-\code{\link[=ato_top_taxpayers]{ato_top_taxpayers()}},
-\code{\link[=ato_vttc]{ato_vttc()}}
+\code{\link[=ato_meta]{ato_meta()}}
 }
-\concept{discovery}
+\concept{catalogue}
