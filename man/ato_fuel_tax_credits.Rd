@@ -49,13 +49,9 @@ options(op)
 Commonwealth of Australia. \emph{Fuel Tax Act 2006}; \emph{Fuel
 Tax (Consequential and Transitional Provisions) Act 2006}.
 
-Denniss, R. and Grudnoff, M. (2021). \emph{Fossil fuel
-subsidies in Australia}. The Australia Institute. FTC-as-
-subsidy framing used in decarbonisation policy analysis.
-
-Intergovernmental Panel on Climate Change (2022). \emph{Climate
-Change 2022: Mitigation of Climate Change}. Chapter 13
-covers fossil-fuel subsidy reform.
+Campbell, R., Littleton, E. and Armistead, A. (2021). \emph{Fossil
+fuel subsidies in Australia}. The Australia Institute. Counts fuel tax credits as a subsidy, which is disputed.
+\url{https://australiainstitute.org.au/wp-content/uploads/2021/04/P1021-Fossil-fuel-subsidies-2020-21-Web.pdf}
 }
 \seealso{
 Other specialist:

@@ -35,8 +35,8 @@ statistics (see cat. 3101.0 methodology).
 ato_per_capita(296.658e9, "2022-23")
 }
 \references{
-Australian Bureau of Statistics (2024). \emph{National,
-State and Territory Population}. Catalogue 3101.0.
+Australian Bureau of Statistics (quarterly). \emph{National, State
+and Territory Population}. Catalogue 3101.0.
 }
 \seealso{
 Other harmonisation:

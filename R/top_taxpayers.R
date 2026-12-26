@@ -3,7 +3,7 @@
 #' Corporate Tax Transparency
 #'
 #' Returns the ATO's annual Corporate Tax Transparency release,
-#' mandated by Part 5-25 of the *Taxation Administration Act
+#' required by section 3C of the *Taxation Administration Act
 #' 1953*. Covers every Australian public company, foreign-owned
 #' company, or Australian-owned private company above the
 #' AUD 100 million total-income threshold (the private-company
@@ -39,16 +39,15 @@
 #'   release. Licensed CC BY 3.0 AU.
 #'
 #' @references
-#' Commonwealth of Australia. \emph{Taxation Administration Act
-#'   1953}, Part 5-25 (Corporate Tax Transparency).
+#' Commonwealth of Australia. \emph{Taxation Administration Act 1953},
+#'   section 3C, under which the data are published.
 #'
-#' Australian Taxation Office (annual). \emph{Report of entity
-#'   tax information}. The statutory Corporate Tax Transparency
-#'   release.
+#' Australian Taxation Office (annual). \emph{Report of entity tax
+#'   information}.
 #'
-#' Commonwealth Treasury (2013). \emph{Improving the transparency
-#'   of Australia's business tax system: Exposure draft
-#'   explanatory memorandum}. Rationale for the Part 5-25 regime.
+#' The Treasury (2013). \emph{Improving the transparency of Australia's
+#'   business tax system}. Discussion paper, 3 April 2013.
+#'   \url{https://treasury.gov.au/consultation/improving-the-transparency-of-australias-business-tax-system}
 #'
 #' @family discovery
 #' @export

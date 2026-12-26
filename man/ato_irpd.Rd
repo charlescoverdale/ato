@@ -53,13 +53,11 @@ Reporting, Action 13: 2015 Final Report}. OECD/G20 Base
 Erosion and Profit Shifting Project, Paris.
 \doi{10.1787/9789264241480-en}
 
-Commonwealth of Australia. \emph{Income Tax Assessment Act
-1997}, Subdivision 815-B (Transfer Pricing); \emph{Multinational
-Anti-Avoidance Law} (MAAL) and \emph{Diverted Profits Tax}.
-
-Australian Taxation Office (annual). \emph{International
-Dealings Schedule (IDS) instructions}. Reporting framework
-underlying the IRPD dataset.
+Commonwealth of Australia. \emph{Income Tax Assessment Act 1997},
+Subdivision 815-B (transfer pricing); \emph{Tax Laws Amendment
+(Combating Multinational Tax Avoidance) Act 2015} (the multinational
+anti-avoidance law); \emph{Treasury Laws Amendment (Combating
+Multinational Tax Avoidance) Act 2017} (the diverted profits tax).
 }
 \seealso{
 Other discovery:

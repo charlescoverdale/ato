@@ -33,10 +33,6 @@
 #'   1997}, Division 293. Extra 15 per cent tax on concessional
 #'   super contributions for high-income earners.
 #'
-#' Daley, J., Coates, B. and Wood, D. (2018). \emph{Money in
-#'   retirement: more than enough}. Grattan Institute. Uses
-#'   Division 293 distributional data in reform analysis.
-#'
 #' @family specialist
 #' @export
 #' @examples

@@ -1,5 +1,25 @@
 # ato (development version)
 
+## Corrected references
+
+Every reference in the help pages was looked up. These were wrong:
+
+* The Corporate Tax Transparency data are published under section 3C of the
+  Taxation Administration Act 1953. The help and README said "Part 5-25".
+* `ato_fuel_tax_credits()` gave the wrong authors for "Fossil fuel subsidies
+  in Australia". It is by Campbell, Littleton and Armistead.
+* `ato_whm()` cited a "Working Holiday Maker Reform Act 2016". The rate is
+  set by the Income Tax Rates Amendment (Working Holiday Maker Reform) Act
+  2016.
+* `ato_top_taxpayers()` called Treasury's 2013 discussion paper an exposure
+  draft.
+* Reports that say nothing about the function citing them are gone, among
+  them Productivity Commission inquiries on migration and health.
+
+ANZSIC, the industry classification, has no 2020 edition. `ato_companies()`
+no longer warns that releases from 2022-23 use one, and the help for
+`ato_crosswalk("anzsic")` says that its two sets of columns are the same.
+
 ## Bug fixes
 
 * `ato_clear_cache()` deletes only files that ato downloaded. If you had

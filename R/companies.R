@@ -20,10 +20,8 @@
 #' - **source** (T8): source of income
 #' - **expenses** (T9): expense and deduction categories
 #'
-#' **Classification break.** Releases from 2022-23 onwards use
-#' ANZSIC 2020; earlier releases use ANZSIC 2006. A warning is
-#' emitted when the requested year(s) are at or after this boundary,
-#' or when a multi-year request spans it.
+#' **Industry codes.** Industries are divisions and classes of ANZSIC
+#' 2006, in every release.
 #'
 #' @param year `"YYYY-YY"`, `"latest"`, or a vector of years for
 #'   a multi-year panel. Multi-year requests add a `year` column.
@@ -41,15 +39,12 @@
 #'   Tables. Licensed CC BY 2.5 AU.
 #'
 #' @references
-#' Australian Taxation Office (annual). \emph{Taxation Statistics:
-#'   Company tables explanatory notes}. Methodology notes on
-#'   lodgement cut-off, entity-type definitions, and turnover-band
-#'   thresholds. Accessible from
-#'   \url{https://www.ato.gov.au/about-ato/research-and-statistics/in-detail/taxation-statistics/}.
+#' Australian Taxation Office (annual). \emph{Taxation Statistics}.
+#'   \url{https://www.ato.gov.au/about-ato/research-and-statistics/in-detail/taxation-statistics/}
 #'
-#' Australian Bureau of Statistics (2020). \emph{Australian and
-#'   New Zealand Standard Industrial Classification (ANZSIC)},
-#'   2006 revision with 2020 update. Catalogue 1292.0.
+#' Australian Bureau of Statistics (2013). \emph{Australian and New
+#'   Zealand Standard Industrial Classification (ANZSIC), 2006
+#'   (Revision 2.0)}. Catalogue 1292.0.
 #'
 #' @family companies
 #' @export
@@ -82,9 +77,6 @@ ato_companies <- function(year = "latest",
   # Multi-year path
   if (length(year) > 1L) {
     resolved <- vapply(as.list(year), ato_resolve_year, character(1))
-    if (table %in% c("industry", "industry_by_size", "sub_industry")) {
-      ato_warn_classification_span(resolved, "anzsic")
-    }
     fn <- function(year) {
       ato_companies(year = year, table = table, industry = industry)
     }
@@ -94,10 +86,6 @@ ato_companies <- function(year = "latest",
 
   id <- ato_ts_package_id(year)
   resolved_year <- sub("taxation-statistics-", "", id)
-
-  if (table %in% c("industry", "industry_by_size", "sub_industry")) {
-    ato_warn_classification_break(resolved_year, "anzsic")
-  }
 
   pattern <- switch(table,
     snapshot          = "company01|company_01",

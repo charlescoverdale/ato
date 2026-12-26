@@ -275,7 +275,7 @@ ato_individuals_occupation <- function(year = "latest", occupation = NULL,
   # Multi-year path
   if (length(year) > 1L) {
     resolved <- vapply(as.list(year), ato_resolve_year, character(1))
-    ato_warn_classification_span(resolved, "anzsco")
+    ato_warn_classification_span(resolved)
     fn <- function(year) {
       ato_individuals_occupation(year = year, occupation = occupation, sex = sex)
     }
@@ -285,7 +285,7 @@ ato_individuals_occupation <- function(year = "latest", occupation = NULL,
 
   id  <- ato_ts_package_id(year)
   resolved_year <- sub("taxation-statistics-", "", id)
-  ato_warn_classification_break(resolved_year, "anzsco")
+  ato_warn_classification_break(resolved_year)
 
   res <- ato_ckan_resolve(id, c("individual14", "individual_14", "occupation"),
                           exclude = "snapshot")

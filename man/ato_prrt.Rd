@@ -34,9 +34,9 @@ Commonwealth of Australia. \emph{Petroleum Resource Rent Tax
 Assessment Act 1987}. Enabling legislation for the 40 per
 cent rent tax on offshore petroleum projects.
 
-Callaghan, M. (2017). \emph{Review of the Petroleum Resource
-Rent Tax}. Treasury-commissioned review; reference for
-PRRT-reform analysis.
+Callaghan, M. (2017). \emph{Petroleum Resource Rent Tax Review:
+Final Report}. The Treasury, 13 April 2017.
+\url{https://treasury.gov.au/review/review-of-the-petroleum-resource-rent-tax/final-report}
 }
 \seealso{
 Other specialist:

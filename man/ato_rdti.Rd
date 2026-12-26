@@ -40,20 +40,18 @@ options(op)
 }
 }
 \references{
-Commonwealth of Australia. \emph{Income Tax Assessment Act
-1997}, Division 355 (Research and Development Tax Incentive).
+Commonwealth of Australia. \emph{Income Tax Assessment Act 1997},
+Division 355 (research and development); \emph{Taxation
+Administration Act 1953}, section 3H, under which the data are
+published.
 
-Department of Industry, Science and Resources and Australian
-Taxation Office (annual). \emph{R&DTI Transparency Report}.
-Jointly administered programme methodology.
+Australian Taxation Office (annual). \emph{R&D tax incentive
+transparency report}.
+\url{https://www.ato.gov.au/rdtaxtransparency}
 
-Ferris, B., Finkel, A. and Fraser, J. (2016). \emph{Review of
-the R&D Tax Incentive}. Australian Government review
-(the "Three Fs review") informing subsequent programme design.
-
-Organisation for Economic Co-operation and Development (annual).
-\emph{R&D Tax Incentives Database}. International comparator
-data for R&D tax expenditures.
+Ferris, B., Finkel, A. and Fraser, J. (2016). \emph{Review of the
+R&D Tax Incentive}. Australian Government, 4 April 2016.
+\url{https://www.industry.gov.au/publications/2016-review-rd-tax-incentive}
 }
 \seealso{
 Other discovery:

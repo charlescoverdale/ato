@@ -252,45 +252,32 @@ ato_find_col <- function(df, key) {
   NA_character_
 }
 
-#' Warn if a resolved year is at or after the classification break
+#' Warn if a resolved year is at or after the occupation code break
+#'
+#' There is no such break for industry: every release uses ANZSIC 2006.
 #'
 #' @param resolved_year Canonical "YYYY-YY" string.
-#' @param type "anzsco" (occupation) or "anzsic" (industry).
 #' @noRd
-ato_warn_classification_break <- function(resolved_year,
-                                           type = c("anzsco", "anzsic")) {
-  type <- match.arg(type)
+ato_warn_classification_break <- function(resolved_year) {
   yr <- suppressWarnings(as.integer(sub("-.*", "", resolved_year)))
   if (is.na(yr) || yr < ATO_CLASSIFICATION_BREAK_YEAR) return(invisible(NULL))
-  if (type == "anzsco") {
-    cli::cli_warn(c(
-      "{resolved_year} uses ANZSCO 2021 occupation codes.",
-      "i" = "Releases before 2022-23 use ANZSCO 2013.",
-      "i" = "Cross-year occupation joins need a concordance recode."
-    ))
-  } else {
-    cli::cli_warn(c(
-      "{resolved_year} uses ANZSIC 2020 industry codes.",
-      "i" = "Releases before 2022-23 use ANZSIC 2006.",
-      "i" = "Cross-year industry joins need a concordance recode."
-    ))
-  }
+  cli::cli_warn(c(
+    "{resolved_year} uses ANZSCO 2021 occupation codes.",
+    "i" = "Releases before 2022-23 use ANZSCO 2013.",
+    "i" = "Cross-year occupation joins need a concordance recode."
+  ))
   invisible(NULL)
 }
 
-#' Warn if a set of resolved years spans the classification break
+#' Warn if a set of resolved years spans the occupation code break
 #' @noRd
-ato_warn_classification_span <- function(resolved_years,
-                                          type = c("anzsco", "anzsic")) {
-  type <- match.arg(type)
+ato_warn_classification_span <- function(resolved_years) {
   yr_nums <- suppressWarnings(as.integer(sub("-.*", "", resolved_years)))
   spans <- any(yr_nums >= ATO_CLASSIFICATION_BREAK_YEAR, na.rm = TRUE) &&
            any(yr_nums < ATO_CLASSIFICATION_BREAK_YEAR, na.rm = TRUE)
   if (!spans) return(invisible(NULL))
-  label <- if (type == "anzsco") "ANZSCO 2013 \u2192 2021 (occupation)" else
-                                  "ANZSIC 2006 \u2192 2020 (industry)"
   cli::cli_warn(c(
-    "Requested years span the {label} reclassification in 2022-23.",
+    "Requested years span the ANZSCO 2013 to 2021 (occupation) reclassification in 2022-23.",
     "i" = "Cross-year comparisons across this boundary need a concordance recode."
   ))
   invisible(NULL)

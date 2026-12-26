@@ -1,5 +1,5 @@
-# Classification crosswalks: bundled lookup tables for ANZSIC
-# 2006 -> 2020, ANZSCO 2013 -> 2021, and a state-anchor postcode
+# Classification tables: ANZSIC 2006 divisions, ANZSCO 2013 -> 2021,
+# and a state-anchor postcode
 # file. Full fine-grained crosswalks (4-digit ANZSIC, 6-digit
 # ANZSCO, postcode to SA2/LGA/CED) should be fetched from ABS.
 
@@ -10,7 +10,9 @@
 #' panel work.
 #'
 #' Bundled crosswalks (at division/major-group level):
-#' - `"anzsic"`: ANZSIC 2006 to 2020 (19 divisions, complete)
+#' - `"anzsic"`: the 19 divisions of ANZSIC 2006. The table has a second
+#'   set of columns labelled 2020, which repeats the first: there is no
+#'   2020 edition
 #' - `"anzsco"`: ANZSCO 2013 to 2021 (8 major groups, complete)
 #' - `"postcode"`: postcode first-digit to state anchors
 #' - `"cpi"`: ABS CPI annual, base 2011-12 = 1.0
@@ -29,21 +31,17 @@
 #' @return A data frame.
 #'
 #' @references
-#' Australian Bureau of Statistics (2006). \emph{Australian and
-#'   New Zealand Standard Industrial Classification (ANZSIC)}.
-#'   Catalogue 1292.0.
+#' Australian Bureau of Statistics (2013). \emph{Australian and New
+#'   Zealand Standard Industrial Classification (ANZSIC), 2006
+#'   (Revision 2.0)}. Catalogue 1292.0.
 #'
-#' Australian Bureau of Statistics (2020). \emph{ANZSIC 2006
-#'   Update}, cat. 1292.0, divisional structure. Used by ATO
-#'   Taxation Statistics from 2022-23.
+#' Australian Bureau of Statistics (2013). \emph{ANZSCO: Australian and
+#'   New Zealand Standard Classification of Occupations, 2013, Version
+#'   1.2}. Catalogue 1220.0.
 #'
-#' Australian Bureau of Statistics (2013). \emph{Australian and
-#'   New Zealand Standard Classification of Occupations
-#'   (ANZSCO)}. Catalogue 1220.0.
-#'
-#' Australian Bureau of Statistics (2022). \emph{ANZSCO Revised
-#'   Edition}, cat. 1220.0. Used by ATO Taxation Statistics from
-#'   2022-23 onward.
+#' Australian Bureau of Statistics (2021). \emph{ANZSCO: Australian and
+#'   New Zealand Standard Classification of Occupations, 2021 Australian
+#'   Update}.
 #'
 #' @family harmonisation
 #' @export

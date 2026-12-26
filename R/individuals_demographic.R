@@ -16,10 +16,8 @@
 #'   Licensed CC BY 2.5 AU.
 #'
 #' @references
-#' Australian Taxation Office (annual). \emph{Taxation Statistics:
-#'   Individuals explanatory notes}. Age-range breakdowns use the
-#'   taxpayer's reported date of birth at lodgement; sex is
-#'   self-reported on the return.
+#' Australian Taxation Office (annual). \emph{Taxation Statistics}.
+#'   \url{https://www.ato.gov.au/about-ato/research-and-statistics/in-detail/taxation-statistics/}
 #'
 #' @family individuals
 #' @export
@@ -72,10 +70,8 @@ ato_individuals_age <- function(year = "latest",
 #'   Licensed CC BY 2.5 AU.
 #'
 #' @references
-#' Australian Taxation Office (annual). \emph{Taxation Statistics:
-#'   Individuals explanatory notes}. Age-range breakdowns use the
-#'   taxpayer's reported date of birth at lodgement; sex is
-#'   self-reported on the return.
+#' Australian Taxation Office (annual). \emph{Taxation Statistics}.
+#'   \url{https://www.ato.gov.au/about-ato/research-and-statistics/in-detail/taxation-statistics/}
 #'
 #' @family individuals
 #' @export
@@ -119,10 +115,8 @@ ato_individuals_sex <- function(year = "latest") {
 #'   Licensed CC BY 2.5 AU.
 #'
 #' @references
-#' Australian Taxation Office (annual). \emph{Taxation Statistics:
-#'   Individuals explanatory notes}. Age-range breakdowns use the
-#'   taxpayer's reported date of birth at lodgement; sex is
-#'   self-reported on the return.
+#' Australian Taxation Office (annual). \emph{Taxation Statistics}.
+#'   \url{https://www.ato.gov.au/about-ato/research-and-statistics/in-detail/taxation-statistics/}
 #'
 #' @family individuals
 #' @export

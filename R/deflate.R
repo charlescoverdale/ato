@@ -37,11 +37,10 @@
 #' @return Numeric vector of real AUD values in base-year prices.
 #'
 #' @references
-#' Australian Bureau of Statistics (2024). \emph{Consumer Price
-#'   Index, Australia: Concepts, Sources and Methods}. Catalogue
-#'   6461.0.
+#' Australian Bureau of Statistics (2018). \emph{Consumer Price Index:
+#'   Concepts, Sources and Methods}. Catalogue 6461.0.
 #'
-#' Australian Bureau of Statistics (2024). \emph{Consumer Price
+#' Australian Bureau of Statistics (quarterly). \emph{Consumer Price
 #'   Index, Australia}. Catalogue 6401.0.
 #'
 #' Diewert, W.E. (1998). "Index Number Issues in the Consumer Price
@@ -96,8 +95,8 @@ ato_deflate <- function(x, year, base = "2022-23", cpi = NULL) {
 #'   per person).
 #'
 #' @references
-#' Australian Bureau of Statistics (2024). \emph{National,
-#'   State and Territory Population}. Catalogue 3101.0.
+#' Australian Bureau of Statistics (quarterly). \emph{National, State
+#'   and Territory Population}. Catalogue 3101.0.
 #'
 #' @family harmonisation
 #' @export

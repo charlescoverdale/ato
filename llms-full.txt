@@ -32,7 +32,7 @@ A list with `dir`, `n_files`, `size_bytes`, `size_human`, and `files`.
 **Example**
 
 ```r
-op <- options(ato.cache_dir = tempdir())
+op <- options(ato.cache_dir = file.path(tempdir(), "ato"))
 ato_cache_info()
 options(op)
 ```
@@ -168,7 +168,7 @@ Invisibly returns `NULL`.
 **Example**
 
 ```r
-op <- options(ato.cache_dir = tempdir())
+op <- options(ato.cache_dir = file.path(tempdir(), "ato"))
 ato_clear_cache()
 options(op)
 ```
@@ -1584,7 +1584,7 @@ ato_to_taxstats(df)
 
 **Corporate Tax Transparency**
 
-Returns the ATO's annual Corporate Tax Transparency release, mandated by Part 5-25 of the Taxation Administration Act 1953. Covers every Australian public company, foreign-owned company, or Australian-owned private company above the AUD 100 million total-income threshold (the private-company threshold was lowered from AUD 200 million to AUD 100 million for the 2022-23 income year onwards, making all three categories uniform). The 2023-24 release was published 1 October 2025 and covered 4,110 entities.
+Returns the ATO's annual Corporate Tax Transparency release, required by section 3C of the Taxation Administration Act 1953. Covers every Australian public company, foreign-owned company, or Australian-owned private company above the AUD 100 million total-income threshold (the private-company threshold was lowered from AUD 200 million to AUD 100 million for the 2022-23 income year onwards, making all three categories uniform). The 2023-24 release was published 1 October 2025 and covered 4,110 entities.
 
 **Usage**
 

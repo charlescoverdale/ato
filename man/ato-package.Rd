@@ -63,9 +63,8 @@ different years). The package cleans names to snake_case on
 ingestion but does not normalise schemas across years. A
 cross-year join requires explicit column mapping.
 
-\strong{Classification migration.} ANZSIC 2006 to ANZSIC 2020 and
-ANZSCO 2013 to ANZSCO 2021 recodes affect industry and
-occupation series. Users stacking across releases should
+\strong{Classification migration.} The ANZSCO 2013 to ANZSCO 2021
+recode affects occupation series. Users stacking across releases should
 inspect the classification version used in each release.
 
 \strong{Silent revisions.} CKAN \code{metadata_modified} timestamps
@@ -104,11 +103,11 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Charles Coverdale \email{charlesfcoverdale@gmail.com}
+\strong{Maintainer}: Charles Coverdale \email{charlesfcoverdale@gmail.com} (\href{https://orcid.org/0009-0005-0405-6153}{ORCID})
 
 Authors:
 \itemize{
-  \item Charles Coverdale \email{charlesfcoverdale@gmail.com}
+  \item Charles Coverdale \email{charlesfcoverdale@gmail.com} (\href{https://orcid.org/0009-0005-0405-6153}{ORCID})
 }
 
 }

@@ -46,9 +46,6 @@ options(op)
 Commonwealth of Australia. \emph{Medicare Levy Act 1986};
 \emph{A New Tax System (Medicare Levy Surcharge -- Fringe
 Benefits) Act 1999}.
-
-Productivity Commission (2015). \emph{Efficiency in Health}.
-Analysis of Medicare Levy and MLS distributional effects.
 }
 \seealso{
 Other specialist:

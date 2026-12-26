@@ -53,10 +53,8 @@ subdivision
 \item \strong{expenses} (T9): expense and deduction categories
 }
 
-\strong{Classification break.} Releases from 2022-23 onwards use
-ANZSIC 2020; earlier releases use ANZSIC 2006. A warning is
-emitted when the requested year(s) are at or after this boundary,
-or when a multi-year request spans it.
+\strong{Industry codes.} Industries are divisions and classes of ANZSIC
+2006, in every release.
 }
 \examples{
 \donttest{
@@ -73,14 +71,11 @@ options(op)
 }
 }
 \references{
-Australian Taxation Office (annual). \emph{Taxation Statistics:
-Company tables explanatory notes}. Methodology notes on
-lodgement cut-off, entity-type definitions, and turnover-band
-thresholds. Accessible from
-\url{https://www.ato.gov.au/about-ato/research-and-statistics/in-detail/taxation-statistics/}.
+Australian Taxation Office (annual). \emph{Taxation Statistics}.
+\url{https://www.ato.gov.au/about-ato/research-and-statistics/in-detail/taxation-statistics/}
 
-Australian Bureau of Statistics (2020). \emph{Australian and
-New Zealand Standard Industrial Classification (ANZSIC)},
-2006 revision with 2020 update. Catalogue 1292.0.
+Australian Bureau of Statistics (2013). \emph{Australian and New
+Zealand Standard Industrial Classification (ANZSIC), 2006
+(Revision 2.0)}. Catalogue 1292.0.
 }
 \concept{companies}

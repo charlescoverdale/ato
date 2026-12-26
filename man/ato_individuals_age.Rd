@@ -32,10 +32,8 @@ options(op)
 }
 }
 \references{
-Australian Taxation Office (annual). \emph{Taxation Statistics:
-Individuals explanatory notes}. Age-range breakdowns use the
-taxpayer's reported date of birth at lodgement; sex is
-self-reported on the return.
+Australian Taxation Office (annual). \emph{Taxation Statistics}.
+\url{https://www.ato.gov.au/about-ato/research-and-statistics/in-detail/taxation-statistics/}
 }
 \seealso{
 Other individuals:

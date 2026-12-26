@@ -16,8 +16,7 @@ Description: Fetch Australian Taxation Office (ATO) Taxation
     credit aggregates.
     Includes reproducibility helpers (snapshot pinning, SHA-256
     cache integrity, session manifest, optional 'Zenodo' deposit),
-    classification crosswalks (ANZSIC 2006 to 2020, ANZSCO 2013
-    to 2021), panel harmonisation, reconciliation against Final
+    classification tables (ANZSIC 2006, ANZSCO 2013 to 2021), panel harmonisation, reconciliation against Final
     Budget Outcome totals, and real-terms and per-capita helpers
     backed by bundled Australian Bureau of Statistics (ABS)
     Consumer Price Index and Estimated Resident Population series.

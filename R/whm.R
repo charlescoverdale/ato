@@ -22,13 +22,9 @@
 #'   Licensed CC BY 2.5 AU.
 #'
 #' @references
-#' Commonwealth of Australia. \emph{Migration Act 1958}, visa
-#'   subclasses 417 and 462; \emph{Working Holiday Maker
-#'   Reform Act 2016}. Establishes the 15 per cent flat
-#'   tax rate from the first dollar of WHM earnings.
-#'
-#' Productivity Commission (2016). \emph{Migrant Intake into
-#'   Australia}. Includes WHM labour-market analysis.
+#' Commonwealth of Australia. \emph{Income Tax Rates Amendment (Working
+#'   Holiday Maker Reform) Act 2016}, which taxes working holiday makers at
+#'   15 per cent from the first dollar.
 #'
 #' @family specialist
 #' @export

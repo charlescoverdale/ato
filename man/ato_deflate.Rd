@@ -51,11 +51,10 @@ ato_deflate(c(100, 100, 100),
             base = "2022-23")
 }
 \references{
-Australian Bureau of Statistics (2024). \emph{Consumer Price
-Index, Australia: Concepts, Sources and Methods}. Catalogue
-6461.0.
+Australian Bureau of Statistics (2018). \emph{Consumer Price Index:
+Concepts, Sources and Methods}. Catalogue 6461.0.
 
-Australian Bureau of Statistics (2024). \emph{Consumer Price
+Australian Bureau of Statistics (quarterly). \emph{Consumer Price
 Index, Australia}. Catalogue 6401.0.
 
 Diewert, W.E. (1998). "Index Number Issues in the Consumer Price

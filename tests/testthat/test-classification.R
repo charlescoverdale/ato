@@ -2,41 +2,32 @@
 
 test_that("ato_warn_classification_break fires for year >= 2022", {
   expect_warning(
-    ato:::ato_warn_classification_break("2022-23", "anzsco"),
+    ato:::ato_warn_classification_break("2022-23"),
     "ANZSCO 2021"
   )
   expect_warning(
-    ato:::ato_warn_classification_break("2023-24", "anzsco"),
+    ato:::ato_warn_classification_break("2023-24"),
     "ANZSCO 2021"
-  )
-  expect_warning(
-    ato:::ato_warn_classification_break("2022-23", "anzsic"),
-    "ANZSIC 2020"
   )
 })
 
 test_that("ato_warn_classification_break is silent for year < 2022", {
-  expect_silent(ato:::ato_warn_classification_break("2021-22", "anzsco"))
-  expect_silent(ato:::ato_warn_classification_break("2019-20", "anzsic"))
+  expect_silent(ato:::ato_warn_classification_break("2021-22"))
 })
 
 test_that("ato_warn_classification_span fires when years span the break", {
   expect_warning(
-    ato:::ato_warn_classification_span(c("2021-22", "2022-23"), "anzsco"),
-    "reclassification"
-  )
-  expect_warning(
-    ato:::ato_warn_classification_span(c("2019-20", "2022-23"), "anzsic"),
+    ato:::ato_warn_classification_span(c("2021-22", "2022-23")),
     "reclassification"
   )
 })
 
 test_that("ato_warn_classification_span is silent when years don't span", {
   expect_silent(
-    ato:::ato_warn_classification_span(c("2021-22", "2020-21"), "anzsco")
+    ato:::ato_warn_classification_span(c("2021-22", "2020-21"))
   )
   expect_silent(
-    ato:::ato_warn_classification_span(c("2022-23", "2023-24"), "anzsic")
+    ato:::ato_warn_classification_span(c("2022-23", "2023-24"))
   )
 })
 

@@ -65,10 +65,6 @@ Outcome}. The Treasury, Canberra.
 
 Australian Bureau of Statistics (various years).
 \emph{Taxation Revenue, Australia}. Catalogue 5506.0.
-
-Australian Taxation Office (annual). \emph{Australian tax gaps
--- overview}, methodology notes on accrual-vs-cash
-reconciliation.
 }
 \seealso{
 Other harmonisation:
