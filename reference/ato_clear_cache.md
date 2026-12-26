@@ -13,6 +13,11 @@ ato_clear_cache()
 
 Invisibly returns `NULL`.
 
+## Details
+
+In a folder set with `options(ato.cache_dir = )`, only files that ato
+downloaded are deleted. Anything else there is left alone.
+
 ## See also
 
 Other configuration:
@@ -23,9 +28,9 @@ Other configuration:
 
 ``` r
 # \donttest{
-op <- options(ato.cache_dir = tempdir())
+op <- options(ato.cache_dir = file.path(tempdir(), "ato"))
 ato_clear_cache()
-#> Removed 6 cached files from /tmp/RtmpZJeB6r.
+#> Removed 0 cached files from /tmp/RtmpyXgYoD/ato.
 options(op)
 # }
 ```

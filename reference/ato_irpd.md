@@ -50,11 +50,10 @@ Final Report*. OECD/G20 Base Erosion and Profit Shifting Project, Paris.
 [doi:10.1787/9789264241480-en](https://doi.org/10.1787/9789264241480-en)
 
 Commonwealth of Australia. *Income Tax Assessment Act 1997*, Subdivision
-815-B (Transfer Pricing); *Multinational Anti-Avoidance Law* (MAAL) and
-*Diverted Profits Tax*.
-
-Australian Taxation Office (annual). *International Dealings Schedule
-(IDS) instructions*. Reporting framework underlying the IRPD dataset.
+815-B (transfer pricing); *Tax Laws Amendment (Combating Multinational
+Tax Avoidance) Act 2015* (the multinational anti-avoidance law);
+*Treasury Laws Amendment (Combating Multinational Tax Avoidance) Act
+2017* (the diverted profits tax).
 
 ## See also
 
@@ -82,31 +81,13 @@ try({
   by_jurisdiction <- ato_irpd(year = "2023-24", table = 2)
   head(by_jurisdiction)
 })
-#> ℹ Downloading <https://data.gov.au/data/dataset/cee66e72-94aa-436a-b4ed-b186204…
-#> ✔ Downloading <https://data.gov.au/data/dataset/cee66e72-94aa-436a-b4ed-b186204…
-#> 
-#> # ato_tbl: ATO IRPD 2023-24 (Table 2)
-#> # Source:   https://data.gov.au/data/dataset/cee66e72-94aa-436a-b4ed-b186204a443a/resource/cd82e606-3131-49d3-962e-5d18ad83f748/download/table_2_irpds_by_jurisdiction_2017-2024.xlsx
-#> # Licence:  CC BY 2.5 AU
-#> # Retrieved: 2026-12-17 17:42 UTC 
-#> # Snapshot: 2026-04-24
-#> # SHA-256:  b41894d320ec379c...
-#> # Rows: 6  Cols: 6
-#> 
-#>   country_jurisdiction income_year expenditure1no expenditure revenue1_no
-#> 1              Algeria     2017–18              5      356004           6
-#> 2              Algeria     2023–24              5       43233           5
-#> 3               Angola     2016–17              9    14497346          22
-#> 4               Angola     2017–18              9     2742601          15
-#> 5               Angola     2018–19             10     6445177          19
-#> 6               Angola     2019–20             10     2867773          16
-#>    revenue
-#> 1   776186
-#> 2    98159
-#> 3 21043038
-#> 4 13511348
-#> 5 12134017
-#> 6 16249781
+#> Waiting 4s for retry backoff ■■■■■■■■■                       
+#> Waiting 4s for retry backoff ■■■■■■■■■■                      
+#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
+#> Error in ato_ckan_package(package_id) : 
+#>   data.gov.au returned HTTP 503 for package
+#> "international-related-party-dealings".
+#> ℹ data.gov.au may be temporarily unavailable; try again later.
 options(op)
 # }
 ```

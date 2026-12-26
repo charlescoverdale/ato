@@ -37,8 +37,8 @@ per-capita economic statistics (see cat. 3101.0 methodology).
 
 ## References
 
-Australian Bureau of Statistics (2024). *National, State and Territory
-Population*. Catalogue 3101.0.
+Australian Bureau of Statistics (quarterly). *National, State and
+Territory Population*. Catalogue 3101.0.
 
 ## See also
 

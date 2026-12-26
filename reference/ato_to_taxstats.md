@@ -46,16 +46,11 @@ first if the input panel has drift in source column names.
 
 ## References
 
-Parsonage, H. (2019). *taxstats: 2 per cent Individual Sample File from
-the Australian Taxation Office*. R package (DRAT).
+Parsonage, H. *taxstats*: R package of the ATO's sample files.
 <https://github.com/HughParsonage/taxstats>
 
-Parsonage, H. (2024). *grattan: Perform Common Quantitative Tasks for
-Australian Analysts*. R package version 2026.1.1.
-<https://cran.r-project.org/package=grattan>
-
-Australian Taxation Office (2024). *Taxation Statistics: Individual
-Sample File documentation*.
+Parsonage, H. and others. *grattan: Australian Tax Policy Analysis*. R
+package. <https://cran.r-project.org/package=grattan>
 
 ## See also
 

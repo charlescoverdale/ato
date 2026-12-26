@@ -64,21 +64,17 @@ An `ato_tbl`. Monetary values in nominal AUD of the reporting year.
 
 - **expenses** (T9): expense and deduction categories
 
-**Classification break.** Releases from 2022-23 onwards use ANZSIC 2020;
-earlier releases use ANZSIC 2006. A warning is emitted when the
-requested year(s) are at or after this boundary, or when a multi-year
-request spans it.
+**Industry codes.** Industries are divisions and classes of ANZSIC 2006,
+in every release.
 
 ## References
 
-Australian Taxation Office (annual). *Taxation Statistics: Company
-tables explanatory notes*. Methodology notes on lodgement cut-off,
-entity-type definitions, and turnover-band thresholds. Accessible from
-<https://www.ato.gov.au/about-ato/research-and-statistics/in-detail/taxation-statistics/>.
+Australian Taxation Office (annual). *Taxation Statistics*.
+<https://www.ato.gov.au/about-ato/research-and-statistics/in-detail/taxation-statistics/>
 
-Australian Bureau of Statistics (2020). *Australian and New Zealand
-Standard Industrial Classification (ANZSIC)*, 2006 revision with 2020
-update. Catalogue 1292.0.
+Australian Bureau of Statistics (2013). *Australian and New Zealand
+Standard Industrial Classification (ANZSIC), 2006 (Revision 2.0)*.
+Catalogue 1292.0.
 
 ## Examples
 
@@ -93,24 +89,11 @@ try({
   # Multi-year industry panel
   panel <- ato_companies(year = c("2021-22", "2022-23"))
 })
-#> ℹ Downloading <https://data.gov.au/data/dataset/03326c3f-c0d3-4af4-afc7-c6ccc0a…
-#> ✔ Downloading <https://data.gov.au/data/dataset/03326c3f-c0d3-4af4-afc7-c6ccc0a…
-#> 
-#> Warning: 2022-23 uses ANZSIC 2020 industry codes.
-#> ℹ Releases before 2022-23 use ANZSIC 2006.
-#> ℹ Cross-year industry joins need a concordance recode.
-#> ℹ Downloading <https://data.gov.au/data/dataset/03326c3f-c0d3-4af4-afc7-c6ccc0a…
-#> ✔ Downloading <https://data.gov.au/data/dataset/03326c3f-c0d3-4af4-afc7-c6ccc0a…
-#> 
-#> Warning: Requested years span the ANZSIC 2006 → 2020 (industry) reclassification in
-#> 2022-23.
-#> ℹ Cross-year comparisons across this boundary need a concordance recode.
-#> ℹ Downloading <https://data.gov.au/data/dataset/4be150cc-8f84-46b8-8c61-55ff1d4…
-#> ✔ Downloading <https://data.gov.au/data/dataset/4be150cc-8f84-46b8-8c61-55ff1d4…
-#> 
-#> Warning: 2022-23 uses ANZSIC 2020 industry codes.
-#> ℹ Releases before 2022-23 use ANZSIC 2006.
-#> ℹ Cross-year industry joins need a concordance recode.
+#> Waiting 2s for retry backoff ■■■■■■■■■■■■■■■                 
+#> Waiting 2s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
+#> Error in ato_ckan_package(package_id) : 
+#>   data.gov.au returned HTTP 503 for package "taxation-statistics-2022-23".
+#> ℹ data.gov.au may be temporarily unavailable; try again later.
 options(op)
 # }
 ```

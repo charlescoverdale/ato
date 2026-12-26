@@ -53,10 +53,10 @@ index, or industry-specific PPI).
 
 ## References
 
-Australian Bureau of Statistics (2024). *Consumer Price Index,
-Australia: Concepts, Sources and Methods*. Catalogue 6461.0.
+Australian Bureau of Statistics (2018). *Consumer Price Index: Concepts,
+Sources and Methods*. Catalogue 6461.0.
 
-Australian Bureau of Statistics (2024). *Consumer Price Index,
+Australian Bureau of Statistics (quarterly). *Consumer Price Index,
 Australia*. Catalogue 6401.0.
 
 Diewert, W.E. (1998). "Index Number Issues in the Consumer Price Index."

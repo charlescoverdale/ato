@@ -71,9 +71,6 @@ Treasury, Canberra. <https://budget.gov.au/content/fbo/index.htm>
 Australian Bureau of Statistics (various years). *Taxation Revenue,
 Australia*. Catalogue 5506.0.
 
-Australian Taxation Office (annual). *Australian tax gaps – overview*,
-methodology notes on accrual-vs-cash reconciliation.
-
 ## See also
 
 Other harmonisation:

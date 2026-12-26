@@ -254,7 +254,7 @@ head(p[order(-p$mean_taxable_income), cols], 10)
 
 ### Corporate Tax Transparency
 
-The Corporate Tax Transparency release is mandated by Part 5-25 of the
+The Corporate Tax Transparency release is required by section 3C of the
 *Taxation Administration Act 1953*. It names every Australian public or
 foreign-owned company with more than AUD 100 million total income, and
 every Australian-owned private company above AUD 100 million (the

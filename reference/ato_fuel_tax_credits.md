@@ -48,13 +48,10 @@ industry table has never been published.
 Commonwealth of Australia. *Fuel Tax Act 2006*; *Fuel Tax (Consequential
 and Transitional Provisions) Act 2006*.
 
-Denniss, R. and Grudnoff, M. (2021). *Fossil fuel subsidies in
-Australia*. The Australia Institute. FTC-as- subsidy framing used in
-decarbonisation policy analysis.
-
-Intergovernmental Panel on Climate Change (2022). *Climate Change 2022:
-Mitigation of Climate Change*. Chapter 13 covers fossil-fuel subsidy
-reform.
+Campbell, R., Littleton, E. and Armistead, A. (2021). *Fossil fuel
+subsidies in Australia*. The Australia Institute. Counts fuel tax
+credits as a subsidy, which is disputed.
+<https://australiainstitute.org.au/wp-content/uploads/2021/04/P1021-Fossil-fuel-subsidies-2020-21-Web.pdf>
 
 ## See also
 
@@ -75,31 +72,11 @@ Other specialist:
 # \donttest{
 op <- options(ato.cache_dir = tempdir())
 try(head(ato_fuel_tax_credits(year = "latest", by = "industry")))
-#> ℹ Downloading <https://data.gov.au/data/dataset/faea4485-f407-457d-97f8-3f0822c…
-#> ✔ Downloading <https://data.gov.au/data/dataset/faea4485-f407-457d-97f8-3f0822c…
-#> 
-#> # ato_tbl: ATO fuel tax credits latest (industry)
-#> # Source:   https://data.gov.au/data/dataset/faea4485-f407-457d-97f8-3f0822ccd654/resource/c12e48ca-4b65-499c-8455-a3ced570e800/download/ts24excise04ftcbyindustryyear.xlsx
-#> # Licence:  CC BY 3.0 AU
-#> # Retrieved: 2026-12-17 17:42 UTC 
-#> # Snapshot: 2026-04-24
-#> # SHA-256:  70fd11f4cb4bdf94...
-#> # Rows: 6  Cols: 6
-#> 
-#>   financial_year1                      broad_industry2
-#> 1         2006–07 a. Agriculture, Forestry and Fishing
-#> 2         2006–07 a. Agriculture, Forestry and Fishing
-#> 3         2006–07 a. Agriculture, Forestry and Fishing
-#> 4         2006–07 a. Agriculture, Forestry and Fishing
-#> 5         2006–07 a. Agriculture, Forestry and Fishing
-#> 6         2006–07 a. Agriculture, Forestry and Fishing
-#>                             fine_industry2 claims_no entities_no    claims
-#> 1  011 Nursery and Floriculture Production      2270          NA   3772888
-#> 2       012 Mushroom and Vegetable Growing      9505          NA  28806433
-#> 3           013 Fruit and Tree Nut Growing     20060          NA  25647865
-#> 4 014 Sheep, Beef Cattle and Grain Farming    156510          NA 307332381
-#> 5                   015 Other Crop Growing     16400          NA  64401162
-#> 6                 016 Dairy Cattle Farming     25160          NA  31727049
+#> Waiting 4s for retry backoff ■■■■■■■■■                       
+#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
+#> Error in ato_ckan_search(q = "taxation-statistics", rows = 50L) : 
+#>   data.gov.au search returned HTTP 503.
+#> ℹ data.gov.au may be temporarily unavailable; try again later.
 options(op)
 # }
 ```

@@ -112,21 +112,16 @@ subdivision</p></li>
 <li><p><strong>taxable_status</strong> (T7): items by taxable status</p></li>
 <li><p><strong>source</strong> (T8): source of income</p></li>
 <li><p><strong>expenses</strong> (T9): expense and deduction categories</p></li>
-</ul><p><strong>Classification break.</strong> Releases from 2022-23 onwards use
-ANZSIC 2020; earlier releases use ANZSIC 2006. A warning is
-emitted when the requested year(s) are at or after this boundary,
-or when a multi-year request spans it.</p>
+</ul><p><strong>Industry codes.</strong> Industries are divisions and classes of ANZSIC
+2006, in every release.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Australian Taxation Office (annual). <em>Taxation Statistics:
-Company tables explanatory notes</em>. Methodology notes on
-lodgement cut-off, entity-type definitions, and turnover-band
-thresholds. Accessible from
-<a href="https://www.ato.gov.au/about-ato/research-and-statistics/in-detail/taxation-statistics/" class="external-link">https://www.ato.gov.au/about-ato/research-and-statistics/in-detail/taxation-statistics/</a>.</p>
-<p>Australian Bureau of Statistics (2020). <em>Australian and
-New Zealand Standard Industrial Classification (ANZSIC)</em>,
-2006 revision with 2020 update. Catalogue 1292.0.</p>
+    <p>Australian Taxation Office (annual). <em>Taxation Statistics</em>.
+<a href="https://www.ato.gov.au/about-ato/research-and-statistics/in-detail/taxation-statistics/" class="external-link">https://www.ato.gov.au/about-ato/research-and-statistics/in-detail/taxation-statistics/</a></p>
+<p>Australian Bureau of Statistics (2013). <em>Australian and New
+Zealand Standard Industrial Classification (ANZSIC), 2006
+(Revision 2.0)</em>. Catalogue 1292.0.</p>
     </div>
 
     <div class="section level2">
@@ -141,24 +136,11 @@ New Zealand Standard Industrial Classification (ANZSIC)</em>,
 <span class="r-in"><span>  <span class="co"># Multi-year industry panel</span></span></span>
 <span class="r-in"><span>  <span class="va">panel</span> <span class="op">&lt;-</span> <span class="fu">ato_companies</span><span class="op">(</span>year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2021-22"</span>, <span class="st">"2022-23"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/03326c3f-c0d3-4af4-afc7-c6ccc0a</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/03326c3f-c0d3-4af4-afc7-c6ccc0a</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>2022-23 uses ANZSIC 2020 industry codes.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Releases before 2022-23 use ANZSIC 2006.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Cross-year industry joins need a concordance recode.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/03326c3f-c0d3-4af4-afc7-c6ccc0a</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/03326c3f-c0d3-4af4-afc7-c6ccc0a</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Requested years span the ANZSIC 2006 → 2020 (industry) reclassification in</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> 2022-23.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Cross-year comparisons across this boundary need a concordance recode.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/4be150cc-8f84-46b8-8c61-55ff1d4</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/4be150cc-8f84-46b8-8c61-55ff1d4</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>2022-23 uses ANZSIC 2020 industry codes.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Releases before 2022-23 use ANZSIC 2006.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Cross-year industry joins need a concordance recode.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 2s for retry backoff <span style="color: #00BB00;">■■■■■■■■■■■■■■■                 </span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 2s for retry backoff <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  </span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in ato_ckan_package(package_id) : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   data.gov.au returned HTTP 503 for package <span style="color: #0000BB;">"taxation-statistics-2022-23"</span>.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> data.gov.au may be temporarily unavailable; try again later.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>

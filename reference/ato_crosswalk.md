@@ -25,7 +25,9 @@ A data frame.
 
 Bundled crosswalks (at division/major-group level):
 
-- `"anzsic"`: ANZSIC 2006 to 2020 (19 divisions, complete)
+- `"anzsic"`: the 19 divisions of ANZSIC 2006. The table has a second
+  set of columns labelled 2020, which repeats the first: there is no
+  2020 edition
 
 - `"anzsco"`: ANZSCO 2013 to 2021 (8 major groups, complete)
 
@@ -44,18 +46,16 @@ joins at the industry headings used in all ATO tables.
 
 ## References
 
-Australian Bureau of Statistics (2006). *Australian and New Zealand
-Standard Industrial Classification (ANZSIC)*. Catalogue 1292.0.
-
-Australian Bureau of Statistics (2020). *ANZSIC 2006 Update*, cat.
-1292.0, divisional structure. Used by ATO Taxation Statistics from
-2022-23.
-
 Australian Bureau of Statistics (2013). *Australian and New Zealand
-Standard Classification of Occupations (ANZSCO)*. Catalogue 1220.0.
+Standard Industrial Classification (ANZSIC), 2006 (Revision 2.0)*.
+Catalogue 1292.0.
 
-Australian Bureau of Statistics (2022). *ANZSCO Revised Edition*, cat.
-1220.0. Used by ATO Taxation Statistics from 2022-23 onward.
+Australian Bureau of Statistics (2013). *ANZSCO: Australian and New
+Zealand Standard Classification of Occupations, 2013, Version 1.2*.
+Catalogue 1220.0.
+
+Australian Bureau of Statistics (2021). *ANZSCO: Australian and New
+Zealand Standard Classification of Occupations, 2021 Australian Update*.
 
 ## See also
 

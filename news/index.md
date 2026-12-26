@@ -2,6 +2,41 @@
 
 ## ato (development version)
 
+### Corrected references
+
+Every reference in the help pages was looked up. These were wrong:
+
+- The Corporate Tax Transparency data are published under section 3C of
+  the Taxation Administration Act 1953. The help and README said “Part
+  5-25”.
+- [`ato_fuel_tax_credits()`](https://charlescoverdale.github.io/ato/reference/ato_fuel_tax_credits.md)
+  gave the wrong authors for “Fossil fuel subsidies in Australia”. It is
+  by Campbell, Littleton and Armistead.
+- [`ato_whm()`](https://charlescoverdale.github.io/ato/reference/ato_whm.md)
+  cited a “Working Holiday Maker Reform Act 2016”. The rate is set by
+  the Income Tax Rates Amendment (Working Holiday Maker Reform) Act
+  2016. 
+- [`ato_top_taxpayers()`](https://charlescoverdale.github.io/ato/reference/ato_top_taxpayers.md)
+  called Treasury’s 2013 discussion paper an exposure draft.
+- Reports that say nothing about the function citing them are gone,
+  among them Productivity Commission inquiries on migration and health.
+
+ANZSIC, the industry classification, has no 2020 edition.
+[`ato_companies()`](https://charlescoverdale.github.io/ato/reference/ato_companies.md)
+no longer warns that releases from 2022-23 use one, and the help for
+`ato_crosswalk("anzsic")` says that its two sets of columns are the
+same.
+
+### Bug fixes
+
+- [`ato_clear_cache()`](https://charlescoverdale.github.io/ato/reference/ato_clear_cache.md)
+  deletes only files that ato downloaded. If you had pointed
+  `options(ato.cache_dir = )` at a folder that held your own work, it
+  deleted everything in it, including subfolders. The default cache
+  folder was never affected.
+  [`ato_cache_info()`](https://charlescoverdale.github.io/ato/reference/ato_cache_info.md)
+  counts the same files.
+
 - `ato_crosswalk("erp")` now includes 30 June 2026 (2025-26: 27,991
   thousand), from the ABS’s June 2026 estimated resident population
   release. Per-capita calculations for 2025-26 previously had no
