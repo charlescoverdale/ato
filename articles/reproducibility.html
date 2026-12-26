@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Reproducibility workflow: snapshot, manifest, SHA-256, Zenodo • ato</title>
+<title>Saying exactly what you used • ato</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Reproducibility workflow: snapshot, manifest, SHA-256, Zenodo">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Saying exactly what you used">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -32,11 +32,11 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/canonical-replications.html">Canonical replications: top 1% share, corporate ETR, tax gap trend</a></li>
-    <li><a class="dropdown-item" href="../articles/interop-grattan-taxstats.html">Interop with grattan and taxstats: costing a hypothetical reform</a></li>
-    <li><a class="dropdown-item" href="../articles/methodology.html">Methodology: hand-computed worked examples</a></li>
-    <li><a class="dropdown-item" href="../articles/panel-and-reconcile.html">Panels, harmonisation, reconciliation, real terms, per-capita</a></li>
-    <li><a class="dropdown-item" href="../articles/reproducibility.html">Reproducibility workflow: snapshot, manifest, SHA-256, Zenodo</a></li>
+<li><a class="dropdown-item" href="../articles/canonical-replications.html">Three questions the data can answer</a></li>
+    <li><a class="dropdown-item" href="../articles/interop-grattan-taxstats.html">Working with samples of individual returns</a></li>
+    <li><a class="dropdown-item" href="../articles/methodology.html">How the package reads the ATO's files</a></li>
+    <li><a class="dropdown-item" href="../articles/panel-and-reconcile.html">Several years at once</a></li>
+    <li><a class="dropdown-item" href="../articles/reproducibility.html">Saying exactly what you used</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -59,7 +59,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Reproducibility workflow: snapshot, manifest, SHA-256, Zenodo</h1>
+      <h1>Saying exactly what you used</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/charlescoverdale/ato/blob/main/vignettes/reproducibility.Rmd" class="external-link"><code>vignettes/reproducibility.Rmd</code></a></small>
@@ -68,90 +68,129 @@
 
     
     
-<p>Published tax research (PBO costings, Grattan reform papers, Tax
-Institute briefs) has a reproducibility bar that goes beyond “I called
-<code><a href="../reference/ato_individuals.html">ato_individuals()</a></code> and summed column X.” Reviewers need to
-verify that the data you used is exactly the data you say you used.
-<code>ato</code> provides four features to meet that bar:</p>
-<ol style="list-style-type: decimal">
-<li>
-<strong>Snapshot pin</strong> : declare the intended vintage of the
-data.</li>
-<li>
-<strong>SHA-256 integrity</strong> : every cached file is hashed;
-drift warns.</li>
-<li>
-<strong>Session manifest</strong> : every fetch is recorded with
-URL, SHA, retrieval time, and snapshot pin.</li>
-<li>
-<strong>Zenodo DOI</strong> : mint a DOI for the manifest so a paper
-can cite the exact data snapshot.</li>
-</ol>
+<p>The ATO adds and replaces files after a release comes out. The
+release of Taxation Statistics for 2023-24 was first published in April
+2026 and last changed in November. So “downloaded from data.gov.au” is
+not enough for someone else to repeat your work. This guide shows how to
+record which files you used, and how to keep them.</p>
+<p>The addresses below are those of the Internet Archive, because
+data.gov.au was down when this page was made. Usually you will see
+data.gov.au’s own.</p>
 <div class="section level2">
-<h2 id="setup">Setup<a class="anchor" aria-label="anchor" href="#setup"></a>
+<h2 id="every-table-knows-its-source">Every table knows its source<a class="anchor" aria-label="anchor" href="#every-table-knows-its-source"></a>
 </h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/ato/">ato</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ato_manifest_clear.html">ato_manifest_clear</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/ato_snapshot.html">ato_snapshot</a></span><span class="op">(</span><span class="st">"2026-04-24"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/ato_manifest_clear.html">ato_manifest_clear</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="fetch-your-datasets">Fetch your datasets<a class="anchor" aria-label="anchor" href="#fetch-your-datasets"></a>
-</h2>
+<span><span class="va">gst</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_gst.html">ato_gst</a></span><span class="op">(</span><span class="st">"2023-24"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">gst</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # Title:     GST, wine equalisation tax and luxury car tax by year, 2023-24</span></span>
+<span><span class="co">#&gt; # Source:    https://web.archive.org/web/2026id_/https://data.gov.au/data/dataset/faea4485-f407-457d-97f8-3f0822ccd654/resource/b2374549-6ca0-4783-8e6e-6c21656ea0ec/download/ts24gst01gstwetlctbyyearmonth.xlsx</span></span>
+<span><span class="co">#&gt; # Licence:   CC BY 2.5 AU</span></span>
+<span><span class="co">#&gt; # Retrieved: 2026-12-26</span></span>
+<span><span class="co">#&gt; # SHA-256:   acd0c8b2b7a1c3f0...</span></span>
+<span><span class="co">#&gt; # Size:      3 rows, 6 columns</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;      year                                section                             item unit</span></span>
+<span><span class="co">#&gt; 1 2023-24 GST &gt; Tax Office processed liabilities                Gross GST payable   $m</span></span>
+<span><span class="co">#&gt; 2 2023-24 GST &gt; Tax Office processed liabilities                Input tax credits   $m</span></span>
+<span><span class="co">#&gt; 3 2023-24 GST &gt; Tax Office processed liabilities Deferred GST payments on imports   $m</span></span>
+<span><span class="co">#&gt;    value row</span></span>
+<span><span class="co">#&gt; 1 441023   1</span></span>
+<span><span class="co">#&gt; 2 402342   2</span></span>
+<span><span class="co">#&gt; 3  40608   3</span></span></code></pre></div>
+<p><code>SHA-256</code> is a digest of the file: change one byte of the
+file and the digest is different. If your digest and a colleague’s are
+the same, you have the same file.</p>
+<p><code><a href="../reference/ato_cite.html">ato_cite()</a></code> writes the reference:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ind</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_individuals_postcode.html">ato_individuals_postcode</a></span><span class="op">(</span></span>
-<span>  year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2020-21"</span>, <span class="st">"2021-22"</span>, <span class="st">"2022-23"</span><span class="op">)</span>,</span>
-<span>  state <span class="op">=</span> <span class="st">"NSW"</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">companies</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_companies.html">ato_companies</a></span><span class="op">(</span>year <span class="op">=</span> <span class="st">"2022-23"</span>, table <span class="op">=</span> <span class="st">"industry"</span><span class="op">)</span></span>
-<span><span class="va">tax_gap</span>   <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_tax_gaps.html">ato_tax_gaps</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>Each <code>ato_tbl</code> prints with the snapshot pin and SHA-256
-digest in its provenance header.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ato_cite.html">ato_cite</a></span><span class="op">(</span><span class="va">gst</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "Australian Taxation Office. GST, wine equalisation tax and luxury car tax by year, 2023-24. Retrieved 2026-12-26 from https://web.archive.org/web/2026id_/https://data.gov.au/data/dataset/faea4485-f407-457d-97f8-3f0822ccd654/resource/b2374549-6ca0-4783-8e6e-6c21656ea0ec/download/ts24gst01gstwetlctbyyearmonth.xlsx. Licensed under CC BY 2.5 AU. SHA-256 acd0c8b2b7a1c3f0."</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="../reference/ato_cite.html">ato_cite</a></span><span class="op">(</span><span class="va">gst</span>, <span class="st">"bibtex"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; @misc{ato_gst_wine_equalisation_tax_and_luxury_car_tax_by_year_2023_24_20261226,</span></span>
+<span><span class="co">#&gt;   author = {{Australian Taxation Office}},</span></span>
+<span><span class="co">#&gt;   title = {{GST, wine equalisation tax and luxury car tax by year, 2023-24}},</span></span>
+<span><span class="co">#&gt;   note = {Retrieved 2026-12-26; Licensed under CC BY 2.5 AU; SHA-256 acd0c8b2b7a1c3f0},</span></span>
+<span><span class="co">#&gt;   url = {https://web.archive.org/web/2026id_/https://data.gov.au/data/dataset/faea4485-f407-457d-97f8-3f0822ccd654/resource/b2374549-6ca0-4783-8e6e-6c21656ea0ec/download/ts24gst01gstwetlctbyyearmonth.xlsx},</span></span>
+<span><span class="co">#&gt;   urldate = {2026-12-26}</span></span>
+<span><span class="co">#&gt; }</span></span></code></pre></div>
+<p>Joining or summarising a table makes a new one that does not have the
+source. Cite the table you started with.</p>
 </div>
 <div class="section level2">
-<h2 id="inspect-the-session-manifest">Inspect the session manifest<a class="anchor" aria-label="anchor" href="#inspect-the-session-manifest"></a>
+<h2 id="the-list-of-files-behind-a-piece-of-work">The list of files behind a piece of work<a class="anchor" aria-label="anchor" href="#the-list-of-files-behind-a-piece-of-work"></a>
 </h2>
+<p>The package keeps a list of every file that it read in the session.
+Clear it at the top of a script, as above, and write it out at the
+end.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">man</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_manifest.html">ato_manifest</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">man</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"title"</span>, <span class="st">"sha256"</span>, <span class="st">"retrieved"</span>, <span class="st">"snapshot_date"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="export-the-manifest-for-your-paper-appendix">Export the manifest for your paper appendix<a class="anchor" aria-label="anchor" href="#export-the-manifest-for-your-paper-appendix"></a>
-</h2>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ato_manifest_write.html">ato_manifest_write</a></span><span class="op">(</span><span class="st">"appendix/ato_manifest.csv"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/ato_manifest_write.html">ato_manifest_write</a></span><span class="op">(</span><span class="st">"appendix/ato_manifest.yaml"</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="mint-a-doi-via-zenodo">Mint a DOI via Zenodo<a class="anchor" aria-label="anchor" href="#mint-a-doi-via-zenodo"></a>
-</h2>
-<p>A DOI makes “retrieved from data.gov.au on 2026-04-24” citable and
-immutable. Your paper then cites
-<code>doi:10.5281/zenodo.XXXXXXXX</code> instead of a URL that might
-rotate.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dep</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_deposit_zenodo.html">ato_deposit_zenodo</a></span><span class="op">(</span></span>
-<span>  title <span class="op">=</span> <span class="st">"ATO data snapshot for working paper v1"</span>,</span>
-<span>  creators <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"Author, A."</span>, orcid <span class="op">=</span> <span class="st">"0000-0000-0000-0000"</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  upload <span class="op">=</span> <span class="cn">FALSE</span>  <span class="co"># dry run; inspect payload first</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">dep</span><span class="op">$</span><span class="va">payload</span><span class="op">$</span><span class="va">metadata</span><span class="op">$</span><span class="va">title</span></span>
+<code class="sourceCode R"><span><span class="va">top</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_top_taxpayers.html">ato_top_taxpayers</a></span><span class="op">(</span><span class="st">"2023-24"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># When ready to actually deposit:</span></span>
-<span><span class="co"># Sys.setenv(ZENODO_TOKEN = "...your token...")</span></span>
-<span><span class="co"># dep &lt;- ato_deposit_zenodo(upload = TRUE)</span></span>
-<span><span class="co"># dep$doi_prereserve</span></span></code></pre></div>
+<span><span class="va">files</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_manifest.html">ato_manifest</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>title <span class="op">=</span> <span class="va">files</span><span class="op">$</span><span class="va">title</span>, licence <span class="op">=</span> <span class="va">files</span><span class="op">$</span><span class="va">licence</span>, digest <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">files</span><span class="op">$</span><span class="va">sha256</span>, <span class="fl">1</span>, <span class="fl">12</span><span class="op">)</span>, read <span class="op">=</span> <span class="va">files</span><span class="op">$</span><span class="va">retrieved</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                                                                                title</span></span>
+<span><span class="co">#&gt; 1 Taxation Statistics 2023-24, GST, wine equalisation tax and luxury car tax by year</span></span>
+<span><span class="co">#&gt; 2                                          Report of entity tax information, 2023-24</span></span>
+<span><span class="co">#&gt;        licence       digest                 read</span></span>
+<span><span class="co">#&gt; 1 CC BY 2.5 AU acd0c8b2b7a1 2026-12-26T21:11:53Z</span></span>
+<span><span class="co">#&gt; 2 CC BY 3.0 AU 6b47837efab9 2026-12-26T21:16:14Z</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"files.csv"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ato_manifest_write.html">ato_manifest_write</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span></code></pre></div>
+<p>The name decides the format: <code>.csv</code>, <code>.yaml</code> or
+<code>.json</code>.</p>
+<p><code>ato_snapshot("2026-12-01")</code> adds a date of your choice to
+the list and to citations, such as the date you froze the data for a
+paper. It is only a label. It does not fetch the files as they were on
+that day.</p>
 </div>
 <div class="section level2">
-<h2 id="citing-a-dataset-with-full-provenance">Citing a dataset with full provenance<a class="anchor" aria-label="anchor" href="#citing-a-dataset-with-full-provenance"></a>
+<h2 id="has-the-file-changed">Has the file changed?<a class="anchor" aria-label="anchor" href="#has-the-file-changed"></a>
 </h2>
+<p>To check later, or on another computer, get the data again and
+compare digests:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">before</span> <span class="op">&lt;-</span> <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span>
+<span><span class="va">now</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_manifest.html">ato_manifest</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">before</span><span class="op">$</span><span class="va">sha256</span> <span class="op">==</span> <span class="va">now</span><span class="op">$</span><span class="va">sha256</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">before</span><span class="op">$</span><span class="va">url</span>, <span class="va">now</span><span class="op">$</span><span class="va">url</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<p>The package keeps downloaded files and uses them until the catalogue
+says that the ATO has changed them. <code><a href="../reference/ato_clear_cache.html">ato_clear_cache()</a></code> makes
+sure that you get fresh copies.</p>
+</div>
+<div class="section level2">
+<h2 id="keeping-the-files">Keeping the files<a class="anchor" aria-label="anchor" href="#keeping-the-files"></a>
+</h2>
+<p>The licences let you share the files if you say where they come from.
+The best safeguard is to deposit them with your paper.
+<code><a href="../reference/ato_deposit_zenodo.html">ato_deposit_zenodo()</a></code> puts the files that you used, and the
+list of them, in a draft on <a href="https://zenodo.org" class="external-link">Zenodo</a>,
+which gives the deposit a DOI. Without <code>upload = TRUE</code> it
+sends nothing and shows what it would send:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ato_cite.html">ato_cite</a></span><span class="op">(</span><span class="va">ind</span>, style <span class="op">=</span> <span class="st">"bibtex"</span>, doi <span class="op">=</span> <span class="st">"10.5281/zenodo.XXXXXXXX"</span><span class="op">)</span></span></code></pre></div>
-<p>The BibTeX <code>note</code> field includes the snapshot date and
-first 12 hex characters of the SHA-256. That is the verifiable audit
-trail a reviewer would ask for.</p>
+<code class="sourceCode R"><span><span class="va">deposit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_deposit_zenodo.html">ato_deposit_zenodo</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/basename.html" class="external-link">basename</a></span><span class="op">(</span><span class="va">deposit</span><span class="op">$</span><span class="va">files</span><span class="op">$</span><span class="va">name</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "ts24gst01gstwetlctbyyearmonth.xlsx"                     </span></span>
+<span><span class="co">#&gt; [2] "2023-24-corporate-report-of-entity-tax-information.xlsx"</span></span>
+<span><span class="co">#&gt; [3] "manifest.csv"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/strwrap.html" class="external-link">strwrap</a></span><span class="op">(</span><span class="va">deposit</span><span class="op">$</span><span class="va">payload</span><span class="op">$</span><span class="va">metadata</span><span class="op">$</span><span class="va">description</span>, <span class="fl">88</span><span class="op">)</span>, sep <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Files published by the Australian Taxation Office, as downloaded 2026-12-26: Taxation</span></span>
+<span><span class="co">#&gt; Statistics 2023-24, GST, wine equalisation tax and luxury car tax by year (CC BY 2.5</span></span>
+<span><span class="co">#&gt; AU); Report of entity tax information, 2023-24 (CC BY 3.0 AU). The manifest gives the</span></span>
+<span><span class="co">#&gt; address, licence, time of download and SHA-256 digest of each file. Collected with the</span></span>
+<span><span class="co">#&gt; R package ato, version 0.1.2.9000.</span></span></code></pre></div>
+<p>To make the draft you need an account and a token from Zenodo, in the
+environment variable <code>ZENODO_TOKEN</code>:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">deposit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_deposit_zenodo.html">ato_deposit_zenodo</a></span><span class="op">(</span></span>
+<span>  title <span class="op">=</span> <span class="st">"Tax data for my paper"</span>,</span>
+<span>  creators <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"Smith, Jane"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  upload <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">deposit</span><span class="op">$</span><span class="va">url</span></span></code></pre></div>
+<p>The draft is private until you publish it on Zenodo’s site. Then cite
+it with its DOI, <code>ato_cite(gst, doi = deposit$doi)</code>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

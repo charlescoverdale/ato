@@ -1,10 +1,11 @@
-# Harmonise column names in a multi-year ATO panel
+# Give columns the same names across years
 
-ATO renames columns across annual releases; a stacked panel from
-`ato_individuals_postcode(year = c("2020-21", "2021-22"))` may have
-inconsistent names like `total_income` vs `total_income_or_loss`.
-`ato_harmonise()` renames columns to the first variant in
-`ATO_COL_VARIANTS` so panels are join-ready.
+The ATO renames columns now and then: `gender` became `sex`, for
+example. The functions of this package already allow for the changes
+found in Taxation Statistics from 2011-12. This is for tables that you
+read yourself, with
+[`ato_download()`](https://charlescoverdale.github.io/ato/reference/ato_download.md)
+or in another way, and want to stack.
 
 ## Usage
 
@@ -16,37 +17,31 @@ ato_harmonise(df)
 
 - df:
 
-  A data frame (typically an `ato_tbl` with `year` column from a
-  multi-year call).
+  A data frame.
 
 ## Value
 
-A data frame with harmonised names. `ato_tbl` class and provenance
-attributes are preserved.
+`df` with the new names. Nothing is dropped.
 
 ## Details
 
-Unknown columns are left alone. Columns that collide after renaming
-(because two variants map to the same canonical name) emit a warning;
-the first column wins.
+A column is only renamed if the table does not already have one of the
+new name. The matching column of counts, which ends in `_no`, is renamed
+too.
 
 ## See also
 
-Other harmonisation:
+Other helpers:
 [`ato_crosswalk()`](https://charlescoverdale.github.io/ato/reference/ato_crosswalk.md),
 [`ato_deflate()`](https://charlescoverdale.github.io/ato/reference/ato_deflate.md),
 [`ato_per_capita()`](https://charlescoverdale.github.io/ato/reference/ato_per_capita.md),
 [`ato_reconcile()`](https://charlescoverdale.github.io/ato/reference/ato_reconcile.md),
-[`ato_schema_map()`](https://charlescoverdale.github.io/ato/reference/ato_schema_map.md),
 [`ato_to_taxstats()`](https://charlescoverdale.github.io/ato/reference/ato_to_taxstats.md)
 
 ## Examples
 
 ``` r
-df <- data.frame(postcode = "2000",
-                 total_income_or_loss = 100,
-                 state_territory = "NSW")
-ato_harmonise(df)
-#>   postcode total_income_or_loss state
-#> 1     2000                  100   NSW
+ato_harmonise(data.frame(gender = "Female", total_income_no = 2, total_income = 100))
+#>      sex total_income_or_loss_no total_income_or_loss
+#> 1 Female                       2                  100
 ```

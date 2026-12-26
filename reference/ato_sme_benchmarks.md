@@ -1,10 +1,8 @@
-# Small Business Benchmarks
+# Small business benchmarks
 
-Returns the ATO's Small Business Benchmarks: industry-specific
-performance ranges (cost of sales / turnover, total expenses / turnover,
-labour / turnover, etc.) derived from small-business income tax returns.
-Used by the ATO to identify outlier taxpayers, by small-business
-advisors for comparative analysis, and by tax integrity researchers.
+For about a hundred kinds of small business, the range that costs
+usually fall in as a share of turnover. The ATO uses them to pick out
+returns that look unusual.
 
 ## Usage
 
@@ -14,35 +12,34 @@ ato_sme_benchmarks(year = "latest")
 
 ## Source
 
-Australian Taxation Office Small Business Benchmarks. Licensed CC BY 2.5
-AU.
+Australian Taxation Office, Small business benchmarks, on
+[data.gov.au](https://data.gov.au/data/dataset/small-business-benchmarks).
 
 ## Arguments
 
 - year:
 
-  Income year in `"YYYY-YY"` form (e.g. `"2023-24"`) or `"latest"`.
-  Releases available from 2016-17 onwards.
+  Income year, such as `"2022-23"`, or `"latest"`. A number is the year
+  it starts in. The first is 2015-16. Give several for a panel.
 
 ## Value
 
-An `ato_tbl` with one row per (industry, turnover band, ratio)
-combination. Ratios are percentages.
+A data frame with one row per business type, ratio and size: `year`,
+`business_type`, `ratio` (`"Total expenses"`, `"Cost of sales"` and, in
+older years, `"Labour"`, `"GST-free sales"` and
+`"Non-capital purchases"`), `turnover` (`"low"`, `"medium"` or
+`"high"`), `turnover_range` (what that means for this business), and
+`minimum` and `maximum`, the ends of the range as a share of turnover:
+0.54 is 54 per cent. 2015-16 also has the `average`. Where the ATO gives
+no range there is no row.
 
 ## See also
 
-Other discovery:
-[`ato_catalog()`](https://charlescoverdale.github.io/ato/reference/ato_catalog.md),
-[`ato_charities()`](https://charlescoverdale.github.io/ato/reference/ato_charities.md),
-[`ato_cite()`](https://charlescoverdale.github.io/ato/reference/ato_cite.md),
-[`ato_download()`](https://charlescoverdale.github.io/ato/reference/ato_download.md),
-[`ato_excise()`](https://charlescoverdale.github.io/ato/reference/ato_excise.md),
-[`ato_fbt()`](https://charlescoverdale.github.io/ato/reference/ato_fbt.md),
-[`ato_help()`](https://charlescoverdale.github.io/ato/reference/ato_help.md),
+Other companies:
+[`ato_companies()`](https://charlescoverdale.github.io/ato/reference/ato_companies.md),
+[`ato_industry()`](https://charlescoverdale.github.io/ato/reference/ato_industry.md),
 [`ato_irpd()`](https://charlescoverdale.github.io/ato/reference/ato_irpd.md),
-[`ato_payg()`](https://charlescoverdale.github.io/ato/reference/ato_payg.md),
 [`ato_rdti()`](https://charlescoverdale.github.io/ato/reference/ato_rdti.md),
-[`ato_tax_gaps()`](https://charlescoverdale.github.io/ato/reference/ato_tax_gaps.md),
 [`ato_top_taxpayers()`](https://charlescoverdale.github.io/ato/reference/ato_top_taxpayers.md),
 [`ato_vttc()`](https://charlescoverdale.github.io/ato/reference/ato_vttc.md)
 
@@ -52,14 +49,15 @@ Other discovery:
 # \donttest{
 op <- options(ato.cache_dir = tempdir())
 try({
-  bm <- ato_sme_benchmarks(year = "2023-24")
-  head(bm)
+  b <- ato_sme_benchmarks("2022-23")
+  b[grepl("coffee", b$business_type, ignore.case = TRUE), ]
 })
-#> Waiting 3s for retry backoff ■■■■■■■■■■■■■■                  
+#> Waiting 3s for retry backoff ■■■■■■■■■■■                     
 #> Waiting 3s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Error in ato_ckan_package(package_id) : 
-#>   data.gov.au returned HTTP 503 for package "small-business-benchmarks".
-#> ℹ data.gov.au may be temporarily unavailable; try again later.
+#> Error : Could not look up the dataset "small-business-benchmarks".
+#> ✖ data.gov.au answered with an error (HTTP 503).
+#> ℹ If data.gov.au is down for long, see `?ato` for how to read the Internet
+#>   Archive's copies.
 options(op)
 # }
 ```

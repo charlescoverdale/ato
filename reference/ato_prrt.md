@@ -1,35 +1,44 @@
-# Petroleum Resource Rent Tax (PRRT) annual data
+# Petroleum resource rent tax
 
-Returns PRRT revenue and assessments. PRRT is a 40% tax on the profits
-of offshore petroleum projects; revenues are volatile and
-project-specific. Key dataset for resource-tax reform analysis.
+A tax of 40 per cent on the profits of offshore petroleum projects. This
+gives the items of the return for all projects together. For the
+companies that pay it see
+[`ato_top_taxpayers()`](https://charlescoverdale.github.io/ato/reference/ato_top_taxpayers.md)
+with `sheet = "prrt"`.
 
 ## Usage
 
 ``` r
-ato_prrt(year = "latest")
+ato_prrt(year = "latest", history = FALSE)
 ```
 
 ## Source
 
-Australian Taxation Office Taxation Statistics Company. Licensed CC BY
-2.5 AU.
+Australian Taxation Office, Taxation Statistics, on
+[data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice).
 
 ## Arguments
 
 - year:
 
-  `"YYYY-YY"` or `"latest"`.
+  Year to 30 June, such as `"2023-24"`, or `"latest"`. A number is the
+  year it starts in. Give several for a panel.
+
+- history:
+
+  `TRUE` for every year in the release named `year`. The table starts in
+  1990-91.
 
 ## Value
 
-An `ato_tbl`.
+A data frame with one row per item: see
+[`ato_individuals()`](https://charlescoverdale.github.io/ato/reference/ato_individuals.md)
+for the columns.
 
 ## References
 
 Commonwealth of Australia. *Petroleum Resource Rent Tax Assessment Act
-1987*. Enabling legislation for the 40 per cent rent tax on offshore
-petroleum projects.
+1987*.
 
 Callaghan, M. (2017). *Petroleum Resource Rent Tax Review: Final
 Report*. The Treasury, 13 April 2017.
@@ -37,28 +46,26 @@ Report*. The Treasury, 13 April 2017.
 
 ## See also
 
-Other specialist:
-[`ato_compliance()`](https://charlescoverdale.github.io/ato/reference/ato_compliance.md),
-[`ato_division293()`](https://charlescoverdale.github.io/ato/reference/ato_division293.md),
-[`ato_fuel_tax_credits()`](https://charlescoverdale.github.io/ato/reference/ato_fuel_tax_credits.md),
-[`ato_international()`](https://charlescoverdale.github.io/ato/reference/ato_international.md),
+Other single taxes:
+[`ato_charities()`](https://charlescoverdale.github.io/ato/reference/ato_charities.md),
+[`ato_fbt()`](https://charlescoverdale.github.io/ato/reference/ato_fbt.md),
+[`ato_gst()`](https://charlescoverdale.github.io/ato/reference/ato_gst.md),
 [`ato_medicare_levy()`](https://charlescoverdale.github.io/ato/reference/ato_medicare_levy.md),
-[`ato_rba()`](https://charlescoverdale.github.io/ato/reference/ato_rba.md),
-[`ato_state_tax()`](https://charlescoverdale.github.io/ato/reference/ato_state_tax.md),
+[`ato_payg()`](https://charlescoverdale.github.io/ato/reference/ato_payg.md),
+[`ato_super_funds()`](https://charlescoverdale.github.io/ato/reference/ato_super_funds.md),
 [`ato_tax_expenditures()`](https://charlescoverdale.github.io/ato/reference/ato_tax_expenditures.md),
-[`ato_whm()`](https://charlescoverdale.github.io/ato/reference/ato_whm.md)
+[`ato_tax_gaps()`](https://charlescoverdale.github.io/ato/reference/ato_tax_gaps.md)
 
 ## Examples
 
 ``` r
 # \donttest{
 op <- options(ato.cache_dir = tempdir())
-try(ato_prrt(year = "2022-23"))
-#> Waiting 3s for retry backoff ■■■■■■■■■■■■■                   
-#> Waiting 3s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Error in ato_ckan_package(package_id) : 
-#>   data.gov.au returned HTTP 503 for package "taxation-statistics-2022-23".
-#> ℹ data.gov.au may be temporarily unavailable; try again later.
+try(ato_prrt("2023-24"))
+#> Error : Could not look up the dataset "taxation-statistics-2023-24".
+#> ✖ data.gov.au answered with an error (HTTP 503).
+#> ℹ If data.gov.au is down for long, see `?ato` for how to read the Internet
+#>   Archive's copies.
 options(op)
 # }
 ```

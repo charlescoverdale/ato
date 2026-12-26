@@ -1,6 +1,6 @@
-# Inspect the local ato cache
+# Files this package has downloaded
 
-Inspect the local ato cache
+Files this package has downloaded
 
 ## Usage
 
@@ -10,36 +10,20 @@ ato_cache_info()
 
 ## Value
 
-A list with `dir`, `n_files`, `size_bytes`, `size_human`, and `files`.
+A list: `dir` (the folder), `n_files`, `size_bytes`, `size_human` (the
+size as text) and `files`, a data frame with the `name`, `size_bytes`
+and `modified` time of each file, largest first.
 
 ## See also
 
 Other configuration:
-[`ato_clear_cache()`](https://charlescoverdale.github.io/ato/reference/ato_clear_cache.md),
-[`ato_meta()`](https://charlescoverdale.github.io/ato/reference/ato_meta.md)
+[`ato_clear_cache()`](https://charlescoverdale.github.io/ato/reference/ato_clear_cache.md)
 
 ## Examples
 
 ``` r
-# \donttest{
 op <- options(ato.cache_dir = file.path(tempdir(), "ato"))
-ato_cache_info()
-#> $dir
-#> [1] "/tmp/RtmpyXgYoD/ato"
-#> 
-#> $n_files
+ato_cache_info()$n_files
 #> [1] 0
-#> 
-#> $size_bytes
-#> [1] 0
-#> 
-#> $size_human
-#> [1] "0 B"
-#> 
-#> $files
-#> [1] name       size_bytes modified  
-#> <0 rows> (or 0-length row.names)
-#> 
 options(op)
-# }
 ```

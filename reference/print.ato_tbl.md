@@ -1,7 +1,11 @@
-# Print an ato_tbl
+# Print a table with its source
 
-Prints a provenance header (title, source, licence, retrieval time,
-dimensions) followed by the data frame.
+The package's functions return data frames of class `ato_tbl`, which
+print with where the data came from: the address of the file, its
+licence, when it was downloaded and the start of its SHA-256 digest. In
+every other way they are ordinary data frames. A selection of rows keeps
+the header; most other operations drop it. A table made from several
+files says how many, and `attr(x, "ato_source")` has all the addresses.
 
 ## Usage
 
@@ -14,30 +18,29 @@ print(x, ...)
 
 - x:
 
-  An `ato_tbl` object.
+  An `ato_tbl`.
 
 - ...:
 
-  Passed to the next print method.
+  Passed on to the method for data frames.
 
 ## Value
 
-Invisibly returns `x`.
+`x`, invisibly.
 
 ## Examples
 
 ``` r
-x <- data.frame(postcode = "2000", taxable_income = 82000)
-x <- structure(x, ato_title = "Demo", ato_source = "https://data.gov.au",
-               ato_licence = "CC BY 2.5 AU", ato_retrieved = Sys.time(),
-               class = c("ato_tbl", "data.frame"))
-print(x)
-#> # ato_tbl: Demo
-#> # Source:   https://data.gov.au
-#> # Licence:  CC BY 2.5 AU
-#> # Retrieved: 2026-12-26 17:44 UTC 
-#> # Rows: 1  Cols: 2
+ato_crosswalk("cpi")[1:3, ]
+#> # Title:     Consumer price index, all groups, eight capital cities, average of the four quarters, 2011-12 = 100
+#> # Source:    https://data.api.abs.gov.au/rest/data/ABS,CPI,2.0.0/1.10001.10.50.Q
+#> # Licence:   CC BY 4.0
+#> # Retrieved: 2026-10-31
+#> # SHA-256:   07a067819acc1613...
+#> # Size:      3 rows, 3 columns
 #> 
-#>   postcode taxable_income
-#> 1     2000          82000
+#>   financial_year cpi_all_groups_australia base_2011_12
+#> 1        1994-95                     63.4        0.634
+#> 2        1995-96                     66.1        0.661
+#> 3        1996-97                     67.0        0.670
 ```

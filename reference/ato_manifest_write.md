@@ -1,8 +1,6 @@
-# Write the session manifest to a file
+# Save the session manifest
 
-Writes the manifest to a file in the requested format. Call at the end
-of an analysis script; commit the manifest alongside the paper for full
-reproducibility.
+Save the session manifest
 
 ## Usage
 
@@ -14,21 +12,21 @@ ato_manifest_write(path, format = c("auto", "csv", "yaml", "json"))
 
 - path:
 
-  Output file path. Extension determines format if `format = "auto"`:
-  `.csv` to CSV, `.yaml`/`.yml` to YAML, `.json` to JSON.
+  The file to write. It is replaced if it exists.
 
 - format:
 
-  One of `"auto"` (infer from extension), `"csv"`, `"yaml"`, or
-  `"json"`.
+  `"csv"`, `"yaml"` or `"json"`, or `"auto"` (the default) to go by the
+  end of the file name.
 
 ## Value
 
-Invisibly, the absolute path to the written file.
+The full path of the file, invisibly.
 
 ## See also
 
 Other reproducibility:
+[`ato_cite()`](https://charlescoverdale.github.io/ato/reference/ato_cite.md),
 [`ato_deposit_zenodo()`](https://charlescoverdale.github.io/ato/reference/ato_deposit_zenodo.md),
 [`ato_manifest()`](https://charlescoverdale.github.io/ato/reference/ato_manifest.md),
 [`ato_manifest_clear()`](https://charlescoverdale.github.io/ato/reference/ato_manifest_clear.md),
@@ -38,9 +36,7 @@ Other reproducibility:
 ## Examples
 
 ``` r
-# \donttest{
-p <- tempfile(fileext = ".csv")
-ato_manifest_clear()
-ato_manifest_write(p)
-# }
+path <- tempfile(fileext = ".csv")
+ato_manifest_write(path)
+unlink(path)
 ```

@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Interop with grattan and taxstats: costing a hypothetical reform • ato</title>
+<title>Working with samples of individual returns • ato</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Interop with grattan and taxstats: costing a hypothetical reform">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Working with samples of individual returns">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -32,11 +32,11 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/canonical-replications.html">Canonical replications: top 1% share, corporate ETR, tax gap trend</a></li>
-    <li><a class="dropdown-item" href="../articles/interop-grattan-taxstats.html">Interop with grattan and taxstats: costing a hypothetical reform</a></li>
-    <li><a class="dropdown-item" href="../articles/methodology.html">Methodology: hand-computed worked examples</a></li>
-    <li><a class="dropdown-item" href="../articles/panel-and-reconcile.html">Panels, harmonisation, reconciliation, real terms, per-capita</a></li>
-    <li><a class="dropdown-item" href="../articles/reproducibility.html">Reproducibility workflow: snapshot, manifest, SHA-256, Zenodo</a></li>
+<li><a class="dropdown-item" href="../articles/canonical-replications.html">Three questions the data can answer</a></li>
+    <li><a class="dropdown-item" href="../articles/interop-grattan-taxstats.html">Working with samples of individual returns</a></li>
+    <li><a class="dropdown-item" href="../articles/methodology.html">How the package reads the ATO's files</a></li>
+    <li><a class="dropdown-item" href="../articles/panel-and-reconcile.html">Several years at once</a></li>
+    <li><a class="dropdown-item" href="../articles/reproducibility.html">Saying exactly what you used</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -59,7 +59,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Interop with grattan and taxstats: costing a hypothetical reform</h1>
+      <h1>Working with samples of individual returns</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/charlescoverdale/ato/blob/main/vignettes/interop-grattan-taxstats.Rmd" class="external-link"><code>vignettes/interop-grattan-taxstats.Rmd</code></a></small>
@@ -68,88 +68,139 @@
 
     
     
-<p><code>ato</code> sits in a three-package constellation for Australian
-tax research:</p>
-<ul>
-<li>
-<code>ato</code> : published aggregate data from ATO data.gov.au
-releases</li>
-<li>
-<code>taxstats</code> / <code>taxstats2</code> (Hugh Parsonage,
-DRAT) : 2 per cent individual microdata sample</li>
-<li>
-<code>grattan</code> (Hugh Parsonage, CRAN) : policy calculator
-(brackets, Medicare levy, LITO, LMITO, HELP repayments)</li>
-</ul>
-<p><code>ato</code> provides <code><a href="../reference/ato_to_taxstats.html">ato_to_taxstats()</a></code> to rename
-aggregate columns to the microdata schema, so analyses can move cleanly
-between views.</p>
+<p>This package reads tables of totals: the tax of all the people in a
+postcode, or an occupation. To ask what a change to the tax rules would
+do to different people, you need a row for each person. The ATO has
+released samples of individual returns with names and other details
+taken out, and Hugh Parsonage’s <a href="https://github.com/HughParsonage/taxstats" class="external-link">taxstats</a> package
+has them. His <a href="https://CRAN.R-project.org/package=grattan" class="external-link">grattan</a> package
+works out the tax on them.</p>
+<p>The two kinds of data go together: use the sample for how people
+differ, and the ATO’s totals to check that the sample adds up.</p>
 <div class="section level2">
-<h2 id="schema-map">Schema map<a class="anchor" aria-label="anchor" href="#schema-map"></a>
+<h2 id="the-same-thing-under-two-names">The same thing under two names<a class="anchor" aria-label="anchor" href="#the-same-thing-under-two-names"></a>
 </h2>
+<p>The sample files have their own names for variables.
+<code><a href="../reference/ato_to_taxstats.html">ato_schema_map()</a></code> pairs them with this package’s:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/ato/">ato</a></span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="../reference/ato_schema_map.html">ato_schema_map</a></span><span class="op">(</span><span class="op">)</span>, <span class="fl">15</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="costing-a-hypothetical-reform">Costing a hypothetical reform<a class="anchor" aria-label="anchor" href="#costing-a-hypothetical-reform"></a>
-</h2>
-<p>Suppose we want a first-pass cost of lifting the Medicare Levy
-Surcharge income threshold by AUD 10,000. Workflow:</p>
-<ol style="list-style-type: decimal">
-<li>Get MLS taxpayer counts and amounts by income band from ATO
-aggregates.</li>
-<li>Check the total matches Budget Paper 1.</li>
-<li>Hand off to <code>taxstats</code> 2 per cent sample for
-counterfactual microsimulation.</li>
-<li>Use <code>grattan::income_tax()</code> for the new-regime
-liability.</li>
-</ol>
+<span><span class="fu"><a href="../reference/ato_to_taxstats.html">ato_schema_map</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                                        ato_aggregate        taxstats_microdata</span></span>
+<span><span class="co">#&gt; 1                                    salary_or_wages                    Sw_amt</span></span>
+<span><span class="co">#&gt; 2        allowances_earnings_tips_directors_fees_etc              Alow_ben_amt</span></span>
+<span><span class="co">#&gt; 3  employment_termination_payments_taxable_component              ETP_txbl_amt</span></span>
+<span><span class="co">#&gt; 4                                     gross_interest               Grs_int_amt</span></span>
+<span><span class="co">#&gt; 5                                dividends_unfranked         Unfranked_Div_amt</span></span>
+<span><span class="co">#&gt; 6                                  dividends_franked               Frk_Div_amt</span></span>
+<span><span class="co">#&gt; 7                          dividends_franking_credit Dividends_franking_cr_amt</span></span>
+<span><span class="co">#&gt; 8                                         gross_rent            Gross_rent_amt</span></span>
+<span><span class="co">#&gt; 9                           rent_interest_deductions          Rent_int_ded_amt</span></span>
+<span><span class="co">#&gt; 10                     rent_capital_works_deductions          Rent_cap_wks_amt</span></span>
+<span><span class="co">#&gt; 11                      rent_other_rental_deductions        Other_rent_ded_amt</span></span>
+<span><span class="co">#&gt; 12                                          net_rent              Net_rent_amt</span></span>
+<span><span class="co">#&gt; 13                    capital_gains_net_capital_gain                Net_CG_amt</span></span>
+<span><span class="co">#&gt; 14    capital_gains_total_current_year_capital_gains             Tot_CY_CG_amt</span></span>
+<span><span class="co">#&gt; 15                              total_income_or_loss               Tot_inc_amt</span></span>
+<span><span class="co">#&gt; 16                   total_work_related_car_expenses               WRE_car_amt</span></span>
+<span><span class="co">#&gt; 17                      work_related_travel_expenses              WRE_trvl_amt</span></span>
+<span><span class="co">#&gt; 18      total_work_related_uniform_clothing_expenses           WRE_uniform_amt</span></span>
+<span><span class="co">#&gt; 19        total_work_related_self_education_expenses              WRE_self_amt</span></span>
+<span><span class="co">#&gt; 20                       other_work_related_expenses             WRE_other_amt</span></span>
+<span><span class="co">#&gt; 21                               interest_deductions            Intrst_Ded_amt</span></span>
+<span><span class="co">#&gt; 22                               dividend_deductions               Div_Ded_amt</span></span>
+<span><span class="co">#&gt; 23                                gifts_or_donations                  Gift_amt</span></span>
+<span><span class="co">#&gt; 24             personal_superannuation_contributions           Non_emp_spr_amt</span></span>
+<span><span class="co">#&gt; 25                                  total_deductions               Tot_ded_amt</span></span>
+<span><span class="co">#&gt; 26  reportable_employer_superannuation_contributions   Rptbl_Empr_spr_cont_amt</span></span>
+<span><span class="co">#&gt; 27                            taxable_income_or_loss            Taxable_Income</span></span>
+<span><span class="co">#&gt; 28                                 help_debt_balance                 Help_debt</span></span>
+<span><span class="co">#&gt; 29                                               sex                    Gender</span></span>
+<span><span class="co">#&gt; 30                                         age_range                 age_range</span></span></code></pre></div>
+<p>Each pair was matched on the ATO’s own description of the variable.
+<code><a href="../reference/ato_to_taxstats.html">ato_to_taxstats()</a></code> renames the columns of a table:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/ato/">ato</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="../reference/ato_snapshot.html">ato_snapshot</a></span><span class="op">(</span><span class="st">"2026-04-24"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">mls</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_medicare_levy.html">ato_medicare_levy</a></span><span class="op">(</span>year <span class="op">=</span> <span class="st">"2022-23"</span>, component <span class="op">=</span> <span class="st">"surcharge"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Reconcile the published MLS total against FBO where available</span></span>
-<span><span class="co"># (MLS does not have a direct FBO line; rolled into individuals</span></span>
-<span><span class="co"># income tax net).</span></span>
-<span><span class="va">ind_total</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/ato_individuals.html">ato_individuals</a></span><span class="op">(</span>year <span class="op">=</span> <span class="st">"2022-23"</span><span class="op">)</span><span class="op">$</span><span class="va">tax_payable</span>,</span>
-<span>                 na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/ato_reconcile.html">ato_reconcile</a></span><span class="op">(</span><span class="va">ind_total</span>, <span class="st">"2022-23"</span>, <span class="st">"individuals_income_tax_net"</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="bridge-to-microdata">Bridge to microdata<a class="anchor" aria-label="anchor" href="#bridge-to-microdata"></a>
-</h2>
+<code class="sourceCode R"><span><span class="va">people</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_individuals_age.html">ato_individuals_age</a></span><span class="op">(</span><span class="st">"2023-24"</span><span class="op">)</span></span>
+<span><span class="va">renamed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_to_taxstats.html">ato_to_taxstats</a></span><span class="op">(</span><span class="va">people</span><span class="op">)</span></span>
+<span><span class="va">changed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">renamed</span><span class="op">)</span> <span class="op">!=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">people</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>before <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">people</span><span class="op">)</span><span class="op">[</span><span class="va">changed</span><span class="op">]</span>, after <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">renamed</span><span class="op">)</span><span class="op">[</span><span class="va">changed</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                                               before                     after</span></span>
+<span><span class="co">#&gt; 1                             taxable_income_or_loss            Taxable_Income</span></span>
+<span><span class="co">#&gt; 2                                    salary_or_wages                    Sw_amt</span></span>
+<span><span class="co">#&gt; 3        allowances_earnings_tips_directors_fees_etc              Alow_ben_amt</span></span>
+<span><span class="co">#&gt; 4  employment_termination_payments_taxable_component              ETP_txbl_amt</span></span>
+<span><span class="co">#&gt; 5                                     gross_interest               Grs_int_amt</span></span>
+<span><span class="co">#&gt; 6                                dividends_unfranked         Unfranked_Div_amt</span></span>
+<span><span class="co">#&gt; 7                                  dividends_franked               Frk_Div_amt</span></span>
+<span><span class="co">#&gt; 8                          dividends_franking_credit Dividends_franking_cr_amt</span></span>
+<span><span class="co">#&gt; 9                               total_income_or_loss               Tot_inc_amt</span></span>
+<span><span class="co">#&gt; 10                   total_work_related_car_expenses               WRE_car_amt</span></span>
+<span><span class="co">#&gt; 11                      work_related_travel_expenses              WRE_trvl_amt</span></span>
+<span><span class="co">#&gt; 12      total_work_related_uniform_clothing_expenses           WRE_uniform_amt</span></span>
+<span><span class="co">#&gt; 13        total_work_related_self_education_expenses              WRE_self_amt</span></span>
+<span><span class="co">#&gt; 14                       other_work_related_expenses             WRE_other_amt</span></span>
+<span><span class="co">#&gt; 15                               interest_deductions            Intrst_Ded_amt</span></span>
+<span><span class="co">#&gt; 16                               dividend_deductions               Div_Ded_amt</span></span>
+<span><span class="co">#&gt; 17                                gifts_or_donations                  Gift_amt</span></span>
+<span><span class="co">#&gt; 18                                  total_deductions               Tot_ded_amt</span></span>
+<span><span class="co">#&gt; 19  reportable_employer_superannuation_contributions   Rptbl_Empr_spr_cont_amt</span></span>
+<span><span class="co">#&gt; 20                    capital_gains_net_capital_gain                Net_CG_amt</span></span>
+<span><span class="co">#&gt; 21    capital_gains_total_current_year_capital_gains             Tot_CY_CG_amt</span></span>
+<span><span class="co">#&gt; 22                                        gross_rent            Gross_rent_amt</span></span>
+<span><span class="co">#&gt; 23                          rent_interest_deductions          Rent_int_ded_amt</span></span>
+<span><span class="co">#&gt; 24                     rent_capital_works_deductions          Rent_cap_wks_amt</span></span>
+<span><span class="co">#&gt; 25                      rent_other_rental_deductions        Other_rent_ded_amt</span></span>
+<span><span class="co">#&gt; 26                                          net_rent              Net_rent_amt</span></span>
+<span><span class="co">#&gt; 27             personal_superannuation_contributions           Non_emp_spr_amt</span></span>
+<span><span class="co">#&gt; 28                                 help_debt_balance                 Help_debt</span></span></code></pre></div>
+<p>And the other way round, with a sample. This one is made up:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Rename columns to taxstats schema</span></span>
-<span><span class="va">mls_ts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_to_taxstats.html">ato_to_taxstats</a></span><span class="op">(</span><span class="va">mls</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Now these columns are consistent with what `taxstats::taxstats1819`</span></span>
-<span><span class="co"># uses. You can write analysis code that works on both.</span></span>
-<span></span>
-<span><span class="co"># Example: use grattan to compute the new regime's tax for the 2% sample</span></span>
-<span><span class="co"># library(taxstats)</span></span>
-<span><span class="co"># library(grattan)</span></span>
-<span><span class="co"># sample_2pc &lt;- taxstats1819</span></span>
-<span><span class="co"># sample_2pc$new_tax &lt;- income_tax(</span></span>
-<span><span class="co">#   income = sample_2pc$Taxable_Income,</span></span>
-<span><span class="co">#   fy.year = "2023-24",</span></span>
-<span><span class="co">#   ...</span></span>
-<span><span class="co"># )</span></span>
-<span><span class="co"># reform_cost &lt;- sum(sample_2pc$new_tax - sample_2pc$Tax_assessed_amt,</span></span>
-<span><span class="co">#                    na.rm = TRUE) * 50  # 2% -&gt; 100%</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">sample</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>Gender <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, Sw_amt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">52000</span>, <span class="fl">71000</span>, <span class="fl">0</span><span class="op">)</span>, Taxable_Income <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50500</span>, <span class="fl">69000</span>, <span class="fl">24000</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ato_to_taxstats.html">ato_to_taxstats</a></span><span class="op">(</span><span class="va">sample</span>, <span class="st">"from_taxstats"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   sex salary_or_wages taxable_income_or_loss</span></span>
+<span><span class="co">#&gt; 1   0           52000                  50500</span></span>
+<span><span class="co">#&gt; 2   1           71000                  69000</span></span>
+<span><span class="co">#&gt; 3   1               0                  24000</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="summary">Summary<a class="anchor" aria-label="anchor" href="#summary"></a>
+<h2 id="what-the-names-do-not-tell-you">What the names do not tell you<a class="anchor" aria-label="anchor" href="#what-the-names-do-not-tell-you"></a>
 </h2>
-<p>The three-package stack covers the full tax-research pipeline:
-<code>ato</code> for authoritative aggregates and provenance,
-<code>taxstats</code> for distributional microdata, <code>grattan</code>
-for policy simulation. Use <code><a href="../reference/ato_reconcile.html">ato_reconcile()</a></code> at the boundary
-to confirm the microdata estimate lines up with the population
-total.</p>
+<ul>
+<li>
+<strong>A total is not a person.</strong> A column of this package’s
+tables is the sum over a group. The sample has one person’s amount.
+Divide by the column that ends in <code>_no</code> to compare: that is
+the number of people with the item, not everyone in the group.</li>
+<li>
+<strong>Codes are not words.</strong> In the sample,
+<code>Gender</code> is 0 for male and 1 for female, and
+<code>age_range</code> runs from 0 (70 and over) to 11 (under 20).</li>
+<li>
+<strong>Weights.</strong> Each person in a sample stands for many.
+The weight depends on the size of the sample: see the notes that come
+with it.</li>
+<li>
+<strong>Some things are missing.</strong> The samples have no net
+tax, Medicare levy, postcode or state, only a code for a region.</li>
+</ul>
+</div>
+<div class="section level2">
+<h2 id="checking-a-sample-against-the-total">Checking a sample against the total<a class="anchor" aria-label="anchor" href="#checking-a-sample-against-the-total"></a>
+</h2>
+<p>Weight the sample up, and compare it with the ATO’s total for the
+same year:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">total</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="../reference/ato_individuals.html">ato_individuals</a></span><span class="op">(</span><span class="st">"2023-24"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">total</span> <span class="op">&lt;-</span> <span class="va">total</span><span class="op">[</span><span class="va">total</span><span class="op">$</span><span class="va">item</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Individuals"</span>, <span class="st">"Taxable income or loss"</span>, <span class="st">"Salary or wages"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"item"</span>, <span class="st">"unit"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">total</span><span class="op">$</span><span class="va">value</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">total</span><span class="op">$</span><span class="va">value</span>, big.mark <span class="op">=</span> <span class="st">","</span><span class="op">)</span></span>
+<span><span class="va">total</span></span>
+<span><span class="co">#&gt;                       item unit        value</span></span>
+<span><span class="co">#&gt; 1              Individuals   no 1.658429e+07</span></span>
+<span><span class="co">#&gt; 75         Salary or wages   no 1.315534e+07</span></span>
+<span><span class="co">#&gt; 76         Salary or wages    $ 1.008826e+12</span></span>
+<span><span class="co">#&gt; 239 Taxable income or loss   no 1.658429e+07</span></span>
+<span><span class="co">#&gt; 240 Taxable income or loss    $ 1.295674e+12</span></span></code></pre></div>
+<p><code><a href="../reference/ato_reconcile.html">ato_reconcile()</a></code> then sets the ATO’s total beside the
+budget’s. See <code><a href="../articles/panel-and-reconcile.html">vignette("panel-and-reconcile")</a></code>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -1,60 +1,80 @@
-# Individual Taxation Statistics snapshot
+# Individuals: headline figures
 
-Returns the Individuals Table 1 snapshot: aggregate counts, total
-income, taxable income, tax payable, and deductions across all
-individual returns (roughly 14 million per year). The snapshot is the
-headline table; for finer cuts use the dedicated functions:
-
-- [`ato_individuals_postcode()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_postcode.md)
-  for geographic breakdowns,
-
-- [`ato_individuals_occupation()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_occupation.md)
-  for occupation × sex × income-range detail, or
-
-- [`ato_download()`](https://charlescoverdale.github.io/ato/reference/ato_download.md)
-  with a custom `pattern` for specific Tables 2 to 27 (age, sex, state,
-  industry, source of income, deductions, offsets, CGT, non-residents).
+The ATO's summary of all individual tax returns (Individuals Table 1):
+how many people lodged, by sex, state, age and way of lodging, and the
+number and total amount of every kind of income, deduction, offset and
+tax.
 
 ## Usage
 
 ``` r
-ato_individuals(year = "latest")
+ato_individuals(year = "latest", history = FALSE)
 ```
 
 ## Source
 
-Australian Taxation Office Taxation Statistics
-<https://www.ato.gov.au/about-ato/research-and-statistics/>. Licensed CC
-BY 2.5 AU.
+Australian Taxation Office, Taxation Statistics, on
+[data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice).
 
 ## Arguments
 
 - year:
 
-  Year in `"YYYY-YY"` form (e.g. `"2023-24"`) or `"latest"`. `"latest"`
-  is resolved against the live CKAN catalogue at call time, so it tracks
-  new ATO releases without a package update. As at August 2026 it
-  resolves to 2023-24.
+  Income year, such as `"2023-24"`, or `"latest"` for the newest
+  release. A number is the year it starts in. Give several to put the
+  headline figures of several releases together.
+
+- history:
+
+  `TRUE` for every year in the release, not just `year`.
 
 ## Value
 
-An `ato_tbl` with one row per aggregate line-item and columns for count
-and amount in nominal AUD.
+A data frame with one row per item, unit and year:
+
+- section:
+
+  The heading it stands under in the ATO's table.
+
+- item:
+
+  The ATO's name for it, such as `"Salary or wages"`.
+
+- unit:
+
+  `"no"` for the number of people and `"$"` for the total amount in
+  Australian dollars of the year.
+
+- year:
+
+  The income year.
+
+- value:
+
+  The figure. `NA` where the ATO gives none.
+
+- row:
+
+  The item's place in the ATO's table.
 
 ## Details
 
-Monetary values are nominal AUD of the reporting year. Use
-`inflateR::inflate()` or the ABS CPI series if you need real-term
-comparisons.
+A release has figures for every year since 1978-79. Those for the newest
+year count the returns processed by 31 October of the year after it
+ended, so they are low. The ATO adds later returns in the next two
+releases: net tax for 2022-23 was AUD 298.0 billion in the release for
+that year and AUD 308.1 billion in the next. So a year read from its own
+release is lower than the same year read from a later one with
+`history = TRUE`. The ATO revises the figures of companies and
+superannuation funds in the same way.
 
 ## See also
 
 Other individuals:
+[`ato_help()`](https://charlescoverdale.github.io/ato/reference/ato_help.md),
 [`ato_individuals_age()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_age.md),
 [`ato_individuals_occupation()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_occupation.md),
-[`ato_individuals_postcode()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_postcode.md),
-[`ato_individuals_sex()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_sex.md),
-[`ato_individuals_state()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_state.md)
+[`ato_individuals_postcode()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_postcode.md)
 
 ## Examples
 
@@ -62,12 +82,13 @@ Other individuals:
 # \donttest{
 op <- options(ato.cache_dir = tempdir())
 try({
-  ind <- ato_individuals(year = "2022-23")
-  head(ind)
+  x <- ato_individuals("2023-24")
+  x[x$item == "Net tax", ]
 })
-#> Error in ato_ckan_package(package_id) : 
-#>   data.gov.au returned HTTP 503 for package "taxation-statistics-2022-23".
-#> ℹ data.gov.au may be temporarily unavailable; try again later.
+#> Error : Could not look up the dataset "taxation-statistics-2023-24".
+#> ✖ data.gov.au answered with an error (HTTP 503).
+#> ℹ If data.gov.au is down for long, see `?ato` for how to read the Internet
+#>   Archive's copies.
 options(op)
 # }
 ```

@@ -1,42 +1,81 @@
-# Study and Training Support Loan data (HELP, AASL, VSL)
+# Study loans
 
-Returns aggregate statistics on Australia's three main education-loan
-schemes:
-
-- **HELP** (Higher Education Loan Program, ~3m borrowers, AUD 80bn+
-  outstanding debt)
-
-- **AASL** (Australian Apprenticeship Support Loans, previously Trade
-  Support Loans)
-
-- **VSL** (VET Student Loans, vocational education loans)
+Debts and repayments of the three loan schemes that the ATO collects:
+the Higher Education Loan Program (HELP), Australian Apprenticeship
+Support Loans, and VET Student Loans.
 
 ## Usage
 
 ``` r
-ato_help(scheme = c("help", "aasl", "vsl"))
+ato_help(
+  scheme = c("help", "aasl", "vsl"),
+  table = c("totals", "people", "time", "overseas", "debt_range", "state", "income",
+    "age")
+)
 ```
 
 ## Source
 
-Australian Taxation Office Study and Training Support Loans statistics.
-Licensed CC BY 2.5 AU.
+Australian Taxation Office, Higher Education Loan Program and other
+study loans, on
+[data.gov.au](https://data.gov.au/data/dataset/higher-education-loan-program-help).
 
 ## Arguments
 
 - scheme:
 
-  One of `"help"` (default), `"aasl"`, or `"vsl"`.
+  `"help"` (the default), `"aasl"` or `"vsl"`.
+
+- table:
+
+  Which table: see above.
 
 ## Value
 
-An `ato_tbl`. All dollar values in nominal AUD.
+A data frame with a column `year`, for every year in the file. Counts
+end in `_no` and amounts are Australian dollars of the year.
+`"debt_range"`, `"state"` and `"age"` have one row per group and year,
+with `debtors_no` and `debt`, and include the ATO's rows of totals:
+`"Total"`, and for HELP by size of debt also `"$100,000.01 and above"`,
+which adds up the ranges above that. Leave those out before adding up.
 
 ## Details
 
-Headline covers: new loans by income range, outstanding debt by age and
-gender, repayment rates, median debt on entry. Used by Treasury (PBO
-costings of HELP indexation changes) and education policy researchers.
+The tables:
+
+- `"totals"`:
+
+  Total debt incurred, indexation, repayments and write-offs. Most
+  columns are running totals since the scheme began: see the ATO's notes
+  in the file.
+
+- `"people"`:
+
+  People by whether and how they have repaid.
+
+- `"time"`:
+
+  Average time to repay.
+
+- `"overseas"`:
+
+  People living abroad.
+
+- `"debt_range"`:
+
+  Debtors and debt, by size of debt.
+
+- `"state"`:
+
+  Debtors and debt, by state.
+
+- `"income"`:
+
+  Debtors, by income for repayments and state.
+
+- `"age"`:
+
+  Debtors and debt, by age and sex.
 
 ## References
 
@@ -45,36 +84,25 @@ Student Loans Act 2016*.
 
 ## See also
 
-Other discovery:
-[`ato_catalog()`](https://charlescoverdale.github.io/ato/reference/ato_catalog.md),
-[`ato_charities()`](https://charlescoverdale.github.io/ato/reference/ato_charities.md),
-[`ato_cite()`](https://charlescoverdale.github.io/ato/reference/ato_cite.md),
-[`ato_download()`](https://charlescoverdale.github.io/ato/reference/ato_download.md),
-[`ato_excise()`](https://charlescoverdale.github.io/ato/reference/ato_excise.md),
-[`ato_fbt()`](https://charlescoverdale.github.io/ato/reference/ato_fbt.md),
-[`ato_irpd()`](https://charlescoverdale.github.io/ato/reference/ato_irpd.md),
-[`ato_payg()`](https://charlescoverdale.github.io/ato/reference/ato_payg.md),
-[`ato_rdti()`](https://charlescoverdale.github.io/ato/reference/ato_rdti.md),
-[`ato_sme_benchmarks()`](https://charlescoverdale.github.io/ato/reference/ato_sme_benchmarks.md),
-[`ato_tax_gaps()`](https://charlescoverdale.github.io/ato/reference/ato_tax_gaps.md),
-[`ato_top_taxpayers()`](https://charlescoverdale.github.io/ato/reference/ato_top_taxpayers.md),
-[`ato_vttc()`](https://charlescoverdale.github.io/ato/reference/ato_vttc.md)
+Other individuals:
+[`ato_individuals()`](https://charlescoverdale.github.io/ato/reference/ato_individuals.md),
+[`ato_individuals_age()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_age.md),
+[`ato_individuals_occupation()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_occupation.md),
+[`ato_individuals_postcode()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_postcode.md)
 
 ## Examples
 
 ``` r
 # \donttest{
 op <- options(ato.cache_dir = tempdir())
-try({
-  help <- ato_help(scheme = "help")
-  head(help)
-})
+try(head(ato_help("help", "state")))
 #> Waiting 4s for retry backoff ■■■■■■■■■■                      
+#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■             
 #> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Error in ato_ckan_package(package_id) : 
-#>   data.gov.au returned HTTP 503 for package
-#> "higher-education-loan-program-help".
-#> ℹ data.gov.au may be temporarily unavailable; try again later.
+#> Error : Could not look up the dataset "higher-education-loan-program-help".
+#> ✖ data.gov.au answered with an error (HTTP 503).
+#> ℹ If data.gov.au is down for long, see `?ato` for how to read the Internet
+#>   Archive's copies.
 options(op)
 # }
 ```

@@ -1,13 +1,9 @@
-# Return the session manifest of fetched ATO datasets
+# The files used in this session
 
-Every call to a data function
-([`ato_individuals()`](https://charlescoverdale.github.io/ato/reference/ato_individuals.md),
-[`ato_companies()`](https://charlescoverdale.github.io/ato/reference/ato_companies.md),
-etc.) appends one row to the session manifest, recording URL, dataset
-title, CKAN resource and package IDs where resolvable, SHA-256 of the
-cached file, size, retrieval timestamp, and the snapshot pin set via
-[`ato_snapshot()`](https://charlescoverdale.github.io/ato/reference/ato_snapshot.md).
-Duplicate URLs within a session are deduplicated (last fetch wins).
+Every file that a function of this package has read since R was started,
+or since
+[`ato_manifest_clear()`](https://charlescoverdale.github.io/ato/reference/ato_manifest_clear.md).
+A file read several times is listed once.
 
 ## Usage
 
@@ -19,23 +15,31 @@ ato_manifest(format = c("df", "yaml", "json"))
 
 - format:
 
-  One of `"df"` (default, tidy data frame), `"yaml"`, or `"json"`.
+  `"df"` for a data frame (the default), `"yaml"` or `"json"` for text.
+  JSON needs the jsonlite package.
 
 ## Value
 
-A data frame, YAML string, or JSON string depending on `format`.
+One row or entry per file: `url`, `title`, `publisher`, `resource_id`
+and `package_id` (the identifiers of the file and its dataset on
+data.gov.au), `licence`, `sha256`, `size_bytes`, `retrieved` (when it
+was downloaded, in UTC), `snapshot_date` (see
+[`ato_snapshot()`](https://charlescoverdale.github.io/ato/reference/ato_snapshot.md)),
+`r_version` and `ato_version`.
 
 ## Details
 
-Attach the output to your paper's appendix, deposit it to Zenodo with
-[`ato_deposit_zenodo()`](https://charlescoverdale.github.io/ato/reference/ato_deposit_zenodo.md)
-to mint a DOI, or export with
-[`ato_manifest_write()`](https://charlescoverdale.github.io/ato/reference/ato_manifest_write.md)
-for CI artefacts.
+The ATO corrects files after publication and overwrites some of them
+each quarter or year, so an address alone does not say which data were
+used. The SHA-256 digest does: two files with the same digest are the
+same file. Keep the files themselves if you will need them again:
+[`ato_cache_info()`](https://charlescoverdale.github.io/ato/reference/ato_cache_info.md)
+says where they are.
 
 ## See also
 
 Other reproducibility:
+[`ato_cite()`](https://charlescoverdale.github.io/ato/reference/ato_cite.md),
 [`ato_deposit_zenodo()`](https://charlescoverdale.github.io/ato/reference/ato_deposit_zenodo.md),
 [`ato_manifest_clear()`](https://charlescoverdale.github.io/ato/reference/ato_manifest_clear.md),
 [`ato_manifest_write()`](https://charlescoverdale.github.io/ato/reference/ato_manifest_write.md),
@@ -45,19 +49,9 @@ Other reproducibility:
 ## Examples
 
 ``` r
-# \donttest{
-op <- options(ato.cache_dir = tempdir())
-ato_manifest_clear()
-ato_snapshot("2026-04-24")
-try(ato_individuals(year = "2022-23"))
-#> Error in ato_ckan_package(package_id) : 
-#>   data.gov.au returned HTTP 503 for package "taxation-statistics-2022-23".
-#> ℹ data.gov.au may be temporarily unavailable; try again later.
 ato_manifest()
-#>  [1] url           title         resource_id   package_id    licence      
-#>  [6] sha256        size_bytes    retrieved     snapshot_date r_version    
-#> [11] ato_version  
+#>  [1] url           title         publisher     resource_id   package_id   
+#>  [6] licence       sha256        size_bytes    retrieved     snapshot_date
+#> [11] r_version     ato_version  
 #> <0 rows> (or 0-length row.names)
-options(op)
-# }
 ```

@@ -1,40 +1,56 @@
-# Australian tax gaps estimates
+# Tax gaps
 
-Returns the ATO's annual Tax Gap publication: estimates of the
-difference between the tax theoretically payable under current law and
-the tax actually collected, across each tax type and taxpayer population
-(individuals not in business, small business, large corporate, GST,
-excise, fuel tax credits, PRRT, superannuation guarantee).
+The ATO's estimates of the difference between the tax it would collect
+if everybody complied fully and the tax it does collect, by tax and kind
+of taxpayer.
 
 ## Usage
 
 ``` r
-ato_tax_gaps(sheet = 1)
+ato_tax_gaps(published = "latest", subsets = FALSE, sheet = NULL)
 ```
 
 ## Source
 
-Australian Taxation Office Tax Gaps publication, CC BY 2.5 AU.
+Australian Taxation Office, Australian tax gaps, on
+[data.gov.au](https://data.gov.au/data/dataset/australian-tax-gaps).
 
 ## Arguments
 
+- published:
+
+  The year in which the ATO published the estimates, such as 2024, or
+  several. `"latest"` (the default) is the newest in the file. `"all"`
+  gives every set.
+
+- subsets:
+
+  `TRUE` to include estimates for parts of a population. The column
+  `data_type` tells them apart.
+
 - sheet:
 
-  Optional sheet name or index. The workbook contains separate sheets
-  for each tax-gap population (e.g. "Large corporate", "Small business",
-  "Individuals"). Pass the sheet name to extract a specific population.
-  `NULL` (default) returns sheet 1 (overview).
+  No longer used. The file has one table, and never had a sheet for each
+  kind of taxpayer.
 
 ## Value
 
-An `ato_tbl`. Tax-gap estimates are in nominal AUD millions of the
-reporting year and typically accompanied by a percentage-gap column.
+A data frame with one row per estimate: `population`, `program_type`,
+`tax`, `data_type` (`"Main"` or `"Subset"`), `publish_year`,
+`reliability` (the ATO's own rating), `year` (the financial year the
+estimate is for), `taxpayers` (how many), then amounts in millions of
+Australian dollars, in names that end in `_million`, and shares of the
+tax that should be paid, in names that end in `_share`: 0.05 is 5 per
+cent. The gross gap is before the ATO's compliance work and the net gap
+is after it.
 
 ## Details
 
-The Tax Gap series is used by Treasury (every MYEFO), the Parliamentary
-Budget Office, and academic researchers as the headline measure of
-revenue integrity.
+The ATO's file holds every estimate it has published since 2011, so the
+same tax and year is there many times, once for each time it was
+estimated. By default this returns the newest set of estimates, and only
+the ATO's headline populations. Its subsets are parts of those, so do
+not add them up together.
 
 ## References
 
@@ -42,20 +58,15 @@ Australian Taxation Office (annual). *Australian tax gaps: overview*.
 
 ## See also
 
-Other discovery:
-[`ato_catalog()`](https://charlescoverdale.github.io/ato/reference/ato_catalog.md),
+Other single taxes:
 [`ato_charities()`](https://charlescoverdale.github.io/ato/reference/ato_charities.md),
-[`ato_cite()`](https://charlescoverdale.github.io/ato/reference/ato_cite.md),
-[`ato_download()`](https://charlescoverdale.github.io/ato/reference/ato_download.md),
-[`ato_excise()`](https://charlescoverdale.github.io/ato/reference/ato_excise.md),
 [`ato_fbt()`](https://charlescoverdale.github.io/ato/reference/ato_fbt.md),
-[`ato_help()`](https://charlescoverdale.github.io/ato/reference/ato_help.md),
-[`ato_irpd()`](https://charlescoverdale.github.io/ato/reference/ato_irpd.md),
+[`ato_gst()`](https://charlescoverdale.github.io/ato/reference/ato_gst.md),
+[`ato_medicare_levy()`](https://charlescoverdale.github.io/ato/reference/ato_medicare_levy.md),
 [`ato_payg()`](https://charlescoverdale.github.io/ato/reference/ato_payg.md),
-[`ato_rdti()`](https://charlescoverdale.github.io/ato/reference/ato_rdti.md),
-[`ato_sme_benchmarks()`](https://charlescoverdale.github.io/ato/reference/ato_sme_benchmarks.md),
-[`ato_top_taxpayers()`](https://charlescoverdale.github.io/ato/reference/ato_top_taxpayers.md),
-[`ato_vttc()`](https://charlescoverdale.github.io/ato/reference/ato_vttc.md)
+[`ato_prrt()`](https://charlescoverdale.github.io/ato/reference/ato_prrt.md),
+[`ato_super_funds()`](https://charlescoverdale.github.io/ato/reference/ato_super_funds.md),
+[`ato_tax_expenditures()`](https://charlescoverdale.github.io/ato/reference/ato_tax_expenditures.md)
 
 ## Examples
 
@@ -64,14 +75,16 @@ Other discovery:
 op <- options(ato.cache_dir = tempdir())
 try({
   gaps <- ato_tax_gaps()
-  head(gaps)
+  newest <- gaps[ave(gaps$year, gaps$population, FUN = max) == gaps$year, ]
+  newest[, c("population", "year", "net_gap_million", "net_gap_share")]
 })
-#> Waiting 4s for retry backoff ■■■■■■■■                        
-#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■         
-#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Error in ato_ckan_package(package_id) : 
-#>   data.gov.au returned HTTP 503 for package "australian-tax-gaps".
-#> ℹ data.gov.au may be temporarily unavailable; try again later.
+#> Waiting 3s for retry backoff ■■■■■■■■■■■■■                   
+#> Waiting 3s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■   
+#> Waiting 3s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 
+#> Error : Could not look up the dataset "australian-tax-gaps".
+#> ✖ data.gov.au answered with an error (HTTP 503).
+#> ℹ If data.gov.au is down for long, see `?ato` for how to read the Internet
+#>   Archive's copies.
 options(op)
 # }
 ```

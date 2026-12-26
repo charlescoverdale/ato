@@ -1,9 +1,6 @@
-# Fetch CKAN metadata for an ATO dataset
+# One dataset: what it is and which files it has
 
-Returns structured metadata for any ATO dataset on data.gov.au: title,
-notes, licence, last-modified timestamp, resource count, and all
-resource URLs. Useful for detecting silent updates before clearing the
-cache, or for auditing what version of data you have.
+One dataset: what it is and which files it has
 
 ## Usage
 
@@ -15,54 +12,33 @@ ato_meta(x)
 
 - x:
 
-  Either an `ato_tbl` (as returned by any `ato_*` data function) or a
-  character CKAN package ID / slug (e.g.
-  `"taxation-statistics-2022-23"`, `"corporate-transparency"`).
+  The name of a dataset, such as `"taxation-statistics-2023-24"` (see
+  [`ato_catalog()`](https://charlescoverdale.github.io/ato/reference/ato_catalog.md)),
+  or a table from this package.
 
 ## Value
 
-A list with elements:
-
-- `id`: CKAN package slug
-
-- `title`: human-readable title
-
-- `notes`: dataset description (truncated to 400 chars)
-
-- `licence`: licence title
-
-- `metadata_modified`: ISO timestamp of last CKAN update
-
-- `n_resources`: number of downloadable files
-
-- `resource_urls`: character vector of all resource URLs
+A list: `id`, `title`, `notes`, `licence`, `metadata_modified` (when the
+entry last changed), `n_resources`, `resource_urls` (the addresses of
+the files) and `files`, a data frame with their names, addresses and
+when each was last changed.
 
 ## See also
 
-Other configuration:
-[`ato_cache_info()`](https://charlescoverdale.github.io/ato/reference/ato_cache_info.md),
-[`ato_clear_cache()`](https://charlescoverdale.github.io/ato/reference/ato_clear_cache.md)
+Other catalogue:
+[`ato_catalog()`](https://charlescoverdale.github.io/ato/reference/ato_catalog.md),
+[`ato_download()`](https://charlescoverdale.github.io/ato/reference/ato_download.md)
 
 ## Examples
 
 ``` r
 # \donttest{
 op <- options(ato.cache_dir = tempdir())
-try({
-  # By package ID
-  m <- ato_meta("taxation-statistics-2022-23")
-  m$metadata_modified
-
-  # From an ato_tbl
-  tbl <- ato_individuals(year = "2022-23")
-  ato_meta(tbl)
-})
-#> Waiting 3s for retry backoff ■■■■■■■■■■■                     
-#> Waiting 3s for retry backoff ■■■■■■■■■■■■■                   
-#> Waiting 3s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Error in ato_ckan_package(x) : 
-#>   data.gov.au returned HTTP 503 for package "taxation-statistics-2022-23".
-#> ℹ data.gov.au may be temporarily unavailable; try again later.
+try(head(ato_meta("taxation-statistics-2023-24")$files$name))
+#> Error : Could not look up the dataset "taxation-statistics-2023-24".
+#> ✖ data.gov.au answered with an error (HTTP 503).
+#> ℹ If data.gov.au is down for long, see `?ato` for how to read the Internet
+#>   Archive's copies.
 options(op)
 # }
 ```

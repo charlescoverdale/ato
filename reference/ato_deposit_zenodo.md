@@ -1,13 +1,10 @@
-# Prepare a Zenodo deposit payload for the session manifest
+# Deposit the files used in this session on Zenodo
 
-Builds the JSON metadata payload Zenodo expects for a data deposit,
-using the current
-[`ato_manifest()`](https://charlescoverdale.github.io/ato/reference/ato_manifest.md)
-and the snapshot pin set via
-[`ato_snapshot()`](https://charlescoverdale.github.io/ato/reference/ato_snapshot.md).
-The function does NOT upload by default; it returns the payload and
-saved manifest path so you can inspect before calling with
-`upload = TRUE`.
+The ATO corrects and replaces its files and keeps no old versions. A
+copy on Zenodo, with its own DOI, lets others repeat an analysis on the
+same data. This collects the files in
+[`ato_manifest()`](https://charlescoverdale.github.io/ato/reference/ato_manifest.md),
+together with the manifest, and can upload them as a draft.
 
 ## Usage
 
@@ -15,67 +12,74 @@ saved manifest path so you can inspect before calling with
 ato_deposit_zenodo(
   title = NULL,
   description = NULL,
-  creators = list(list(name = "Anonymous")),
-  keywords = c("ATO", "taxation", "Australia", "reproducibility"),
+  creators = NULL,
+  keywords = c("Australian Taxation Office", "Australia", "taxation statistics"),
   upload = FALSE,
   sandbox = FALSE,
-  token = Sys.getenv("ZENODO_TOKEN")
+  token = NULL
 )
 ```
 
+## Source
+
+Zenodo's interface: <https://developers.zenodo.org/>.
+
 ## Arguments
 
-- title:
+- title, description:
 
-  Deposit title. Defaults to "ATO data snapshot YYYY-MM-DD" using the
-  current snapshot pin.
-
-- description:
-
-  Free-text description. Defaults to a short auto-generated note listing
-  the datasets fetched.
+  The deposit's title and description. By default they say what the
+  files are and when they were downloaded.
 
 - creators:
 
-  List of creator records. Each should be a list with `name`, optional
-  `affiliation`, `orcid`. Defaults to a single anonymous entry; override
-  for published work.
+  Who is making the deposit, as a list of lists: each has a `name`
+  ("Family name, Given names") and may have an `affiliation` and an
+  `orcid`. Needed for an upload.
 
 - keywords:
 
-  Character vector of keywords. Defaults to
-  `c("ATO", "taxation", "Australia", "reproducibility")`.
+  Keywords, as text.
 
 - upload:
 
-  Logical; if `TRUE`, POSTs the deposit to Zenodo and uploads the
-  manifest CSV. Default `FALSE` (dry run).
+  `TRUE` to make the draft. `FALSE` (the default) only prepares it.
 
 - sandbox:
 
-  Logical; if `TRUE`, uses Zenodo Sandbox (sandbox.zenodo.org) for
-  testing. Default `FALSE`.
+  `TRUE` to use Zenodo's test site, which has its own accounts and
+  tokens.
 
 - token:
 
-  Zenodo personal access token. Defaults to
-  `Sys.getenv("ZENODO_TOKEN")`.
+  A Zenodo access token that may write deposits. By default it is read
+  from the environment variable `ZENODO_TOKEN`, or
+  `ZENODO_SANDBOX_TOKEN` with `sandbox = TRUE`.
 
 ## Value
 
-A list with `payload` (the JSON metadata), `manifest_path` (where the
-CSV manifest was staged), and if `upload = TRUE`, `deposit_id`,
-`doi_prereserve`, and `url`.
+Invisibly, a list: `payload` (what Zenodo is told about the deposit) and
+`files`, a data frame with the `path` of each file and its `name` in the
+deposit. After an upload also `deposit_id`, `doi` (reserved, and in use
+once you publish) and `url`, the address of the draft.
 
 ## Details
 
-To upload, supply a Zenodo personal access token via the `ZENODO_TOKEN`
-environment variable (or the `token` argument). Tokens can be generated
-at <https://zenodo.org/account/settings/applications/>.
+By default nothing is sent: look at the result first. With
+`upload = TRUE` it makes a draft on Zenodo. A draft is private and can
+be deleted. You publish it yourself, on Zenodo's website, and that
+cannot be undone.
+
+The ATO's files are under Creative Commons Attribution licences, which
+allow this as long as the ATO is credited. The description does that and
+gives the licence of each file. Zenodo's list has no Australian versions
+of these licences, so the deposit itself is marked "Other
+(Attribution)".
 
 ## See also
 
 Other reproducibility:
+[`ato_cite()`](https://charlescoverdale.github.io/ato/reference/ato_cite.md),
 [`ato_manifest()`](https://charlescoverdale.github.io/ato/reference/ato_manifest.md),
 [`ato_manifest_clear()`](https://charlescoverdale.github.io/ato/reference/ato_manifest_clear.md),
 [`ato_manifest_write()`](https://charlescoverdale.github.io/ato/reference/ato_manifest_write.md),
@@ -86,18 +90,19 @@ Other reproducibility:
 
 ``` r
 # \donttest{
+op <- options(ato.cache_dir = tempdir())
 try({
-  ato_snapshot("2026-04-24")
-  ato_deposit_zenodo(
-  title = "ATO data snapshot for working paper v1",
-  creators = list(list(name = "Coverdale, Charles")),
-  upload = FALSE
-  )
+  ato_payg("2023-24")
+  d <- ato_deposit_zenodo(creators = list(list(name = "Coverdale, Charles")))
+  d$files$name
 })
-#> Warning: Session manifest is empty.
-#> ℹ Fetch some datasets (e.g. `ato_individuals()`) first.
-#> ✔ Dry run: payload built, manifest staged at
-#>   /tmp/RtmpyXgYoD/ato_manifest_20261226_174143.csv.
-#> ℹ Call with `upload = TRUE` to deposit to Zenodo.
+#> Waiting 4s for retry backoff ■■■■■■■■■                       
+#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■    
+#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
+#> Error : Could not look up the dataset "taxation-statistics-2023-24".
+#> ✖ data.gov.au answered with an error (HTTP 503).
+#> ℹ If data.gov.au is down for long, see `?ato` for how to read the Internet
+#>   Archive's copies.
+options(op)
 # }
 ```

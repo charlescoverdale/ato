@@ -1,11 +1,6 @@
-# Compute the SHA-256 digest of a file
+# SHA-256 digest of a file
 
-Wraps [`tools::md5sum()`](https://rdrr.io/r/tools/md5sum.html) style
-behaviour for SHA-256 via the `digest` package when available, or falls
-back to a pure-R implementation via
-[`tools::md5sum()`](https://rdrr.io/r/tools/md5sum.html) + file length
-as a weaker check. For integrity work PBO/Grattan-grade, install the
-`digest` package (Suggests).
+SHA-256 digest of a file
 
 ## Usage
 
@@ -17,16 +12,16 @@ ato_sha256(file)
 
 - file:
 
-  Path to a local file.
+  Path of a file.
 
 ## Value
 
-A length-1 character string (hex digest), or `NA` if the file does not
-exist.
+The digest as 64 characters, or `NA` if there is no such file.
 
 ## See also
 
 Other reproducibility:
+[`ato_cite()`](https://charlescoverdale.github.io/ato/reference/ato_cite.md),
 [`ato_deposit_zenodo()`](https://charlescoverdale.github.io/ato/reference/ato_deposit_zenodo.md),
 [`ato_manifest()`](https://charlescoverdale.github.io/ato/reference/ato_manifest.md),
 [`ato_manifest_clear()`](https://charlescoverdale.github.io/ato/reference/ato_manifest_clear.md),
@@ -36,8 +31,9 @@ Other reproducibility:
 ## Examples
 
 ``` r
-f <- tempfile()
-writeLines("hello", f)
-ato_sha256(f)
-#> [1] "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03"
+path <- tempfile()
+writeBin(charToRaw("abc"), path)
+ato_sha256(path)
+#> [1] "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+unlink(path)
 ```

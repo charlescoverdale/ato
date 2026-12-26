@@ -1,17 +1,11 @@
-# Pin or inspect the session snapshot date
+# Label a session with a date
 
-Call once at the top of an analysis script to declare the vintage of ATO
-data you intend to use. Every subsequent `ato_*` fetch records this date
-in the `ato_tbl` provenance header, in
+Records a date that is then written into the header of every table, into
 [`ato_manifest()`](https://charlescoverdale.github.io/ato/reference/ato_manifest.md)
-entries, and in
-[`ato_cite()`](https://charlescoverdale.github.io/ato/reference/ato_cite.md)
-output. Combined with SHA-256 integrity (see
-[`ato_sha256()`](https://charlescoverdale.github.io/ato/reference/ato_sha256.md)
-and
-[`ato_manifest()`](https://charlescoverdale.github.io/ato/reference/ato_manifest.md)),
-this gives a reproducible audit trail acceptable for PBO or
-Grattan-style published work.
+and into
+[`ato_cite()`](https://charlescoverdale.github.io/ato/reference/ato_cite.md).
+Use it to say which edition of the data an analysis is meant to be based
+on.
 
 ## Usage
 
@@ -23,21 +17,25 @@ ato_snapshot(date)
 
 - date:
 
-  ISO `"YYYY-MM-DD"` character, `Date`, or `POSIXct`. Pass `NULL` to
-  clear.
+  A date, or text such as `"2026-04-24"`. `NULL` removes it. Leave it
+  out to see the date set.
 
 ## Value
 
-Invisibly, the new pinned date (as `Date`), or `NULL`.
+The date, or `NULL` if there is none. Invisibly when setting it.
 
 ## Details
 
-If called with no arguments, returns the current pin (or `NULL` if
-unset).
+It is only a label. It does not fetch the data as they were on that
+date: the ATO does not publish old versions of its files. To be able to
+repeat an analysis, keep the files (see
+[`ato_cache_info()`](https://charlescoverdale.github.io/ato/reference/ato_cache_info.md))
+and the manifest.
 
 ## See also
 
 Other reproducibility:
+[`ato_cite()`](https://charlescoverdale.github.io/ato/reference/ato_cite.md),
 [`ato_deposit_zenodo()`](https://charlescoverdale.github.io/ato/reference/ato_deposit_zenodo.md),
 [`ato_manifest()`](https://charlescoverdale.github.io/ato/reference/ato_manifest.md),
 [`ato_manifest_clear()`](https://charlescoverdale.github.io/ato/reference/ato_manifest_clear.md),

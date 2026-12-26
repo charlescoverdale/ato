@@ -1,6 +1,9 @@
-# Clear the session manifest
+# Forget the files used so far
 
-Clear the session manifest
+Empties
+[`ato_manifest()`](https://charlescoverdale.github.io/ato/reference/ato_manifest.md).
+Downloaded files stay where they are: to delete those, use
+[`ato_clear_cache()`](https://charlescoverdale.github.io/ato/reference/ato_clear_cache.md).
 
 ## Usage
 
@@ -10,11 +13,12 @@ ato_manifest_clear()
 
 ## Value
 
-Invisibly `NULL`. Useful at the top of a script when running repeatedly.
+`NULL`, invisibly.
 
 ## See also
 
 Other reproducibility:
+[`ato_cite()`](https://charlescoverdale.github.io/ato/reference/ato_cite.md),
 [`ato_deposit_zenodo()`](https://charlescoverdale.github.io/ato/reference/ato_deposit_zenodo.md),
 [`ato_manifest()`](https://charlescoverdale.github.io/ato/reference/ato_manifest.md),
 [`ato_manifest_write()`](https://charlescoverdale.github.io/ato/reference/ato_manifest_write.md),

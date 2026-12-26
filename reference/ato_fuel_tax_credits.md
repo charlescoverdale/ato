@@ -1,52 +1,51 @@
-# Fuel Tax Credits by industry and claim period
+# Fuel tax credits
 
-Returns the Fuel Tax Credits scheme data: entitlement rates by fuel
-type, claim totals by industry. FTC is a major implicit fossil-fuel
-subsidy and is a key lens for decarbonisation policy cost-benefit
-analysis.
+Businesses can claim back excise on fuel they use off public roads, or
+in heavy vehicles. `ato_fuel_tax_credits()` gives the credits paid by
+industry each year. For the rates per litre use `by = "rates"`.
 
 ## Usage
 
 ``` r
-ato_fuel_tax_credits(year = "latest", by = c("industry", "fuel", "period"))
+ato_fuel_tax_credits(
+  year = "latest",
+  by = c("industry", "rates"),
+  history = FALSE
+)
 ```
 
 ## Source
 
-Australian Taxation Office Excise and Fuel Tax Credit data. Licensed CC
-BY 3.0 AU.
+Australian Taxation Office, Taxation Statistics and Excise data, on
+[data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice).
 
 ## Arguments
 
 - year:
 
-  `"YYYY-YY"` or `"latest"`. Applies to `by = "industry"` only; the
-  rates file is a single all-years workbook.
+  Income year, such as `"2023-24"`, or `"latest"`. A number is the year
+  it starts in. Give several for a panel. Not used for `by = "rates"`.
 
 - by:
 
-  One of `"industry"` (default, claim totals by ANZSIC division, from
-  Taxation Statistics), `"fuel"` or `"period"` (both return the
-  historical entitlement-rate schedule by fuel type, from Excise Data).
+  `"industry"` (the default) for credits paid, or `"rates"` for the
+  credit per litre, which is `ato_excise("ftc_rates")`.
+
+- history:
+
+  `TRUE` for every year in the release named `year`.
 
 ## Value
 
-An `ato_tbl`.
-
-## Details
-
-FTC data lives in two different places and this function routes between
-them. Claim totals by industry are an Excise table inside the annual
-Taxation Statistics release (`tsNNexcise04ftcbyindustryyear.xlsx`).
-Entitlement rates are in the separate, more frequently updated Excise
-Data package (`historical-ftc-rates-*.xlsx`, rates by fuel type back to
-2006). Earlier versions looked for both in Excise Data, where the
-industry table has never been published.
+For `by = "industry"`, one row per industry and year: `year`,
+`broad_industry` and `fine_industry` (ANZSIC divisions and groups), then
+the ATO's columns, with counts in names that end in `_no` and amounts in
+Australian dollars of the year. For `by = "rates"` see
+[`ato_excise()`](https://charlescoverdale.github.io/ato/reference/ato_excise.md).
 
 ## References
 
-Commonwealth of Australia. *Fuel Tax Act 2006*; *Fuel Tax (Consequential
-and Transitional Provisions) Act 2006*.
+Commonwealth of Australia. *Fuel Tax Act 2006*.
 
 Campbell, R., Littleton, E. and Armistead, A. (2021). *Fossil fuel
 subsidies in Australia*. The Australia Institute. Counts fuel tax
@@ -55,28 +54,22 @@ credits as a subsidy, which is disputed.
 
 ## See also
 
-Other specialist:
-[`ato_compliance()`](https://charlescoverdale.github.io/ato/reference/ato_compliance.md),
-[`ato_division293()`](https://charlescoverdale.github.io/ato/reference/ato_division293.md),
-[`ato_international()`](https://charlescoverdale.github.io/ato/reference/ato_international.md),
-[`ato_medicare_levy()`](https://charlescoverdale.github.io/ato/reference/ato_medicare_levy.md),
-[`ato_prrt()`](https://charlescoverdale.github.io/ato/reference/ato_prrt.md),
-[`ato_rba()`](https://charlescoverdale.github.io/ato/reference/ato_rba.md),
-[`ato_state_tax()`](https://charlescoverdale.github.io/ato/reference/ato_state_tax.md),
-[`ato_tax_expenditures()`](https://charlescoverdale.github.io/ato/reference/ato_tax_expenditures.md),
-[`ato_whm()`](https://charlescoverdale.github.io/ato/reference/ato_whm.md)
+Other excise:
+[`ato_excise()`](https://charlescoverdale.github.io/ato/reference/ato_excise.md)
 
 ## Examples
 
 ``` r
 # \donttest{
 op <- options(ato.cache_dir = tempdir())
-try(head(ato_fuel_tax_credits(year = "latest", by = "industry")))
+try(head(ato_fuel_tax_credits("2023-24")))
 #> Waiting 4s for retry backoff ■■■■■■■■■                       
-#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Error in ato_ckan_search(q = "taxation-statistics", rows = 50L) : 
-#>   data.gov.au search returned HTTP 503.
-#> ℹ data.gov.au may be temporarily unavailable; try again later.
+#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■           
+#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 
+#> Error : Could not look up the dataset "taxation-statistics-2023-24".
+#> ✖ data.gov.au answered with an error (HTTP 503).
+#> ℹ If data.gov.au is down for long, see `?ato` for how to read the Internet
+#>   Archive's copies.
 options(op)
 # }
 ```

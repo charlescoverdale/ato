@@ -1,33 +1,50 @@
-# Superannuation fund aggregates
+# Superannuation funds
 
-Returns Taxation Statistics Super Funds tables or Self-Managed
-Superannuation Fund ('SMSF') aggregates, depending on `type`.
+Income, deductions and tax of superannuation funds, from their tax
+returns.
 
 ## Usage
 
 ``` r
-ato_super_funds(year = "latest", type = c("apra", "smsf", "all"))
+ato_super_funds(
+  year = "latest",
+  type = c("apra", "smsf", "all"),
+  history = FALSE
+)
 ```
 
 ## Source
 
-Australian Taxation Office Taxation Statistics Super Funds tables + SMSF
-statistical overview. Licensed CC BY 2.5 AU.
+Australian Taxation Office, Taxation Statistics, Superannuation funds
+tables 1 and 2, on
+[data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice).
+For assets, members and contributions of self-managed funds see
+`ato_download("self-managed-superannuation-funds", "annual-overview")`.
 
 ## Arguments
 
 - year:
 
-  `"YYYY-YY"` or `"latest"`.
+  Income year, such as `"2023-24"`, or `"latest"`. A number is the year
+  it starts in. Give several for a panel.
 
 - type:
 
-  One of `"apra"` (APRA-regulated funds, default), `"smsf"` (SMSF
-  statistical overview), or `"all"`.
+  `"apra"` (the default) for funds regulated by the Australian
+  Prudential Regulation Authority, `"smsf"` for self-managed funds, or
+  `"all"` for both, with a column that says which.
+
+- history:
+
+  `TRUE` for every year in the release, not just `year`: from 1989-90
+  for APRA funds and 2000-01 for self-managed funds.
 
 ## Value
 
-An `ato_tbl`.
+A data frame with one row per item and unit, in the order of the ATO's
+table: see
+[`ato_individuals()`](https://charlescoverdale.github.io/ato/reference/ato_individuals.md)
+for the columns. `fund_type` is there with `type = "all"`.
 
 ## References
 
@@ -36,11 +53,22 @@ Australian Taxation Office (annual). *Taxation Statistics*.
 
 Australian Prudential Regulation Authority (annual). *Annual
 superannuation bulletin*. Covers the funds that APRA regulates.
-<https://www.apra.gov.au/annual-superannuation-bulletin>
+<https://www.apra.gov.au/news-and-publications/annual-superannuation-bulletin>
 
 Commonwealth of Australia. *Superannuation Industry (Supervision) Act
-1993* (SIS Act); *Superannuation Guarantee (Administration) Act 1992*
-(SGAA).
+1993*; *Superannuation Guarantee (Administration) Act 1992*.
+
+## See also
+
+Other single taxes:
+[`ato_charities()`](https://charlescoverdale.github.io/ato/reference/ato_charities.md),
+[`ato_fbt()`](https://charlescoverdale.github.io/ato/reference/ato_fbt.md),
+[`ato_gst()`](https://charlescoverdale.github.io/ato/reference/ato_gst.md),
+[`ato_medicare_levy()`](https://charlescoverdale.github.io/ato/reference/ato_medicare_levy.md),
+[`ato_payg()`](https://charlescoverdale.github.io/ato/reference/ato_payg.md),
+[`ato_prrt()`](https://charlescoverdale.github.io/ato/reference/ato_prrt.md),
+[`ato_tax_expenditures()`](https://charlescoverdale.github.io/ato/reference/ato_tax_expenditures.md),
+[`ato_tax_gaps()`](https://charlescoverdale.github.io/ato/reference/ato_tax_gaps.md)
 
 ## Examples
 
@@ -48,16 +76,17 @@ Commonwealth of Australia. *Superannuation Industry (Supervision) Act
 # \donttest{
 op <- options(ato.cache_dir = tempdir())
 try({
-  s <- ato_super_funds(year = "2022-23", type = "apra")
-  head(s)
+  funds <- ato_super_funds("2023-24", type = "all")
+  funds[grepl("contributions", funds$item, ignore.case = TRUE), ]
 })
 #> Waiting 2s for retry backoff ■■■■■■■■■■■■■■■                 
 #> Waiting 2s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Waiting 3s for retry backoff ■■■■■■■■■■■■■                   
+#> Waiting 3s for retry backoff ■■■■■■■■■■■                     
 #> Waiting 3s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Error in ato_ckan_package(package_id) : 
-#>   data.gov.au returned HTTP 503 for package "taxation-statistics-2022-23".
-#> ℹ data.gov.au may be temporarily unavailable; try again later.
+#> Error : Could not look up the dataset "taxation-statistics-2023-24".
+#> ✖ data.gov.au answered with an error (HTTP 503).
+#> ℹ If data.gov.au is down for long, see `?ato` for how to read the Internet
+#>   Archive's copies.
 options(op)
 # }
 ```

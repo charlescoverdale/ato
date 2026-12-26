@@ -1,8 +1,8 @@
-# Download a resource from an ATO dataset
+# Download any of the ATO's files
 
-Low-level helper for arbitrary CKAN resources. Resolves the package by
-id (slug) and picks the first resource matching `pattern`, or the first
-resource if `pattern` is `NULL`.
+For the tables that have no function of their own. Taxation Statistics
+has about a hundred files a year, on partnerships, trusts, capital
+gains, rental property and more.
 
 ## Usage
 
@@ -10,8 +10,8 @@ resource if `pattern` is `NULL`.
 ato_download(
   id,
   pattern = NULL,
-  parse = c("auto", "csv", "xlsx", "none"),
-  sheet = 1
+  parse = c("auto", "raw", "none", "xlsx", "csv"),
+  sheet = NULL
 )
 ```
 
@@ -19,42 +19,44 @@ ato_download(
 
 - id:
 
-  CKAN package id (e.g. `"taxation-statistics-2022-23"` or
-  `"corporate-transparency"`).
+  The name of a dataset, such as `"taxation-statistics-2023-24"`. See
+  [`ato_catalog()`](https://charlescoverdale.github.io/ato/reference/ato_catalog.md).
 
 - pattern:
 
-  Optional regex applied to the resource filename and name.
+  A regular expression to look for in the names of the dataset's files,
+  whatever the case. `NULL` (the default) takes the first file.
+  `ato_meta(id)$files` lists them.
 
 - parse:
 
-  One of `"auto"` (default), `"csv"`, `"xlsx"`, or `"none"` (returns the
-  cached file path).
+  `"auto"` (the default) to read the file as a table, `"raw"` for the
+  cells of a sheet or CSV file as text, with nothing interpreted, or
+  `"none"` for the path of the downloaded file. `"xlsx"` and `"csv"` are
+  the same as `"auto"`.
 
 - sheet:
 
-  For XLSX resources: sheet index or name.
+  The sheet to read: its name, the end of its name such as `"3A"`, or
+  its number. `NULL` (the default) takes the first sheet of data,
+  leaving out notes and indexes.
 
 ## Value
 
-Either a file path (`parse = "none"`) or an `ato_tbl`.
+A data frame, or a path for `parse = "none"`.
+
+## Details
+
+The ATO's tables come in two layouts, and the package tells them apart.
+A table with groups down the side and items across the top is returned
+as it is, with one column per item. A table with years across the top is
+returned with one row per item and year.
 
 ## See also
 
-Other discovery:
+Other catalogue:
 [`ato_catalog()`](https://charlescoverdale.github.io/ato/reference/ato_catalog.md),
-[`ato_charities()`](https://charlescoverdale.github.io/ato/reference/ato_charities.md),
-[`ato_cite()`](https://charlescoverdale.github.io/ato/reference/ato_cite.md),
-[`ato_excise()`](https://charlescoverdale.github.io/ato/reference/ato_excise.md),
-[`ato_fbt()`](https://charlescoverdale.github.io/ato/reference/ato_fbt.md),
-[`ato_help()`](https://charlescoverdale.github.io/ato/reference/ato_help.md),
-[`ato_irpd()`](https://charlescoverdale.github.io/ato/reference/ato_irpd.md),
-[`ato_payg()`](https://charlescoverdale.github.io/ato/reference/ato_payg.md),
-[`ato_rdti()`](https://charlescoverdale.github.io/ato/reference/ato_rdti.md),
-[`ato_sme_benchmarks()`](https://charlescoverdale.github.io/ato/reference/ato_sme_benchmarks.md),
-[`ato_tax_gaps()`](https://charlescoverdale.github.io/ato/reference/ato_tax_gaps.md),
-[`ato_top_taxpayers()`](https://charlescoverdale.github.io/ato/reference/ato_top_taxpayers.md),
-[`ato_vttc()`](https://charlescoverdale.github.io/ato/reference/ato_vttc.md)
+[`ato_meta()`](https://charlescoverdale.github.io/ato/reference/ato_meta.md)
 
 ## Examples
 
@@ -62,15 +64,15 @@ Other discovery:
 # \donttest{
 op <- options(ato.cache_dir = tempdir())
 try({
-  cat <- ato_download("corporate-transparency",
-                      pattern = "2023",
-                      parse = "csv")
+  trusts <- ato_download("taxation-statistics-2023-24", "trusts04")
+  head(trusts[, 1:4])
 })
 #> Waiting 2s for retry backoff ■■■■■■■■■■■■■■■                 
 #> Waiting 2s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Error in ato_ckan_package(package_id) : 
-#>   data.gov.au returned HTTP 503 for package "corporate-transparency".
-#> ℹ data.gov.au may be temporarily unavailable; try again later.
+#> Error : Could not look up the dataset "taxation-statistics-2023-24".
+#> ✖ data.gov.au answered with an error (HTTP 503).
+#> ℹ If data.gov.au is down for long, see `?ato` for how to read the Internet
+#>   Archive's copies.
 options(op)
 # }
 ```

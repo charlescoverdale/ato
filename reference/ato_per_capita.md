@@ -1,6 +1,8 @@
-# Express an aggregate per capita using ABS ERP
+# Amounts per head of population
 
-Express an aggregate per capita using ABS ERP
+Divides each amount by the estimated resident population at 30 June, the
+last day of the financial year. That counts everybody, children
+included, not just taxpayers.
 
 ## Usage
 
@@ -12,28 +14,24 @@ ato_per_capita(x, year, erp = NULL)
 
 - x:
 
-  Numeric vector of aggregate values (same length as `year`).
+  Totals.
 
 - year:
 
-  Character vector of financial years.
+  The income year of each total, such as `"2022-23"`, or one year for
+  all of them.
 
 - erp:
 
-  Optional override: data frame with columns `financial_year` and
-  `erp_june_australia_thousands`.
+  Your own population: a data frame with the columns `financial_year`
+  and `erp_june_australia_thousands`. `NULL` (the default) uses the
+  package's. See
+  [`ato_crosswalk()`](https://charlescoverdale.github.io/ato/reference/ato_crosswalk.md).
 
 ## Value
 
-Numeric vector of per-capita values (same units as `x` per person).
-
-## Details
-
-Divides the input by Estimated Resident Population at 30 June of the
-financial year's end (a stock measure). For flow-style measures where a
-mid-year-average population is preferable, substitute a custom `erp =`
-argument. ERP is ABS's preferred population-denominator concept for
-per-capita economic statistics (see cat. 3101.0 methodology).
+A numeric vector, in the units of `x` per person. A total from a year
+without a population is `NA`, with a warning.
 
 ## References
 
@@ -42,18 +40,17 @@ Territory Population*. Catalogue 3101.0.
 
 ## See also
 
-Other harmonisation:
+Other helpers:
 [`ato_crosswalk()`](https://charlescoverdale.github.io/ato/reference/ato_crosswalk.md),
 [`ato_deflate()`](https://charlescoverdale.github.io/ato/reference/ato_deflate.md),
 [`ato_harmonise()`](https://charlescoverdale.github.io/ato/reference/ato_harmonise.md),
 [`ato_reconcile()`](https://charlescoverdale.github.io/ato/reference/ato_reconcile.md),
-[`ato_schema_map()`](https://charlescoverdale.github.io/ato/reference/ato_schema_map.md),
 [`ato_to_taxstats()`](https://charlescoverdale.github.io/ato/reference/ato_to_taxstats.md)
 
 ## Examples
 
 ``` r
-# Income tax per person, 2022-23 FBO headline
+# Income tax and other withholding per person in 2022-23
 ato_per_capita(296.658e9, "2022-23")
 #> [1] 11127.46
 ```

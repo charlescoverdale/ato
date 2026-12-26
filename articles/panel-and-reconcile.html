@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Panels, harmonisation, reconciliation, real terms, per-capita • ato</title>
+<title>Several years at once • ato</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Panels, harmonisation, reconciliation, real terms, per-capita">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Several years at once">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -32,11 +32,11 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/canonical-replications.html">Canonical replications: top 1% share, corporate ETR, tax gap trend</a></li>
-    <li><a class="dropdown-item" href="../articles/interop-grattan-taxstats.html">Interop with grattan and taxstats: costing a hypothetical reform</a></li>
-    <li><a class="dropdown-item" href="../articles/methodology.html">Methodology: hand-computed worked examples</a></li>
-    <li><a class="dropdown-item" href="../articles/panel-and-reconcile.html">Panels, harmonisation, reconciliation, real terms, per-capita</a></li>
-    <li><a class="dropdown-item" href="../articles/reproducibility.html">Reproducibility workflow: snapshot, manifest, SHA-256, Zenodo</a></li>
+<li><a class="dropdown-item" href="../articles/canonical-replications.html">Three questions the data can answer</a></li>
+    <li><a class="dropdown-item" href="../articles/interop-grattan-taxstats.html">Working with samples of individual returns</a></li>
+    <li><a class="dropdown-item" href="../articles/methodology.html">How the package reads the ATO's files</a></li>
+    <li><a class="dropdown-item" href="../articles/panel-and-reconcile.html">Several years at once</a></li>
+    <li><a class="dropdown-item" href="../articles/reproducibility.html">Saying exactly what you used</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -59,7 +59,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Panels, harmonisation, reconciliation, real terms, per-capita</h1>
+      <h1>Several years at once</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/charlescoverdale/ato/blob/main/vignettes/panel-and-reconcile.Rmd" class="external-link"><code>vignettes/panel-and-reconcile.Rmd</code></a></small>
@@ -68,87 +68,145 @@
 
     
     
-<p>This vignette walks through the four panel-ready transformations that
-take raw ATO fetches to a defensible longitudinal analysis:</p>
-<ol style="list-style-type: decimal">
-<li>Stack multiple years with <code>year =</code> vector input.</li>
-<li>Harmonise column names across releases with
-<code><a href="../reference/ato_harmonise.html">ato_harmonise()</a></code>.</li>
-<li>Reconcile totals against Final Budget Outcome with
-<code><a href="../reference/ato_reconcile.html">ato_reconcile()</a></code>.</li>
-<li>Express in real terms and per capita with <code><a href="../reference/ato_deflate.html">ato_deflate()</a></code>
-and <code><a href="../reference/ato_per_capita.html">ato_per_capita()</a></code>.</li>
-</ol>
-<div class="section level2">
-<h2 id="build-a-multi-year-panel">Build a multi-year panel<a class="anchor" aria-label="anchor" href="#build-a-multi-year-panel"></a>
-</h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/ato/">ato</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">pc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_individuals_postcode.html">ato_individuals_postcode</a></span><span class="op">(</span></span>
-<span>  year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2018-19"</span>, <span class="st">"2019-20"</span>, <span class="st">"2020-21"</span>,</span>
-<span>           <span class="st">"2021-22"</span>, <span class="st">"2022-23"</span>, <span class="st">"2023-24"</span><span class="op">)</span>,</span>
-<span>  state <span class="op">=</span> <span class="st">"NSW"</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">pc</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">pc</span><span class="op">$</span><span class="va">year</span><span class="op">)</span></span></code></pre></div>
-</div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/ato/">ato</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
-<h2 id="harmonise-column-names">Harmonise column names<a class="anchor" aria-label="anchor" href="#harmonise-column-names"></a>
+<h2 id="one-long-table-or-many-releases">One long table, or many releases<a class="anchor" aria-label="anchor" href="#one-long-table-or-many-releases"></a>
 </h2>
-<p>Column names drift: <code>total_income</code> in some years,
-<code>total_income_or_loss</code> in others; <code>state</code> vs
-<code>state_territory</code>. <code><a href="../reference/ato_harmonise.html">ato_harmonise()</a></code> renames
-columns to canonical names from <code>ATO_COL_VARIANTS</code>.</p>
+<p>There are two ways to get more than one year, and they give different
+things.</p>
+<p>Some tables cover many years by themselves. With
+<code>history = TRUE</code> you get all of them from one release, as the
+ATO now counts them:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">pc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_harmonise.html">ato_harmonise</a></span><span class="op">(</span><span class="va">pc</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">pc</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="reconcile-against-commonwealth-totals">Reconcile against Commonwealth totals<a class="anchor" aria-label="anchor" href="#reconcile-against-commonwealth-totals"></a>
-</h2>
-<p>Before reporting a panel sum in a paper, check it against the Final
-Budget Outcome. A 1-3 per cent accrual-vs-cash gap is expected; larger
-gaps warrant investigation.</p>
+<code class="sourceCode R"><span><span class="va">firms</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_companies.html">ato_companies</a></span><span class="op">(</span><span class="st">"latest"</span>, <span class="st">"snapshot"</span>, history <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">firms</span><span class="op">$</span><span class="va">year</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "1980-81" "2023-24"</span></span>
+<span><span class="va">net</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">firms</span><span class="op">[</span><span class="va">firms</span><span class="op">$</span><span class="va">item</span> <span class="op">==</span> <span class="st">"Net tax"</span> <span class="op">&amp;</span> <span class="va">firms</span><span class="op">$</span><span class="va">unit</span> <span class="op">==</span> <span class="st">"$"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"year"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">net</span>, <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="co">#&gt;          year        value</span></span>
+<span><span class="co">#&gt; 16240 2019-20  91160053015</span></span>
+<span><span class="co">#&gt; 16646 2020-21 108955736905</span></span>
+<span><span class="co">#&gt; 17052 2021-22 130462435632</span></span>
+<span><span class="co">#&gt; 17458 2022-23 141881682242</span></span>
+<span><span class="co">#&gt; 17864 2023-24 144581584420</span></span></code></pre></div>
+<p>Other tables cover one year. Give several years, and the package
+reads each year’s own release and puts them together:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ind_2223</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_individuals.html">ato_individuals</a></span><span class="op">(</span>year <span class="op">=</span> <span class="st">"2022-23"</span><span class="op">)</span></span>
-<span><span class="va">total_tax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">ind_2223</span><span class="op">$</span><span class="va">tax_payable</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="../reference/ato_reconcile.html">ato_reconcile</a></span><span class="op">(</span></span>
-<span>  value   <span class="op">=</span> <span class="va">total_tax</span>,</span>
-<span>  year    <span class="op">=</span> <span class="st">"2022-23"</span>,</span>
-<span>  measure <span class="op">=</span> <span class="st">"individuals_income_tax_net"</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="real-terms-comparison">Real-terms comparison<a class="anchor" aria-label="anchor" href="#real-terms-comparison"></a>
-</h2>
-<p>ATO values are nominal AUD of the reporting year. For time-series
-comparison, deflate to a common base year using the bundled ABS CPI
-series.</p>
+<code class="sourceCode R"><span><span class="va">panel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_companies.html">ato_companies</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2011-12"</span>, <span class="st">"2013-14"</span>, <span class="st">"2015-16"</span>, <span class="st">"2023-24"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ 128 columns are not in every year. They are blank (`NA`) in the years that do not have</span></span>
+<span><span class="co">#&gt;   them.</span></span>
+<span><span class="co">#&gt; ℹ These are items that the ATO added, dropped or renamed.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">panel</span><span class="op">$</span><span class="va">year</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; 2011-12 2013-14 2015-16 2023-24 </span></span>
+<span><span class="co">#&gt;     199     198     214     213</span></span></code></pre></div>
+<p>The first message is about columns. The ATO adds and drops items from
+year to year, and a column that a year does not have is <code>NA</code>
+for that year. These are the first of the columns that every year
+has:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">panel_annual</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">taxable_income</span> <span class="op">~</span> <span class="va">year</span>, data <span class="op">=</span> <span class="va">pc</span>, FUN <span class="op">=</span> <span class="va">sum</span>,</span>
-<span>                          na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="va">panel_annual</span><span class="op">$</span><span class="va">real_2022_23</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_deflate.html">ato_deflate</a></span><span class="op">(</span></span>
-<span>  <span class="va">panel_annual</span><span class="op">$</span><span class="va">taxable_income</span>,</span>
-<span>  year <span class="op">=</span> <span class="va">panel_annual</span><span class="op">$</span><span class="va">year</span>,</span>
-<span>  base <span class="op">=</span> <span class="st">"2022-23"</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">panel_annual</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">gaps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">panel</span>, <span class="kw">function</span><span class="op">(</span><span class="va">column</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">column</span><span class="op">)</span>, <span class="va">panel</span><span class="op">$</span><span class="va">year</span>, <span class="va">all</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">!</span><span class="va">gaps</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 133</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">panel</span><span class="op">)</span><span class="op">[</span><span class="op">!</span><span class="va">gaps</span><span class="op">]</span>, <span class="fl">12</span><span class="op">)</span></span>
+<span><span class="co">#&gt;  [1] "year"                                    "broad_industry"                         </span></span>
+<span><span class="co">#&gt;  [3] "fine_industry"                           "companies_no"                           </span></span>
+<span><span class="co">#&gt;  [5] "other_sales_of_goods_and_services_no"    "other_sales_of_goods_and_services"      </span></span>
+<span><span class="co">#&gt;  [7] "gross_distribution_from_partnerships_no" "gross_distribution_from_partnerships"   </span></span>
+<span><span class="co">#&gt;  [9] "gross_distribution_from_trusts_no"       "gross_distribution_from_trusts"         </span></span>
+<span><span class="co">#&gt; [11] "gross_interest_no"                       "gross_interest"</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="per-capita-normalisation">Per-capita normalisation<a class="anchor" aria-label="anchor" href="#per-capita-normalisation"></a>
+<h2 id="what-changes-from-year-to-year">What changes from year to year<a class="anchor" aria-label="anchor" href="#what-changes-from-year-to-year"></a>
 </h2>
+<p>The package gives the same thing the same name in every year: a
+column, an industry, a state. It cannot undo changes in what the ATO
+counts:</p>
+<ul>
+<li>
+<strong>Industries.</strong> Divisions A to S are those of the 2006
+standard classification in all years. The rows “Other” are not the same
+from year to year.</li>
+<li>
+<strong>Privacy.</strong> In the releases for 2011-12 and 2012-13
+the ATO rounded many counts to the nearest 5. Later ones leave out small
+groups, or add them to others.</li>
+<li>
+<strong>Who is counted.</strong> The table of people by industry had
+everyone in it up to 2018-19. Since 2019-20 it has only people with some
+business income or expenses.</li>
+<li>
+<strong>Late returns.</strong> A release counts the returns
+processed by 31 October of the year after its own, and the next two
+releases add the later ones. Net tax of people for 2022-23 was AUD 298.0
+billion in its own release and AUD 308.1 billion a year later. So do not
+mix years read from their own release with years read with
+<code>history = TRUE</code>.</li>
+</ul>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">panel_annual</span><span class="op">$</span><span class="va">per_capita</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_per_capita.html">ato_per_capita</a></span><span class="op">(</span></span>
-<span>  <span class="va">panel_annual</span><span class="op">$</span><span class="va">real_2022_23</span>,</span>
-<span>  year <span class="op">=</span> <span class="va">panel_annual</span><span class="op">$</span><span class="va">year</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">panel_annual</span></span></code></pre></div>
-<p>The resulting four-column data frame (year, nominal, real, per
-capita) is the canonical shape for distributional and time-series tax
-papers.</p>
+<code class="sourceCode R"><span><span class="va">mining</span> <span class="op">&lt;-</span> <span class="va">panel</span><span class="op">[</span><span class="va">panel</span><span class="op">$</span><span class="va">broad_industry</span> <span class="op">==</span> <span class="st">"B. Mining"</span>, <span class="op">]</span></span>
+<span><span class="va">tax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">companies_no</span>, <span class="va">net_tax</span><span class="op">)</span> <span class="op">~</span> <span class="va">year</span>, <span class="va">mining</span>, <span class="va">sum</span><span class="op">)</span></span>
+<span><span class="va">tax</span></span>
+<span><span class="co">#&gt;      year companies_no     net_tax</span></span>
+<span><span class="co">#&gt; 1 2011-12         5420 15149433153</span></span>
+<span><span class="co">#&gt; 2 2013-14         5674 12763302682</span></span>
+<span><span class="co">#&gt; 3 2015-16         6554  5883391669</span></span>
+<span><span class="co">#&gt; 4 2023-24         8073 47290613157</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="prices-and-population">Prices and population<a class="anchor" aria-label="anchor" href="#prices-and-population"></a>
+</h2>
+<p><code><a href="../reference/ato_deflate.html">ato_deflate()</a></code> turns amounts into the prices of one year,
+with the consumer price index of the Australian Bureau of Statistics.
+<code><a href="../reference/ato_per_capita.html">ato_per_capita()</a></code> divides by the population at 30 June.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tax</span><span class="op">$</span><span class="va">real</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_deflate.html">ato_deflate</a></span><span class="op">(</span><span class="va">tax</span><span class="op">$</span><span class="va">net_tax</span>, <span class="va">tax</span><span class="op">$</span><span class="va">year</span>, base <span class="op">=</span> <span class="st">"2023-24"</span><span class="op">)</span></span>
+<span><span class="va">tax</span><span class="op">$</span><span class="va">per_head</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_per_capita.html">ato_per_capita</a></span><span class="op">(</span><span class="va">tax</span><span class="op">$</span><span class="va">real</span>, <span class="va">tax</span><span class="op">$</span><span class="va">year</span><span class="op">)</span></span>
+<span><span class="va">tax</span></span>
+<span><span class="co">#&gt;      year companies_no     net_tax        real  per_head</span></span>
+<span><span class="co">#&gt; 1 2011-12         5420 15149433153 20739573986  912.3114</span></span>
+<span><span class="co">#&gt; 2 2013-14         5674 12763302682 16640915592  708.8480</span></span>
+<span><span class="co">#&gt; 3 2015-16         6554  5883391669  7437085129  307.4319</span></span>
+<span><span class="co">#&gt; 4 2023-24         8073 47290613157 47290613157 1739.0091</span></span></code></pre></div>
+<p>The index and the population come with the package.
+<code>ato_crosswalk("cpi")</code> and <code>ato_crosswalk("erp")</code>
+show them, and you can give your own instead. For an income, a wage
+index may suit better than prices.</p>
+</div>
+<div class="section level2">
+<h2 id="beside-the-budget">Beside the budget<a class="anchor" aria-label="anchor" href="#beside-the-budget"></a>
+</h2>
+<p>Before you publish a total, compare it with the budget.
+<code><a href="../reference/ato_reconcile.html">ato_reconcile()</a></code> does that for eight measures from
+2019-20:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">people</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_individuals.html">ato_individuals</a></span><span class="op">(</span><span class="st">"latest"</span>, history <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">people</span> <span class="op">&lt;-</span> <span class="va">people</span><span class="op">[</span><span class="va">people</span><span class="op">$</span><span class="va">item</span> <span class="op">==</span> <span class="st">"Net tax"</span> <span class="op">&amp;</span> <span class="va">people</span><span class="op">$</span><span class="va">unit</span> <span class="op">==</span> <span class="st">"$"</span> <span class="op">&amp;</span> <span class="va">people</span><span class="op">$</span><span class="va">year</span> <span class="op">&gt;=</span> <span class="st">"2019-20"</span>, <span class="op">]</span></span>
+<span></span>
+<span><span class="va">check</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">people</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="../reference/ato_reconcile.html">ato_reconcile</a></span><span class="op">(</span><span class="va">people</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="va">people</span><span class="op">$</span><span class="va">year</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="st">"individuals_income_tax_net"</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>year <span class="op">=</span> <span class="va">check</span><span class="op">$</span><span class="va">year</span>, ato_bn <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">check</span><span class="op">$</span><span class="va">value_aud</span> <span class="op">/</span> <span class="fl">1e9</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>           budget_bn <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">check</span><span class="op">$</span><span class="va">reference_aud</span> <span class="op">/</span> <span class="fl">1e9</span>, <span class="fl">1</span><span class="op">)</span>, difference <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">check</span><span class="op">$</span><span class="va">pct_diff</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      year ato_bn budget_bn difference</span></span>
+<span><span class="co">#&gt; 1 2019-20  235.9     221.9      0.063</span></span>
+<span><span class="co">#&gt; 2 2020-21  248.5     233.0      0.067</span></span>
+<span><span class="co">#&gt; 3 2021-22  279.9     259.1      0.081</span></span>
+<span><span class="co">#&gt; 4 2022-23  308.1     296.7      0.039</span></span>
+<span><span class="co">#&gt; 5 2023-24  329.5     331.5     -0.006</span></span></code></pre></div>
+<p>Differences of several per cent are normal, because the two count
+different things. The ATO’s table has the tax on the income of a year.
+The budget has the cash that came in during it, much of it on the income
+of another year, and its line for individuals includes other withholding
+taxes. A difference of half or double is not normal. It usually means
+that a total has been added to its own parts, or that millions have been
+taken for dollars:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_reconcile.html">ato_reconcile</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">people</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">people</span><span class="op">$</span><span class="va">year</span> <span class="op">==</span> <span class="st">"2023-24"</span><span class="op">]</span>, <span class="st">"2023-24"</span>, <span class="st">"individuals_income_tax_net"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: The total is 98.8 per cent above the budget's figure.</span></span>
+<span><span class="co">#&gt; ℹ Total: AUD 659.028 billion. Budget: AUD 331.513 billion.</span></span>
+<span><span class="co">#&gt; ℹ The two measure different things: see `?ato_reconcile`.</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -1,31 +1,49 @@
-# Fringe Benefits Tax statistics
+# Fringe benefits tax
 
-Returns the ATO's annual Fringe Benefits Tax (FBT) Taxation Statistics:
-employer counts, gross taxable value, FBT payable, and employee benefit
-counts by benefit type and industry. Used by Treasury, PBO, and
-researchers evaluating the FBT concession system (electric vehicles,
-remote area exemptions, novated leases).
+Fringe benefits tax returns of employers. The tax has its own year, from
+1 April to 31 March: 2023-24 is the year to 31 March 2024.
 
 ## Usage
 
 ``` r
-ato_fbt(year = "latest")
+ato_fbt(
+  year = "latest",
+  table = c("overview", "industry", "size"),
+  history = FALSE
+)
 ```
 
 ## Source
 
-Australian Taxation Office FBT Taxation Statistics on data.gov.au.
-Licensed CC BY 2.5 AU.
+Australian Taxation Office, Taxation Statistics, on
+[data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice).
 
 ## Arguments
 
 - year:
 
-  Income year in `"YYYY-YY"` form (e.g. `"2022-23"`) or `"latest"`.
+  Year, such as `"2023-24"`, or `"latest"`. A number is the year it
+  starts in. Give several for a panel.
+
+- table:
+
+  `"overview"` (the default) for all items by year, `"industry"` for
+  items by industry and taxable status, or `"size"` by range of tax
+  payable.
+
+- history:
+
+  `TRUE` for every year in the release named `year`. Only for
+  `"overview"`.
 
 ## Value
 
-An `ato_tbl`. Monetary values in nominal AUD.
+A data frame. `"overview"` has one row per item: see
+[`ato_individuals()`](https://charlescoverdale.github.io/ato/reference/ato_individuals.md)
+for the columns. The others have one row per group, with counts in
+columns that end in `_no` and amounts in Australian dollars of the year.
+In `"industry"` the employers with no tax to pay are one row for all
+industries, and Australian Government departments are another.
 
 ## References
 
@@ -35,36 +53,29 @@ exempts some electric cars from 1 July 2022.
 
 ## See also
 
-Other discovery:
-[`ato_catalog()`](https://charlescoverdale.github.io/ato/reference/ato_catalog.md),
+Other single taxes:
 [`ato_charities()`](https://charlescoverdale.github.io/ato/reference/ato_charities.md),
-[`ato_cite()`](https://charlescoverdale.github.io/ato/reference/ato_cite.md),
-[`ato_download()`](https://charlescoverdale.github.io/ato/reference/ato_download.md),
-[`ato_excise()`](https://charlescoverdale.github.io/ato/reference/ato_excise.md),
-[`ato_help()`](https://charlescoverdale.github.io/ato/reference/ato_help.md),
-[`ato_irpd()`](https://charlescoverdale.github.io/ato/reference/ato_irpd.md),
+[`ato_gst()`](https://charlescoverdale.github.io/ato/reference/ato_gst.md),
+[`ato_medicare_levy()`](https://charlescoverdale.github.io/ato/reference/ato_medicare_levy.md),
 [`ato_payg()`](https://charlescoverdale.github.io/ato/reference/ato_payg.md),
-[`ato_rdti()`](https://charlescoverdale.github.io/ato/reference/ato_rdti.md),
-[`ato_sme_benchmarks()`](https://charlescoverdale.github.io/ato/reference/ato_sme_benchmarks.md),
-[`ato_tax_gaps()`](https://charlescoverdale.github.io/ato/reference/ato_tax_gaps.md),
-[`ato_top_taxpayers()`](https://charlescoverdale.github.io/ato/reference/ato_top_taxpayers.md),
-[`ato_vttc()`](https://charlescoverdale.github.io/ato/reference/ato_vttc.md)
+[`ato_prrt()`](https://charlescoverdale.github.io/ato/reference/ato_prrt.md),
+[`ato_super_funds()`](https://charlescoverdale.github.io/ato/reference/ato_super_funds.md),
+[`ato_tax_expenditures()`](https://charlescoverdale.github.io/ato/reference/ato_tax_expenditures.md),
+[`ato_tax_gaps()`](https://charlescoverdale.github.io/ato/reference/ato_tax_gaps.md)
 
 ## Examples
 
 ``` r
 # \donttest{
 op <- options(ato.cache_dir = tempdir())
-try({
-  fbt <- ato_fbt(year = "2022-23")
-  head(fbt)
-})
+try(head(ato_fbt("2023-24")))
 #> Waiting 4s for retry backoff ■■■■■■■■                        
-#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■            
+#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■        
 #> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Error in ato_ckan_package(package_id) : 
-#>   data.gov.au returned HTTP 503 for package "taxation-statistics-2022-23".
-#> ℹ data.gov.au may be temporarily unavailable; try again later.
+#> Error : Could not look up the dataset "taxation-statistics-2023-24".
+#> ✖ data.gov.au answered with an error (HTTP 503).
+#> ℹ If data.gov.au is down for long, see `?ato` for how to read the Internet
+#>   Archive's copies.
 options(op)
 # }
 ```

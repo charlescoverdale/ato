@@ -1,8 +1,6 @@
-# ATO dataset catalogue
+# The ATO's datasets on data.gov.au
 
-Returns a summary of all datasets published by the Australian Taxation
-Office on data.gov.au. Each row is a CKAN "package" with an id (slug),
-title, licence, modification date, and resource count.
+The ATO's datasets on data.gov.au
 
 ## Usage
 
@@ -12,52 +10,45 @@ ato_catalog(q = NULL)
 
 ## Source
 
-'data.gov.au' CKAN endpoint
-<https://data.gov.au/data/organization/australiantaxationoffice>.
+[data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice).
 
 ## Arguments
 
 - q:
 
-  Optional free-text filter (CKAN Solr query). `NULL` returns the full
-  ATO catalogue.
+  Words to search for. `NULL` (the default) gives all of them.
 
 ## Value
 
-An `ato_tbl` with one row per dataset.
+A data frame with one row per dataset: `id` (for
+[`ato_meta()`](https://charlescoverdale.github.io/ato/reference/ato_meta.md)
+and
+[`ato_download()`](https://charlescoverdale.github.io/ato/reference/ato_download.md)),
+`title`, `notes` (the first 200 characters of the description),
+`licence`, `n_resources` (how many files) and `modified`. The site's
+search can lag behind: a dataset that is missing here may still open
+with
+[`ato_meta()`](https://charlescoverdale.github.io/ato/reference/ato_meta.md).
 
 ## See also
 
-Other discovery:
-[`ato_charities()`](https://charlescoverdale.github.io/ato/reference/ato_charities.md),
-[`ato_cite()`](https://charlescoverdale.github.io/ato/reference/ato_cite.md),
+Other catalogue:
 [`ato_download()`](https://charlescoverdale.github.io/ato/reference/ato_download.md),
-[`ato_excise()`](https://charlescoverdale.github.io/ato/reference/ato_excise.md),
-[`ato_fbt()`](https://charlescoverdale.github.io/ato/reference/ato_fbt.md),
-[`ato_help()`](https://charlescoverdale.github.io/ato/reference/ato_help.md),
-[`ato_irpd()`](https://charlescoverdale.github.io/ato/reference/ato_irpd.md),
-[`ato_payg()`](https://charlescoverdale.github.io/ato/reference/ato_payg.md),
-[`ato_rdti()`](https://charlescoverdale.github.io/ato/reference/ato_rdti.md),
-[`ato_sme_benchmarks()`](https://charlescoverdale.github.io/ato/reference/ato_sme_benchmarks.md),
-[`ato_tax_gaps()`](https://charlescoverdale.github.io/ato/reference/ato_tax_gaps.md),
-[`ato_top_taxpayers()`](https://charlescoverdale.github.io/ato/reference/ato_top_taxpayers.md),
-[`ato_vttc()`](https://charlescoverdale.github.io/ato/reference/ato_vttc.md)
+[`ato_meta()`](https://charlescoverdale.github.io/ato/reference/ato_meta.md)
 
 ## Examples
 
 ``` r
 # \donttest{
 op <- options(ato.cache_dir = tempdir())
-try({
-  cat <- ato_catalog()
-  head(cat[, c("id", "title", "licence")])
-})
+try(ato_catalog("superannuation")[, c("id", "title")])
 #> Waiting 4s for retry backoff ■■■■■■■■■                       
-#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■           
+#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■        
 #> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Error in ato_ckan_search(q = q, rows = 200L) : 
-#>   data.gov.au search returned HTTP 503.
-#> ℹ data.gov.au may be temporarily unavailable; try again later.
+#> Error : Could not get the list of datasets.
+#> ✖ data.gov.au answered with an error (HTTP 503).
+#> ℹ If data.gov.au is down for long, see `?ato` for how to read the Internet
+#>   Archive's copies.
 options(op)
 # }
 ```

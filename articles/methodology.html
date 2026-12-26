@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Methodology: hand-computed worked examples • ato</title>
+<title>How the package reads the ATO's files • ato</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Methodology: hand-computed worked examples">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="How the package reads the ATO's files">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -32,11 +32,11 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/canonical-replications.html">Canonical replications: top 1% share, corporate ETR, tax gap trend</a></li>
-    <li><a class="dropdown-item" href="../articles/interop-grattan-taxstats.html">Interop with grattan and taxstats: costing a hypothetical reform</a></li>
-    <li><a class="dropdown-item" href="../articles/methodology.html">Methodology: hand-computed worked examples</a></li>
-    <li><a class="dropdown-item" href="../articles/panel-and-reconcile.html">Panels, harmonisation, reconciliation, real terms, per-capita</a></li>
-    <li><a class="dropdown-item" href="../articles/reproducibility.html">Reproducibility workflow: snapshot, manifest, SHA-256, Zenodo</a></li>
+<li><a class="dropdown-item" href="../articles/canonical-replications.html">Three questions the data can answer</a></li>
+    <li><a class="dropdown-item" href="../articles/interop-grattan-taxstats.html">Working with samples of individual returns</a></li>
+    <li><a class="dropdown-item" href="../articles/methodology.html">How the package reads the ATO's files</a></li>
+    <li><a class="dropdown-item" href="../articles/panel-and-reconcile.html">Several years at once</a></li>
+    <li><a class="dropdown-item" href="../articles/reproducibility.html">Saying exactly what you used</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -59,7 +59,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Methodology: hand-computed worked examples</h1>
+      <h1>How the package reads the ATO's files</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/charlescoverdale/ato/blob/main/vignettes/methodology.Rmd" class="external-link"><code>vignettes/methodology.Rmd</code></a></small>
@@ -68,249 +68,123 @@
 
     
     
-<p>Every formula function in <code>ato</code> is verifiable with pen and
-paper. This vignette walks through the three arithmetic methods and
-confirms each against a hand calculation. A referee checking a published
-result against the package can use this page as the reference
-implementation.</p>
+<p>The ATO’s workbooks are made for people to read. This page says what
+the package does to them, and how the result was checked.</p>
 <div class="section level2">
-<h2 id="ato_deflate">1. <code>ato_deflate()</code><a class="anchor" aria-label="anchor" href="#ato_deflate"></a>
+<h2 id="finding-the-table">Finding the table<a class="anchor" aria-label="anchor" href="#finding-the-table"></a>
 </h2>
-<div class="section level3">
-<h3 id="formula">Formula<a class="anchor" aria-label="anchor" href="#formula"></a>
-</h3>
-<p>Proportional (Laspeyres-style) adjustment:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow><mi>t</mi></msub><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><msub><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow><mi>t</mi></msub><mo>×</mo><mfrac><mrow><mi>C</mi><mi>P</mi><msub><mi>I</mi><mtext mathvariant="normal">base</mtext></msub></mrow><mrow><mi>C</mi><mi>P</mi><msub><mi>I</mi><mi>t</mi></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">
-\mathrm{real}_t \;=\; \mathrm{nominal}_t \times \frac{CPI_{\text{base}}}{CPI_t}
-</annotation></semantics></math></p>
-<p>Source: Diewert (1998), ; ABS cat. 6461.0, Concepts, Sources and
-Methods.</p>
+<p>Taxation Statistics is a new dataset each year, with about a hundred
+files. The numbers of the tables move: Table 5 of the Companies tables
+was financial ratios in 2015-16 and is industries by year in 2023-24. So
+the package looks for what a file’s name says it holds, never for a
+number. If a release has no such table, you get an error and not the
+nearest one.</p>
+<p>Some tables are ahead of their release. The industry tables for GST
+and fringe benefits in the release for 2023-24 are for 2024-25. The
+package reads the year in the table’s own title, and that is the year in
+the result.</p>
 </div>
-<div class="section level3">
-<h3 id="hand-calculation">Hand calculation<a class="anchor" aria-label="anchor" href="#hand-calculation"></a>
-</h3>
-<p>Take AUD 100 in 2012-13 nominal and deflate to 2022-23 real AUD.</p>
-<p>From <code>ato_crosswalk("cpi")</code>:</p>
+<div class="section level2">
+<h2 id="reading-the-sheet">Reading the sheet<a class="anchor" aria-label="anchor" href="#reading-the-sheet"></a>
+</h2>
+<ul>
+<li>
+<strong>Headings.</strong> The number signs of footnotes are taken
+off, and names are in lower case with underscores. A count ends in
+<code>_no</code>. An amount in dollars has no ending, and one in
+millions ends in <code>_million</code>.</li>
+<li>
+<strong>Missing figures.</strong> <code>na</code>, <code>n/a</code>,
+<code>*</code>, <code>-</code>, blank and “&lt;5” are <code>NA</code>.
+Any other text in a column of figures is an error, so that a change in
+the ATO’s layout cannot turn into missing values without notice.</li>
+<li>
+<strong>Totals.</strong> Older tables have rows such as “Total
+Mining” among the industries. They are left out of tables by industry,
+because they would double a sum. <code><a href="../reference/ato_help.html">ato_help()</a></code> keeps the ATO’s
+totals, and says so.</li>
+<li>
+<strong>Names.</strong> Industries have one name in every year, that
+of the 2006 standard classification.</li>
+<li>
+<strong>Codes.</strong> Postcodes, industry codes and Australian
+Business Numbers are text, so 0800 keeps its zero.</li>
+</ul>
+</div>
+<div class="section level2">
+<h2 id="do-the-tables-add-up">Do the tables add up?<a class="anchor" aria-label="anchor" href="#do-the-tables-add-up"></a>
+</h2>
+<p>The ATO publishes a headline total for each year, and the other
+tables split it up. So adding up a table by industry should give the
+headline again. This adds up what the package returns:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">cpi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_crosswalk.html">ato_crosswalk</a></span><span class="op">(</span><span class="st">"cpi"</span><span class="op">)</span></span>
-<span><span class="va">cpi</span><span class="op">[</span><span class="va">cpi</span><span class="op">$</span><span class="va">financial_year</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2012-13"</span>, <span class="st">"2022-23"</span><span class="op">)</span>, <span class="op">]</span></span>
-<span><span class="co">#&gt;    financial_year cpi_all_groups_australia base_2011_12</span></span>
-<span><span class="co">#&gt; 19        2012-13                    102.2        1.022</span></span>
-<span><span class="co">#&gt; 29        2022-23                    131.4        1.314</span></span></code></pre></div>
-<p>Reading off the table: -
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mi>P</mi><msub><mi>I</mi><mrow><mn>2012</mn><mtext mathvariant="normal">-</mtext><mn>13</mn></mrow></msub><mo>=</mo><mn>101.7</mn></mrow><annotation encoding="application/x-tex">CPI_{2012\text{-}13} = 101.7</annotation></semantics></math>
--
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mi>P</mi><msub><mi>I</mi><mrow><mn>2022</mn><mtext mathvariant="normal">-</mtext><mn>23</mn></mrow></msub><mo>=</mo><mn>132.9</mn></mrow><annotation encoding="application/x-tex">CPI_{2022\text{-}23} = 132.9</annotation></semantics></math></p>
-<p>Hand calculation:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mo>×</mo><mfrac><mn>132.9</mn><mn>101.7</mn></mfrac><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mn>100</mn><mo>×</mo><mn>1.30678</mn><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mn>130.68</mn></mrow><annotation encoding="application/x-tex">
-100 \times \frac{132.9}{101.7} \;=\; 100 \times 1.30678 \;=\; 130.68
-</annotation></semantics></math></p>
-<p>Package output:</p>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/ato/">ato</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">add_up</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">year</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">headline</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="va">x</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">x</span><span class="op">$</span><span class="va">item</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="st">"Net tax"</span> <span class="op">&amp;</span> <span class="va">x</span><span class="op">$</span><span class="va">unit</span> <span class="op">==</span> <span class="st">"$"</span><span class="op">]</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>    year <span class="op">=</span> <span class="va">year</span>,</span>
+<span>    companies <span class="op">=</span> <span class="fu">headline</span><span class="op">(</span><span class="fu"><a href="../reference/ato_companies.html">ato_companies</a></span><span class="op">(</span><span class="va">year</span>, <span class="st">"snapshot"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    by_industry <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/ato_companies.html">ato_companies</a></span><span class="op">(</span><span class="va">year</span>, <span class="st">"industry"</span><span class="op">)</span><span class="op">$</span><span class="va">net_tax</span><span class="op">)</span>,</span>
+<span>    by_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/ato_companies.html">ato_companies</a></span><span class="op">(</span><span class="va">year</span>, <span class="st">"entity_type"</span><span class="op">)</span><span class="op">$</span><span class="va">net_tax</span><span class="op">)</span>,</span>
+<span>    people <span class="op">=</span> <span class="fu">headline</span><span class="op">(</span><span class="fu"><a href="../reference/ato_individuals.html">ato_individuals</a></span><span class="op">(</span><span class="va">year</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    by_state <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/ato_individuals_age.html">ato_individuals_state</a></span><span class="op">(</span><span class="va">year</span><span class="op">)</span><span class="op">$</span><span class="va">net_tax</span><span class="op">)</span>,</span>
+<span>    by_business <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/ato_industry.html">ato_industry</a></span><span class="op">(</span><span class="va">year</span>, <span class="st">"individual"</span><span class="op">)</span><span class="op">$</span><span class="va">net_tax</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">sums</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2011-12"</span>, <span class="st">"2013-14"</span>, <span class="st">"2015-16"</span>, <span class="st">"2023-24"</span><span class="op">)</span>, <span class="va">add_up</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>year <span class="op">=</span> <span class="va">sums</span><span class="op">$</span><span class="va">year</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">sums</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span> <span class="op">/</span> <span class="fl">1e9</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      year companies by_industry by_type  people by_state by_business</span></span>
+<span><span class="co">#&gt; 1 2011-12    64.152      64.152  64.152 144.776  144.776     144.776</span></span>
+<span><span class="co">#&gt; 2 2013-14    66.887      66.887  66.887 166.197  166.197     166.197</span></span>
+<span><span class="co">#&gt; 3 2015-16    66.663      66.663  66.663 186.283  186.283     186.283</span></span>
+<span><span class="co">#&gt; 4 2023-24   144.582     144.582 144.582 329.514  329.514      31.715</span></span></code></pre></div>
+<p>In AUD billion. The last column drops in 2023-24 because the ATO’s
+table of people by industry had everyone in it up to 2018-19, and now
+has only people with some business income or expenses. Where the ATO
+holds back the figures of its smallest groups, as in the table by state
+for 2012-13, the sums are a little low, and the package says so when it
+adds them up.</p>
+<p>The package’s own tests check these and other totals against numbers
+from the ATO’s files, for every group of functions.</p>
+</div>
+<div class="section level2">
+<h2 id="the-arithmetic">The arithmetic<a class="anchor" aria-label="anchor" href="#the-arithmetic"></a>
+</h2>
+<p><strong>Real terms.</strong> <code><a href="../reference/ato_deflate.html">ato_deflate()</a></code> multiplies by
+the ratio of two price indexes, each the average of the four quarters of
+a financial year:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ato_deflate.html">ato_deflate</a></span><span class="op">(</span><span class="fl">100</span>, year <span class="op">=</span> <span class="st">"2012-13"</span>, base <span class="op">=</span> <span class="st">"2022-23"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">cpi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_crosswalk.html">ato_crosswalk</a></span><span class="op">(</span><span class="st">"cpi"</span><span class="op">)</span></span>
+<span><span class="va">index</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">cpi</span><span class="op">$</span><span class="va">cpi_all_groups_australia</span>, <span class="va">cpi</span><span class="op">$</span><span class="va">financial_year</span><span class="op">)</span></span>
+<span><span class="fl">100</span> <span class="op">*</span> <span class="va">index</span><span class="op">[[</span><span class="st">"2022-23"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">index</span><span class="op">[[</span><span class="st">"2012-13"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="co">#&gt; [1] 128.5714</span></span>
+<span><span class="fu"><a href="../reference/ato_deflate.html">ato_deflate</a></span><span class="op">(</span><span class="fl">100</span>, <span class="st">"2012-13"</span>, base <span class="op">=</span> <span class="st">"2022-23"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 128.5714</span></span></code></pre></div>
-<p>The package returns exactly 130.6785 (to four decimals), which
-matches the hand calculation to within rounding.</p>
+<p><strong>Per head.</strong> <code><a href="../reference/ato_per_capita.html">ato_per_capita()</a></code> divides by
+the estimated resident population at 30 June, the last day of the
+financial year.</p>
+<p><strong>Beside the budget.</strong> <code><a href="../reference/ato_reconcile.html">ato_reconcile()</a></code>
+gives the difference and its share of the budget’s figure, which is the
+cash received as reported in the Final Budget Outcome.</p>
 </div>
-<div class="section level3">
-<h3 id="sanity-identity-at-the-base-year">Sanity: identity at the base year<a class="anchor" aria-label="anchor" href="#sanity-identity-at-the-base-year"></a>
-</h3>
+<div class="section level2">
+<h2 id="tables-that-come-with-the-package">Tables that come with the package<a class="anchor" aria-label="anchor" href="#tables-that-come-with-the-package"></a>
+</h2>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ato_deflate.html">ato_deflate</a></span><span class="op">(</span><span class="fl">100</span>, year <span class="op">=</span> <span class="st">"2022-23"</span>, base <span class="op">=</span> <span class="st">"2022-23"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 100</span></span></code></pre></div>
-<p>As expected: when the source year equals the base year the index
-ratio is 1 and the real-term value equals the nominal value.</p>
-</div>
-</div>
-<div class="section level2">
-<h2 id="ato_reconcile">2. <code>ato_reconcile()</code><a class="anchor" aria-label="anchor" href="#ato_reconcile"></a>
-</h2>
-<div class="section level3">
-<h3 id="formula-1">Formula<a class="anchor" aria-label="anchor" href="#formula-1"></a>
-</h3>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mi>V</mi><mo>−</mo><mi>R</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>π</mi><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mfrac><mrow><mi>V</mi><mo>−</mo><mi>R</mi></mrow><mi>R</mi></mfrac></mrow><annotation encoding="application/x-tex">
-\Delta \;=\; V - R, \qquad \pi \;=\; \frac{V - R}{R}
-</annotation></semantics></math></p>
-<p>where
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
-is the value from Taxation Statistics and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
-is the Final Budget Outcome reference total for the same year and
-measure.</p>
-</div>
-<div class="section level3">
-<h3 id="hand-calculation-1">Hand calculation<a class="anchor" aria-label="anchor" href="#hand-calculation-1"></a>
-</h3>
-<p>From <code>ato_crosswalk("budget")</code>:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">bud</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_crosswalk.html">ato_crosswalk</a></span><span class="op">(</span><span class="st">"budget"</span><span class="op">)</span></span>
-<span><span class="va">bud</span><span class="op">[</span><span class="va">bud</span><span class="op">$</span><span class="va">financial_year</span> <span class="op">==</span> <span class="st">"2022-23"</span> <span class="op">&amp;</span></span>
-<span>    <span class="va">bud</span><span class="op">$</span><span class="va">measure</span> <span class="op">==</span> <span class="st">"individuals_income_tax_net"</span>, <span class="op">]</span></span>
-<span><span class="co">#&gt;    financial_year                    measure value_aud_billion</span></span>
-<span><span class="co">#&gt; 39        2022-23 individuals_income_tax_net           296.658</span></span>
-<span><span class="co">#&gt;                                                                     source</span></span>
-<span><span class="co">#&gt; 39 Final Budget Outcome 2022-23, Table 1.3 (cash receipts), Outcome column</span></span>
-<span><span class="co">#&gt;                                                                        definition</span></span>
-<span><span class="co">#&gt; 39 Gross income tax withholding plus gross other individuals, less refunds (cash)</span></span>
-<span><span class="co">#&gt;                                                                  source_url</span></span>
-<span><span class="co">#&gt; 39 https://archive.budget.gov.au/2022-23-october/fbo/download/01_part_1.pdf</span></span></code></pre></div>
-<p>Reference:
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>296.658</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup></mrow><annotation encoding="application/x-tex">R = 296.658 \times 10^9</annotation></semantics></math>
-AUD (Final Budget Outcome 2022-23, Table 1.3, total individuals and
-other withholding tax).</p>
-<p>Suppose we fetch the ATO 2022-23 Individuals snapshot and sum the
-<code>tax_payable</code> column. Say our sum is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mn>290.0</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup></mrow><annotation encoding="application/x-tex">V = 290.0 \times 10^9</annotation></semantics></math>
-(hypothetical; real sums typically fall 1 to 3 per cent below the
-cash-basis FBO).</p>
-<p>Hand:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mo>=</mo><mn>290.0</mn><mo>−</mo><mn>296.658</mn><mo>=</mo><mi>−</mi><mn>6.658</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> (AUD billion)</mtext></mrow></mrow><annotation encoding="application/x-tex">
-\Delta = 290.0 - 296.658 = -6.658 \text{ (AUD billion)}
-</annotation></semantics></math></p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo>=</mo><mfrac><mrow><mi>−</mi><mn>6.658</mn></mrow><mn>296.658</mn></mfrac><mo>=</mo><mi>−</mi><mn>0.02244</mn><mo>=</mo><mi>−</mi><mn>2.24</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">
-\pi = \frac{-6.658}{296.658} = -0.02244 = -2.24\%
-</annotation></semantics></math></p>
-<p>Package output:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_reconcile.html">ato_reconcile</a></span><span class="op">(</span><span class="fl">290.0e9</span>, <span class="st">"2022-23"</span>, <span class="st">"individuals_income_tax_net"</span><span class="op">)</span></span>
-<span><span class="va">res</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"diff_aud"</span>, <span class="st">"pct_diff"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;     diff_aud    pct_diff</span></span>
-<span><span class="co">#&gt; 1 -6.658e+09 -0.02244335</span></span></code></pre></div>
-<p>Agrees with hand calculation.</p>
-</div>
-<div class="section level3">
-<h3 id="warning-threshold">Warning threshold<a class="anchor" aria-label="anchor" href="#warning-threshold"></a>
-</h3>
-<p>The package warns when <code>abs(pct_diff) &gt; 0.05</code>.
-Test:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="kw"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="../reference/ato_reconcile.html">ato_reconcile</a></span><span class="op">(</span><span class="fl">400e9</span>, <span class="st">"2022-23"</span>, <span class="st">"individuals_income_tax_net"</span><span class="op">)</span>,</span>
-<span>  warning <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">w</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="st">"Captured warning: "</span>, <span class="fu"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">conditionMessage</a></span><span class="op">(</span><span class="va">w</span><span class="op">)</span><span class="op">)</span></span>
-<span>    <span class="cn">NULL</span></span>
-<span>  <span class="op">}</span></span>
-<span><span class="op">)</span></span>
-<span><span class="co">#&gt; Captured warning: Reconciliation diff 34.8% for <span style="color: #0000BB;">"individuals_income_tax_net"</span> (<span style="color: #0000BB;">"2022-23"</span>).</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> ATO data: 400,000,000,000.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Reference: 296,658,000,000.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Expected 1-3% accrual-vs-cash gap; investigate larger.</span></span></code></pre></div>
-<p>At
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mn>400</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> AUD billion</mtext></mrow></mrow><annotation encoding="application/x-tex">V = 400 \text{ AUD billion}</annotation></semantics></math>,
-the diff is +103.3 billion and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo>=</mo><mn>34.8</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\pi = 34.8\%</annotation></semantics></math>
-which exceeds the 5% threshold, so the warning fires.</p>
-</div>
-</div>
-<div class="section level2">
-<h2 id="ato_per_capita">3. <code>ato_per_capita()</code><a class="anchor" aria-label="anchor" href="#ato_per_capita"></a>
-</h2>
-<div class="section level3">
-<h3 id="formula-2">Formula<a class="anchor" aria-label="anchor" href="#formula-2"></a>
-</h3>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">_</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi></mrow><mi>t</mi></msub><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mfrac><msub><mi>x</mi><mi>t</mi></msub><msub><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">R</mi><mi mathvariant="normal">P</mi></mrow><mi>t</mi></msub></mfrac></mrow><annotation encoding="application/x-tex">
-\mathrm{per\_capita}_t \;=\; \frac{x_t}{\mathrm{ERP}_t}
-</annotation></semantics></math></p>
-<p>where
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">R</mi><mi mathvariant="normal">P</mi></mrow><mi>t</mi></msub><annotation encoding="application/x-tex">\mathrm{ERP}_t</annotation></semantics></math>
-is the ABS Estimated Resident Population at 30 June of the financial
-year end (cat. 3101.0).</p>
-</div>
-<div class="section level3">
-<h3 id="hand-calculation-2">Hand calculation<a class="anchor" aria-label="anchor" href="#hand-calculation-2"></a>
-</h3>
-<p>From <code>ato_crosswalk("erp")</code>:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">erp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_crosswalk.html">ato_crosswalk</a></span><span class="op">(</span><span class="st">"erp"</span><span class="op">)</span></span>
-<span><span class="va">erp</span><span class="op">[</span><span class="va">erp</span><span class="op">$</span><span class="va">financial_year</span> <span class="op">==</span> <span class="st">"2022-23"</span>, <span class="op">]</span></span>
-<span><span class="co">#&gt;    financial_year erp_june_australia_thousands note</span></span>
-<span><span class="co">#&gt; 29        2022-23                        26660 &lt;NA&gt;</span></span></code></pre></div>
-<p>ERP 2022-23 = 26,660 thousand = 26,660,000 persons.</p>
-<p>Commonwealth individual income tax for 2022-23 = AUD 296.658 billion
-(from <code><a href="../reference/ato_reconcile.html">ato_reconcile()</a></code> reference).</p>
-<p>Hand:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mn>296.658</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup></mrow><mrow><mn>26.660</mn><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup></mrow></mfrac><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mn>11</mn><mo>,</mo><mn>127</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> AUD per person</mtext></mrow></mrow><annotation encoding="application/x-tex">
-\frac{296.658 \times 10^9}{26.660 \times 10^6} \;=\; 11{,}127 \text{ AUD per person}
-</annotation></semantics></math></p>
-<p>Package output:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ato_per_capita.html">ato_per_capita</a></span><span class="op">(</span><span class="fl">296.658e9</span>, <span class="st">"2022-23"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 11127.46</span></span></code></pre></div>
-<p>Agrees.</p>
-</div>
-</div>
-<div class="section level2">
-<h2 id="ato_sha256">4. <code>ato_sha256()</code><a class="anchor" aria-label="anchor" href="#ato_sha256"></a>
-</h2>
-<div class="section level3">
-<h3 id="specification">Specification<a class="anchor" aria-label="anchor" href="#specification"></a>
-</h3>
-<p>SHA-256 as defined in NIST FIPS 180-4. For the empty string, the
-published digest is:</p>
-<pre><code><span><span class="va">e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</span></span></code></pre>
-</div>
-<div class="section level3">
-<h3 id="verification">Verification<a class="anchor" aria-label="anchor" href="#verification"></a>
-</h3>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.create</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] TRUE</span></span>
-<span><span class="fu"><a href="../reference/ato_sha256.html">ato_sha256</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"</span></span></code></pre></div>
-<p>Matches the NIST FIPS 180-4 reference digest exactly. The
-package-level test suite also cross-checks against
-<code><a href="https://rdrr.io/pkg/openssl/man/hash.html" class="external-link">openssl::sha256</a></code> for further independence.</p>
-</div>
-</div>
-<div class="section level2">
-<h2 id="summary">Summary<a class="anchor" aria-label="anchor" href="#summary"></a>
-</h2>
-<table class="table">
-<colgroup>
-<col width="25%">
-<col width="25%">
-<col width="25%">
-<col width="25%">
-</colgroup>
-<thead><tr class="header">
-<th>Function</th>
-<th>Formula</th>
-<th>Reference</th>
-<th>Status</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td><code>ato_deflate</code></td>
-<td>Laspeyres ratio</td>
-<td>Diewert 1998 + ABS 6461.0</td>
-<td>Verified</td>
-</tr>
-<tr class="even">
-<td><code>ato_reconcile</code></td>
-<td>(V - R) / R</td>
-<td>FBO + ATO tax gap methodology</td>
-<td>Verified</td>
-</tr>
-<tr class="odd">
-<td><code>ato_per_capita</code></td>
-<td>x / ERP</td>
-<td>ABS 3101.0</td>
-<td>Verified</td>
-</tr>
-<tr class="even">
-<td><code>ato_sha256</code></td>
-<td>NIST FIPS 180-4</td>
-<td>
-<code>digest</code> + <code>openssl</code>
-</td>
-<td>Verified</td>
-</tr>
-</tbody>
-</table>
-<p>A reviewer can reproduce each worked example on paper and confirm the
-package output. Any disagreement is a bug in the package; please file an
-issue.</p>
+<code class="sourceCode R"><span><span class="kw">for</span> <span class="op">(</span><span class="va">name</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"anzsic"</span>, <span class="st">"anzsco"</span>, <span class="st">"postcode"</span>, <span class="st">"cpi"</span>, <span class="st">"erp"</span>, <span class="st">"budget"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_crosswalk.html">ato_crosswalk</a></span><span class="op">(</span><span class="va">name</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%-9s %5d rows  %s\n"</span>, <span class="va">name</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">x</span>, <span class="st">"ato_title"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="co">#&gt; anzsic      562 rows  Business industry codes and the ANZSIC 2006 groups and divisions they belong to, from Companies Table 4B, 2023-24</span></span>
+<span><span class="co">#&gt; anzsco        8 rows  Major groups of the Australian and New Zealand Standard Classification of Occupations</span></span>
+<span><span class="co">#&gt; postcode   2618 rows  Postcodes with their state and Statistical Area Level 4, from Individuals Table 6B, 2023-24</span></span>
+<span><span class="co">#&gt; cpi          32 rows  Consumer price index, all groups, eight capital cities, average of the four quarters, 2011-12 = 100</span></span>
+<span><span class="co">#&gt; erp          32 rows  Estimated resident population of Australia at 30 June, thousands</span></span>
+<span><span class="co">#&gt; budget       56 rows  Tax receipts, cash, from the Final Budget Outcomes 2019-20 to 2025-26</span></span></code></pre></div>
+<p>The scripts in <a href="https://github.com/charlescoverdale/ato/tree/main/data-raw" class="external-link"><code>data-raw</code></a>
+build each of them from the publisher’s file. <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> shows
+the address, the licence and the day.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

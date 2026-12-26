@@ -1,10 +1,8 @@
-# Individual tax data by occupation
+# Individuals by occupation
 
-Returns the Individuals Table 14 (occupation by sex by taxable income
-range). Around 1,000 occupations classified by ANZSCO with aggregate
-counts, total income, taxable income, and tax payable. The ATO migrated
-from ANZSCO 2013 to ANZSCO 2021 across the 2022-23 release; cross-year
-joins on occupation name or code must account for the recode.
+People who lodged a tax return by occupation, sex and taxable income:
+how many there are, and their salaries, other income, deductions and tax
+(Individuals Table 14, or 13 before 2013-14).
 
 ## Usage
 
@@ -12,53 +10,52 @@ joins on occupation name or code must account for the recode.
 ato_individuals_occupation(
   year = "latest",
   occupation = NULL,
-  sex = c("all", "male", "female", "m", "f")
+  sex = c("all", "male", "female")
 )
 ```
 
 ## Source
 
-Australian Taxation Office Taxation Statistics. Licensed CC BY 2.5 AU.
+Australian Taxation Office, Taxation Statistics, on
+[data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice).
 
 ## Arguments
 
 - year:
 
-  `"YYYY-YY"`, `"latest"`, or a vector of years for a multi-year panel
-  (e.g. `c("2020-21", "2021-22", "2022-23")`).
+  Income year, such as `"2023-24"`, or `"latest"`. Give several for a
+  panel. A number is the year it starts in.
 
 - occupation:
 
-  Optional substring filter (case-insensitive) applied to the occupation
-  description column.
+  Keep occupations whose name contains this text, whatever the case:
+  `"economist"`, or several.
 
 - sex:
 
-  One of `"all"` (default), `"male"`, or `"female"`. Rows with sex
-  recorded as `"Not stated"` are dropped when filtering to male or
-  female. Short forms `"m"`/`"f"` are accepted.
+  `"all"` (the default), `"male"` or `"female"`.
 
 ## Value
 
-An `ato_tbl` with one row per occupation-sex-income combination.
-Multi-year queries add a `year` column. Monetary values in nominal AUD
-of the reporting year.
+A data frame with one row per occupation, sex and band of taxable
+income, and a column for each item. Names that end in `_no` are numbers
+of people. The others are total amounts in Australian dollars of the
+year. With several years there is a `year` column.
 
 ## Details
 
-**Classification break.** Releases from 2022-23 onwards use ANZSCO 2021;
-earlier releases use ANZSCO 2013. A warning is emitted when the
-requested year(s) are at or after this boundary, or when a multi-year
-request spans it.
+Occupations are the unit groups of the ABS's classification of
+occupations, with four-digit codes. The occupation is what people enter
+in their return. Many leave it blank, and they are counted under
+`"0000 Occupation blank"`.
 
 ## See also
 
 Other individuals:
+[`ato_help()`](https://charlescoverdale.github.io/ato/reference/ato_help.md),
 [`ato_individuals()`](https://charlescoverdale.github.io/ato/reference/ato_individuals.md),
 [`ato_individuals_age()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_age.md),
-[`ato_individuals_postcode()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_postcode.md),
-[`ato_individuals_sex()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_sex.md),
-[`ato_individuals_state()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_state.md)
+[`ato_individuals_postcode()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_postcode.md)
 
 ## Examples
 
@@ -66,22 +63,16 @@ Other individuals:
 # \donttest{
 op <- options(ato.cache_dir = tempdir())
 try({
-  occ <- ato_individuals_occupation(year = "2022-23",
-                                    occupation = "economist")
-  head(occ)
-  # Multi-year panel
-  panel <- ato_individuals_occupation(year = c("2021-22", "2022-23"),
-                                      occupation = "nurse")
+  x <- ato_individuals_occupation("2023-24", occupation = "economist")
+  x[, 1:4]
 })
-#> Warning: 2022-23 uses ANZSCO 2021 occupation codes.
-#> ℹ Releases before 2022-23 use ANZSCO 2013.
-#> ℹ Cross-year occupation joins need a concordance recode.
 #> Waiting 4s for retry backoff ■■■■■■■■                        
-#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■              
+#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■    
 #> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Error in ato_ckan_package(package_id) : 
-#>   data.gov.au returned HTTP 503 for package "taxation-statistics-2022-23".
-#> ℹ data.gov.au may be temporarily unavailable; try again later.
+#> Error : Could not look up the dataset "taxation-statistics-2023-24".
+#> ✖ data.gov.au answered with an error (HTTP 503).
+#> ℹ If data.gov.au is down for long, see `?ato` for how to read the Internet
+#>   Archive's copies.
 options(op)
 # }
 ```

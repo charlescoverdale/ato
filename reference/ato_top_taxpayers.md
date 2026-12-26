@@ -1,74 +1,78 @@
-# Corporate Tax Transparency
+# Tax of large companies, by name
 
-Returns the ATO's annual Corporate Tax Transparency release, required by
-section 3C of the *Taxation Administration Act 1953*. Covers every
-Australian public company, foreign-owned company, or Australian-owned
-private company above the AUD 100 million total-income threshold (the
-private-company threshold was lowered from AUD 200 million to AUD 100
-million for the 2022-23 income year onwards, making all three categories
-uniform). The 2023-24 release was published 1 October 2025 and covered
-4,110 entities.
+The ATO's yearly report of the total income, taxable income and tax
+payable of every large company, which section 3C of the Taxation
+Administration Act 1953 requires. It covers Australian public and
+foreign-owned companies with total income of AUD 100 million or more,
+and Australian-owned private companies with AUD 200 million or more up
+to 2021-22 and AUD 100 million or more from 2022-23.
 
 ## Usage
 
 ``` r
 ato_top_taxpayers(
   year = "latest",
-  entity_type = c("all", "public", "private", "foreign"),
-  sheet = c("income_tax", "prrt")
+  sheet = c("income_tax", "prrt"),
+  late = FALSE,
+  entity_type = NULL
 )
 ```
 
 ## Source
 
-Australian Taxation Office Corporate Tax Transparency release. Licensed
-CC BY 3.0 AU.
+Australian Taxation Office, Corporate tax transparency, on
+[data.gov.au](https://data.gov.au/data/dataset/corporate-transparency).
 
 ## Arguments
 
 - year:
 
-  `"YYYY-YY"` (e.g. `"2023-24"`) or `"latest"`.
-
-- entity_type:
-
-  One of `"all"` (default), `"public"`, `"private"`, or `"foreign"`.
-  Matches the CTT `Entity type` column values `"Australian public"`,
-  `"Australian private"`, `"Foreign-owned"`.
+  Income year, such as `"2023-24"`, or `"latest"`. The first is 2013-14.
+  Give several for a panel. A number is the year it starts in.
 
 - sheet:
 
-  One of `"income_tax"` (default, the ~4,000-entity income-tax sheet) or
-  `"prrt"` (petroleum resource rent tax filers, typically 10-20
-  entities).
+  `"income_tax"` (the default) or `"prrt"` for the companies with
+  petroleum resource rent tax to pay.
+
+- late:
+
+  `TRUE` to add companies that lodged late.
+
+- entity_type:
+
+  No longer used. The ATO's files have never had the type of company, so
+  this never worked.
 
 ## Value
 
-An `ato_tbl` with one row per disclosed entity. All monetary values are
-nominal AUD of the reporting year.
+A data frame with one row per company. For income tax: `name`, `abn`
+(text of 11 digits), `total_income`, `taxable_income`, `tax_payable`
+(Australian dollars of the year) and `year`. For petroleum resource rent
+tax: `name`, `abn`, `prrt_payable` and `year`.
 
 ## Details
 
-The underlying XLSX has three sheets:
+**Blank is not missing.** The law does not let the ATO publish an amount
+of zero or less, so it leaves those blank, and they are `NA` here. A
+company with `NA` for `tax_payable` paid no company tax for the year. Do
+not drop those companies: `sum(x$tax_payable, na.rm = TRUE)` is right
+for a total, and `mean(is.na(x$tax_payable))` is the share that had no
+tax to pay.
 
-- **Information** (cover/metadata, ~7 rows).
+**Late lodgers.** Each report also lists companies that lodged too late
+for the reports of earlier years. With `late = TRUE` those that appear
+in later reports are added to the year asked for, and `report` says
+where each row comes from.
 
-- **Income tax details** (the headline dataset, ~4,000 entities: total
-  income, taxable income, tax payable).
-
-- **PRRT details** (petroleum resource rent tax filers, typically 10-20
-  entities).
-
-Licensed under **CC BY 3.0 Australia** (the Corporate Tax Transparency
-and Voluntary Tax Transparency Code releases use CC BY 3.0 AU; most
-other Taxation Statistics use CC BY 2.5 AU).
+The report does not say which companies are public, private or foreign.
+It goes by the entity that lodges a return, which for a consolidated
+group is its head company, and takes no account of groups beyond that.
 
 ## References
 
 Commonwealth of Australia. *Taxation Administration Act 1953*, section
 3C, under which the data are published.
-
-Australian Taxation Office (annual). *Report of entity tax information*.
 
 The Treasury (2013). *Improving the transparency of Australia's business
 tax system*. Discussion paper, 3 April 2013.
@@ -76,19 +80,12 @@ tax system*. Discussion paper, 3 April 2013.
 
 ## See also
 
-Other discovery:
-[`ato_catalog()`](https://charlescoverdale.github.io/ato/reference/ato_catalog.md),
-[`ato_charities()`](https://charlescoverdale.github.io/ato/reference/ato_charities.md),
-[`ato_cite()`](https://charlescoverdale.github.io/ato/reference/ato_cite.md),
-[`ato_download()`](https://charlescoverdale.github.io/ato/reference/ato_download.md),
-[`ato_excise()`](https://charlescoverdale.github.io/ato/reference/ato_excise.md),
-[`ato_fbt()`](https://charlescoverdale.github.io/ato/reference/ato_fbt.md),
-[`ato_help()`](https://charlescoverdale.github.io/ato/reference/ato_help.md),
+Other companies:
+[`ato_companies()`](https://charlescoverdale.github.io/ato/reference/ato_companies.md),
+[`ato_industry()`](https://charlescoverdale.github.io/ato/reference/ato_industry.md),
 [`ato_irpd()`](https://charlescoverdale.github.io/ato/reference/ato_irpd.md),
-[`ato_payg()`](https://charlescoverdale.github.io/ato/reference/ato_payg.md),
 [`ato_rdti()`](https://charlescoverdale.github.io/ato/reference/ato_rdti.md),
 [`ato_sme_benchmarks()`](https://charlescoverdale.github.io/ato/reference/ato_sme_benchmarks.md),
-[`ato_tax_gaps()`](https://charlescoverdale.github.io/ato/reference/ato_tax_gaps.md),
 [`ato_vttc()`](https://charlescoverdale.github.io/ato/reference/ato_vttc.md)
 
 ## Examples
@@ -97,18 +94,17 @@ Other discovery:
 # \donttest{
 op <- options(ato.cache_dir = tempdir())
 try({
-  top <- ato_top_taxpayers(year = "2023-24")
-  head(top)
-  # Petroleum resource rent tax sheet
-  prrt <- ato_top_taxpayers(year = "2023-24", sheet = "prrt")
-  head(prrt)
+  x <- ato_top_taxpayers("2023-24")
+  head(x[order(-x$tax_payable), c("name", "total_income", "tax_payable")])
+  # The share of large companies with no tax to pay
+  mean(is.na(x$tax_payable))
 })
-#> Waiting 3s for retry backoff ■■■■■■■■■■                      
-#> Waiting 3s for retry backoff ■■■■■■■■■■■■■■■■■■■■            
+#> Waiting 3s for retry backoff ■■■■■■■■■■■■                    
 #> Waiting 3s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Error in ato_ckan_package(package_id) : 
-#>   data.gov.au returned HTTP 503 for package "corporate-transparency".
-#> ℹ data.gov.au may be temporarily unavailable; try again later.
+#> Error : Could not look up the dataset "corporate-transparency".
+#> ✖ data.gov.au answered with an error (HTTP 503).
+#> ℹ If data.gov.au is down for long, see `?ato` for how to read the Internet
+#>   Archive's copies.
 options(op)
 # }
 ```

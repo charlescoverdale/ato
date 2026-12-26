@@ -1,10 +1,8 @@
-# Deflate nominal AUD to real AUD
+# Convert amounts to the prices of one year
 
-Converts a numeric vector of nominal AUD figures indexed by financial
-year to real AUD of a chosen base year using the bundled ABS CPI series
-(annual, All Groups Australia, 2011-12 = 1.0). For the user's `inflateR`
-workflow in non-Australian contexts, bundle a matching CPI series and
-call this with a custom `cpi =` argument.
+Multiplies each amount by the price index of the base year over that of
+its own year. The ATO's amounts are all in the dollars of their own
+year.
 
 ## Usage
 
@@ -16,68 +14,55 @@ ato_deflate(x, year, base = "2022-23", cpi = NULL)
 
 - x:
 
-  Numeric vector of nominal AUD values.
+  Amounts.
 
 - year:
 
-  Character vector of financial years for each entry in `x`, in
-  `"YYYY-YY"` form. Must be the same length as `x`.
+  The income year of each amount, such as `"2017-18"`, or one year for
+  all of them. A number is the year it starts in.
 
 - base:
 
-  Base financial year for real terms (default `"2022-23"`).
+  The year whose prices to use.
 
 - cpi:
 
-  Optional override: a data frame with columns `financial_year` and
-  `cpi_all_groups_australia`. Default uses the bundled ABS series.
+  Your own index: a data frame with the columns `financial_year` and
+  `cpi_all_groups_australia`, whatever the index is. `NULL` (the
+  default) uses the package's.
 
 ## Value
 
-Numeric vector of real AUD values in base-year prices.
+A numeric vector. An amount from a year without an index is `NA`, with a
+warning.
 
 ## Details
 
-Uses proportional (Laspeyres-style) adjustment: \\real = nominal \times
-(CPI\_{base} / CPI\_{source})\\. The bundled CPI is the ABS annual All
-Groups Australia index published in cat. 6401.0, rebased so that 2011-12
-= 1.000. This is the standard rebasing used in most Australian
-time-series work and is consistent with ABS System of National Accounts
-methodology (cat. 5204.0).
-
-The formula is exact for a chain-linked index after 1949 (when the ABS
-CPI was introduced) and approximate for earlier values that rely on
-Commonwealth Statistician retail-price series. Use a custom `cpi =`
-argument if you need a different deflator (e.g. GDP deflator, wage price
-index, or industry-specific PPI).
+The index that comes with the package is the consumer price index, as
+the mean of the four quarters of each financial year, to one decimal
+place. See
+[`ato_crosswalk()`](https://charlescoverdale.github.io/ato/reference/ato_crosswalk.md).
+It measures what households buy. For another index, such as the GDP
+deflator or wages, give your own as `cpi`.
 
 ## References
-
-Australian Bureau of Statistics (2018). *Consumer Price Index: Concepts,
-Sources and Methods*. Catalogue 6461.0.
 
 Australian Bureau of Statistics (quarterly). *Consumer Price Index,
 Australia*. Catalogue 6401.0.
 
-Diewert, W.E. (1998). "Index Number Issues in the Consumer Price Index."
-*Journal of Economic Perspectives*, 12(1), 47-58.
-[doi:10.1257/jep.12.1.47](https://doi.org/10.1257/jep.12.1.47)
-
 ## See also
 
-Other harmonisation:
+Other helpers:
 [`ato_crosswalk()`](https://charlescoverdale.github.io/ato/reference/ato_crosswalk.md),
 [`ato_harmonise()`](https://charlescoverdale.github.io/ato/reference/ato_harmonise.md),
 [`ato_per_capita()`](https://charlescoverdale.github.io/ato/reference/ato_per_capita.md),
 [`ato_reconcile()`](https://charlescoverdale.github.io/ato/reference/ato_reconcile.md),
-[`ato_schema_map()`](https://charlescoverdale.github.io/ato/reference/ato_schema_map.md),
 [`ato_to_taxstats()`](https://charlescoverdale.github.io/ato/reference/ato_to_taxstats.md)
 
 ## Examples
 
 ``` r
-ato_deflate(c(100, 100, 100),
-            year = c("2012-13", "2017-18", "2022-23"),
-            base = "2022-23")
-#> [1] 128.5714 117.0080 100.0000
+# AUD 100 of 2012-13 and of 2017-18, in prices of 2022-23
+ato_deflate(c(100, 100), c("2012-13", "2017-18"), base = "2022-23")
+#> [1] 128.5714 117.0080
 ```

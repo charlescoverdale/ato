@@ -1,9 +1,9 @@
-# Voluntary Tax Transparency Code disclosures
+# Companies' own tax reports under the voluntary code
 
-Returns the ATO's Voluntary Tax Transparency Code (VTTC) disclosures:
-large private companies that voluntarily publish tax information beyond
-the Corporate Tax Transparency mandate. Covers total income, taxable
-income, tax payable, and effective tax rate for each disclosing entity.
+A list of the reports that companies have published under the Voluntary
+Tax Transparency Code, with links. It has no tax figures: those are in
+the reports. For figures see
+[`ato_top_taxpayers()`](https://charlescoverdale.github.io/ato/reference/ato_top_taxpayers.md).
 
 ## Usage
 
@@ -13,43 +13,37 @@ ato_vttc(year = "latest")
 
 ## Source
 
-Australian Taxation Office Voluntary Tax Transparency Code disclosures
-on data.gov.au. Licensed CC BY 3.0 AU.
+Australian Taxation Office, Voluntary Tax Transparency Code, on
+[data.gov.au](https://data.gov.au/data/dataset/voluntary-tax-transparency-code).
 
 ## Arguments
 
 - year:
 
-  Income year in `"YYYY-YY"` form (e.g. `"2022-23"`) or `"latest"`.
+  Income year in which the company's year ends, such as `"2023-24"`: any
+  date from 1 July 2023 to 30 June 2024. `"latest"` (the default) gives
+  the whole list. Give several years for more.
 
 ## Value
 
-An `ato_tbl`. Monetary values in nominal AUD.
+A data frame with one row per company and year: `name`, `abn`,
+`business_size`, `year_ending` (a date), `parent_origin` (Australia or
+foreign), `disclosure` (which parts of the code the report covers),
+`last_updated`, `first_notified` and `report` (the text the company
+gave: usually an address, sometimes only the name of a file).
 
 ## Details
 
-The VTTC complements
-[`ato_top_taxpayers()`](https://charlescoverdale.github.io/ato/reference/ato_top_taxpayers.md)
-(which covers mandatory CTT disclosures for entities above AUD 100m
-total income). VTTC signatories may be below or above the CTT threshold.
-
-Licensed under **CC BY 3.0 Australia** (same as CTT data).
+Companies report on their own income years, which can end in any month.
 
 ## See also
 
-Other discovery:
-[`ato_catalog()`](https://charlescoverdale.github.io/ato/reference/ato_catalog.md),
-[`ato_charities()`](https://charlescoverdale.github.io/ato/reference/ato_charities.md),
-[`ato_cite()`](https://charlescoverdale.github.io/ato/reference/ato_cite.md),
-[`ato_download()`](https://charlescoverdale.github.io/ato/reference/ato_download.md),
-[`ato_excise()`](https://charlescoverdale.github.io/ato/reference/ato_excise.md),
-[`ato_fbt()`](https://charlescoverdale.github.io/ato/reference/ato_fbt.md),
-[`ato_help()`](https://charlescoverdale.github.io/ato/reference/ato_help.md),
+Other companies:
+[`ato_companies()`](https://charlescoverdale.github.io/ato/reference/ato_companies.md),
+[`ato_industry()`](https://charlescoverdale.github.io/ato/reference/ato_industry.md),
 [`ato_irpd()`](https://charlescoverdale.github.io/ato/reference/ato_irpd.md),
-[`ato_payg()`](https://charlescoverdale.github.io/ato/reference/ato_payg.md),
 [`ato_rdti()`](https://charlescoverdale.github.io/ato/reference/ato_rdti.md),
 [`ato_sme_benchmarks()`](https://charlescoverdale.github.io/ato/reference/ato_sme_benchmarks.md),
-[`ato_tax_gaps()`](https://charlescoverdale.github.io/ato/reference/ato_tax_gaps.md),
 [`ato_top_taxpayers()`](https://charlescoverdale.github.io/ato/reference/ato_top_taxpayers.md)
 
 ## Examples
@@ -57,16 +51,14 @@ Other discovery:
 ``` r
 # \donttest{
 op <- options(ato.cache_dir = tempdir())
-try({
-  vttc <- ato_vttc(year = "2022-23")
-  head(vttc)
-})
-#> Waiting 2s for retry backoff ■■■■■■■■■■■■■■■                 
-#> Waiting 2s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Error in ato_ckan_package(ATO_PACKAGE_IDS$vttc) : 
-#>   data.gov.au returned HTTP 503 for package
-#> "voluntary-tax-transparency-code".
-#> ℹ data.gov.au may be temporarily unavailable; try again later.
+try(head(ato_vttc("2023-24")[, c("name", "year_ending", "report")]))
+#> Waiting 3s for retry backoff ■■■■■■■■■■■■■■                  
+#> Waiting 3s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■    
+#> Waiting 3s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
+#> Error : Could not look up the dataset "voluntary-tax-transparency-code".
+#> ✖ data.gov.au answered with an error (HTTP 503).
+#> ℹ If data.gov.au is down for long, see `?ato` for how to read the Internet
+#>   Archive's copies.
 options(op)
 # }
 ```

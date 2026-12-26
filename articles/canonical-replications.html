@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Canonical replications: top 1% share, corporate ETR, tax gap trend • ato</title>
+<title>Three questions the data can answer • ato</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Canonical replications: top 1% share, corporate ETR, tax gap trend">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Three questions the data can answer">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -32,11 +32,11 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/canonical-replications.html">Canonical replications: top 1% share, corporate ETR, tax gap trend</a></li>
-    <li><a class="dropdown-item" href="../articles/interop-grattan-taxstats.html">Interop with grattan and taxstats: costing a hypothetical reform</a></li>
-    <li><a class="dropdown-item" href="../articles/methodology.html">Methodology: hand-computed worked examples</a></li>
-    <li><a class="dropdown-item" href="../articles/panel-and-reconcile.html">Panels, harmonisation, reconciliation, real terms, per-capita</a></li>
-    <li><a class="dropdown-item" href="../articles/reproducibility.html">Reproducibility workflow: snapshot, manifest, SHA-256, Zenodo</a></li>
+<li><a class="dropdown-item" href="../articles/canonical-replications.html">Three questions the data can answer</a></li>
+    <li><a class="dropdown-item" href="../articles/interop-grattan-taxstats.html">Working with samples of individual returns</a></li>
+    <li><a class="dropdown-item" href="../articles/methodology.html">How the package reads the ATO's files</a></li>
+    <li><a class="dropdown-item" href="../articles/panel-and-reconcile.html">Several years at once</a></li>
+    <li><a class="dropdown-item" href="../articles/reproducibility.html">Saying exactly what you used</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -59,7 +59,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Canonical replications: top 1% share, corporate ETR, tax gap trend</h1>
+      <h1>Three questions the data can answer</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/charlescoverdale/ato/blob/main/vignettes/canonical-replications.Rmd" class="external-link"><code>vignettes/canonical-replications.Rmd</code></a></small>
@@ -68,89 +68,135 @@
 
     
     
-<p>Three canonical tax-research exercises, each in around 20 lines.</p>
-<div class="section level2">
-<h2 id="top-1-per-cent-income-share-atkinson-leigh-style">1. Top 1 per cent income share (Atkinson-Leigh style)<a class="anchor" aria-label="anchor" href="#top-1-per-cent-income-share-atkinson-leigh-style"></a>
-</h2>
-<p>The approach below loosely mirrors Atkinson and Leigh (2007), “The
-Distribution of Top Incomes in Australia,” <em>Economic Record</em>,
-83(262), 247-261 (<a href="https://doi.org/10.1111/j.1475-4932.2007.00412.x" class="external-link uri">https://doi.org/10.1111/j.1475-4932.2007.00412.x</a>). The
-Atkinson-Leigh method reconstructs top-income shares from ATO published
-tabulations; a postcode-based approximation is a cruder but data-only
-proxy. For rigorous top-share work use Pareto interpolation on the ATO
-top-percentile table or apply for ALife microdata access. See also
-Burkhauser, Hahn and Wilkins (2015) for caveats (<a href="https://doi.org/10.1007/s10888-014-9281-z" class="external-link uri">https://doi.org/10.1007/s10888-014-9281-z</a>).</p>
+<p>Each question takes a few lines. The results are those of the files
+as they were on 26 December 2026.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/ato/">ato</a></span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/ato_snapshot.html">ato_snapshot</a></span><span class="op">(</span><span class="st">"2026-04-24"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">pc_panel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_individuals_postcode.html">ato_individuals_postcode</a></span><span class="op">(</span></span>
-<span>  year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2015-16"</span>, <span class="st">"2016-17"</span>, <span class="st">"2017-18"</span>, <span class="st">"2018-19"</span>,</span>
-<span>           <span class="st">"2019-20"</span>, <span class="st">"2020-21"</span>, <span class="st">"2021-22"</span>, <span class="st">"2022-23"</span>,</span>
-<span>           <span class="st">"2023-24"</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">pc_panel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_harmonise.html">ato_harmonise</a></span><span class="op">(</span><span class="va">pc_panel</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># For each year, rank postcodes by mean taxable income per return,</span></span>
-<span><span class="co"># take top 1% of returns, compute their share of total income.</span></span>
-<span><span class="va">top1</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">df</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">df</span> <span class="op">&lt;-</span> <span class="va">df</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">df</span><span class="op">$</span><span class="va">taxable_income</span> <span class="op">/</span> <span class="va">df</span><span class="op">$</span><span class="va">number_of_individuals</span><span class="op">)</span>, <span class="op">]</span></span>
-<span>  <span class="va">cum_returns</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cumsum</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">number_of_individuals</span><span class="op">)</span></span>
-<span>  <span class="va">total_returns</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">number_of_individuals</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span>  <span class="va">cutoff</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">cum_returns</span> <span class="op">&gt;=</span> <span class="fl">0.01</span> <span class="op">*</span> <span class="va">total_returns</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">taxable_income</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">cutoff</span><span class="op">)</span><span class="op">]</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">/</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">taxable_income</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span></span>
-<span><span class="va">shares</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/by.html" class="external-link">by</a></span><span class="op">(</span><span class="va">pc_panel</span>, <span class="va">pc_panel</span><span class="op">$</span><span class="va">year</span>, <span class="va">top1</span><span class="op">)</span></span>
-<span><span class="va">shares</span></span></code></pre></div>
-</div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/ato/">ato</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
-<h2 id="corporate-effective-tax-rate-by-industry-transparency-data">2. Corporate effective tax rate by industry (transparency data)<a class="anchor" aria-label="anchor" href="#corporate-effective-tax-rate-by-industry-transparency-data"></a>
+<h2 id="how-much-of-the-income-and-the-tax-belongs-to-the-top-1-per-cent">How much of the income, and the tax, belongs to the top 1 per
+cent?<a class="anchor" aria-label="anchor" href="#how-much-of-the-income-and-the-tax-belongs-to-the-top-1-per-cent"></a>
 </h2>
+<p>The ATO puts everyone who paid tax in order of taxable income and
+cuts the line into 100 equal groups. That is Table 16A of the
+Individuals tables, which has no function of its own.
+<code><a href="../reference/ato_download.html">ato_download()</a></code> reads any sheet of any file.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ctt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_top_taxpayers.html">ato_top_taxpayers</a></span><span class="op">(</span>year <span class="op">=</span> <span class="st">"2022-23"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">groups</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_download.html">ato_download</a></span><span class="op">(</span><span class="st">"taxation-statistics-2023-24"</span>, <span class="st">"individual16"</span>, sheet <span class="op">=</span> <span class="st">"16A"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Effective tax rate = tax payable / taxable income, for entities</span></span>
-<span><span class="co"># with positive taxable income. Drop zero-taxable rows (they bias</span></span>
-<span><span class="co"># the ratio; rely on loss-makers analysis separately).</span></span>
-<span><span class="va">ctt</span> <span class="op">&lt;-</span> <span class="va">ctt</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">ctt</span><span class="op">$</span><span class="va">taxable_income</span><span class="op">)</span> <span class="op">&amp;</span> <span class="va">ctt</span><span class="op">$</span><span class="va">taxable_income</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="op">]</span></span>
-<span><span class="va">ctt</span><span class="op">$</span><span class="va">etr</span> <span class="op">&lt;-</span> <span class="va">ctt</span><span class="op">$</span><span class="va">tax_payable</span> <span class="op">/</span> <span class="va">ctt</span><span class="op">$</span><span class="va">taxable_income</span></span>
-<span></span>
-<span><span class="va">by_industry</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">etr</span> <span class="op">~</span> <span class="va">entity_type</span>, data <span class="op">=</span> <span class="va">ctt</span>, FUN <span class="op">=</span> <span class="va">median</span><span class="op">)</span></span>
-<span><span class="va">by_industry</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">by_industry</span><span class="op">$</span><span class="va">etr</span><span class="op">)</span>, <span class="op">]</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="tax-gap-trend-and-confidence-context">3. Tax gap trend and confidence context<a class="anchor" aria-label="anchor" href="#tax-gap-trend-and-confidence-context"></a>
-</h2>
+<span><span class="va">share</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">column</span>, <span class="va">from</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">groups</span><span class="op">[[</span><span class="va">column</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">groups</span><span class="op">$</span><span class="va">percentile</span> <span class="op">&gt;=</span> <span class="va">from</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">groups</span><span class="op">[[</span><span class="va">column</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Top 1 per cent"</span>, <span class="st">"Top 10 per cent"</span><span class="op">)</span>,</span>
+<span>  income <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">share</span><span class="op">(</span><span class="st">"taxable_income_or_loss"</span>, <span class="fl">100</span><span class="op">)</span>, <span class="fu">share</span><span class="op">(</span><span class="st">"taxable_income_or_loss"</span>, <span class="fl">91</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  tax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">share</span><span class="op">(</span><span class="st">"net_tax"</span>, <span class="fl">100</span><span class="op">)</span>, <span class="fu">share</span><span class="op">(</span><span class="st">"net_tax"</span>, <span class="fl">91</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt;             group    income       tax</span></span>
+<span><span class="co">#&gt; 1  Top 1 per cent 0.1020176 0.1679475</span></span>
+<span><span class="co">#&gt; 2 Top 10 per cent 0.3126115 0.4371968</span></span></code></pre></div>
+<p>These are shares among people who paid tax. Adults with no tax to pay
+are not in the table, so the share of all adults’ income that goes to
+the top 1 per cent of adults is a different number.</p>
+<p>The same table says who they are:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">tg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_tax_gaps.html">ato_tax_gaps</a></span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
-<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">tg</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">year</span>, y <span class="op">=</span> <span class="va">tax_gap_estimate</span>,</span>
-<span>               colour <span class="op">=</span> <span class="va">tax_gap_type</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">labs</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"ATO estimated tax gaps over time"</span>,</span>
-<span>       x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"Estimated tax gap (AUD million)"</span>,</span>
-<span>       colour <span class="op">=</span> <span class="st">"Gap type"</span>,</span>
-<span>       caption <span class="op">=</span> <span class="st">"Source: ATO Taxation Statistics. Retrieved via ato package."</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">top</span> <span class="op">&lt;-</span> <span class="va">groups</span><span class="op">[</span><span class="va">groups</span><span class="op">$</span><span class="va">percentile</span> <span class="op">==</span> <span class="fl">100</span>, <span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">top</span><span class="op">$</span><span class="va">taxable_income_range</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "$429,531 or more"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">individuals_no</span> <span class="op">~</span> <span class="va">sex</span>, <span class="va">top</span>, <span class="va">sum</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      sex individuals_no</span></span>
+<span><span class="co">#&gt; 1 Female          38234</span></span>
+<span><span class="co">#&gt; 2   Male          94165</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="help-debt-by-age-cohort">4. HELP debt by age cohort<a class="anchor" aria-label="anchor" href="#help-debt-by-age-cohort"></a>
+<h2 id="what-rate-of-tax-do-large-companies-pay">What rate of tax do large companies pay?<a class="anchor" aria-label="anchor" href="#what-rate-of-tax-do-large-companies-pay"></a>
 </h2>
+<p><code><a href="../reference/ato_top_taxpayers.html">ato_top_taxpayers()</a></code> has the income and tax of each large
+company. The company tax rate for them is 30 per cent of taxable income,
+before offsets.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">help_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_help.html">ato_help</a></span><span class="op">(</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">large</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="../reference/ato_top_taxpayers.html">ato_top_taxpayers</a></span><span class="op">(</span><span class="st">"2023-24"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Bucketed by age range; real-terms deflation to 2022-23</span></span>
-<span><span class="va">help_data</span><span class="op">$</span><span class="va">real</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_deflate.html">ato_deflate</a></span><span class="op">(</span><span class="va">help_data</span><span class="op">$</span><span class="va">total_debt</span>,</span>
-<span>                               year <span class="op">=</span> <span class="va">help_data</span><span class="op">$</span><span class="va">year</span>,</span>
-<span>                               base <span class="op">=</span> <span class="st">"2022-23"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">help_data</span><span class="op">)</span></span></code></pre></div>
-<p>Each of these replications takes an ATO published release, a
-<code>harmonise/deflate/reconcile</code> transformation, and a small
-computation. The provenance header (snapshot pin + SHA-256) makes the
-result fully auditable.</p>
+<span><span class="co"># A company with a blank taxable income had none, so it has no rate.</span></span>
+<span><span class="va">paid</span> <span class="op">&lt;-</span> <span class="va">large</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">large</span><span class="op">$</span><span class="va">taxable_income</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="va">paid</span><span class="op">$</span><span class="va">tax_payable</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">paid</span><span class="op">$</span><span class="va">tax_payable</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
+<span><span class="va">paid</span><span class="op">$</span><span class="va">rate</span> <span class="op">&lt;-</span> <span class="va">paid</span><span class="op">$</span><span class="va">tax_payable</span> <span class="op">/</span> <span class="va">paid</span><span class="op">$</span><span class="va">taxable_income</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">large</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">paid</span><span class="op">)</span>     <span class="co"># no taxable income</span></span>
+<span><span class="co">#&gt; [1] 942</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">paid</span><span class="op">$</span><span class="va">rate</span> <span class="op">&gt;</span> <span class="fl">0.295</span><span class="op">)</span>      <span class="co"># share that paid close to the full rate</span></span>
+<span><span class="co">#&gt; [1] 0.6919192</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">paid</span><span class="op">$</span><span class="va">tax_payable</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">paid</span><span class="op">$</span><span class="va">taxable_income</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.2427764</span></span></code></pre></div>
+<p>Offsets can take a company below 30 per cent: for tax that another
+company has already paid on a dividend, for tax paid abroad, and for
+research. These are the companies with at least AUD 5 billion of taxable
+income:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">big</span> <span class="op">&lt;-</span> <span class="va">paid</span><span class="op">[</span><span class="va">paid</span><span class="op">$</span><span class="va">taxable_income</span> <span class="op">&gt;=</span> <span class="fl">5e9</span>, <span class="op">]</span></span>
+<span><span class="va">big</span> <span class="op">&lt;-</span> <span class="va">big</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">big</span><span class="op">$</span><span class="va">taxable_income</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>name <span class="op">=</span> <span class="va">big</span><span class="op">$</span><span class="va">name</span>, income_bn <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">big</span><span class="op">$</span><span class="va">taxable_income</span> <span class="op">/</span> <span class="fl">1e9</span>, <span class="fl">1</span><span class="op">)</span>, rate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">big</span><span class="op">$</span><span class="va">rate</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                                  name income_bn  rate</span></span>
+<span><span class="co">#&gt; 1                   BHP GROUP LIMITED      25.6 0.235</span></span>
+<span><span class="co">#&gt; 2                       RIO TINTO LTD      22.3 0.280</span></span>
+<span><span class="co">#&gt; 3                       FORTESCUE LTD      13.4 0.293</span></span>
+<span><span class="co">#&gt; 4                   RTPDS AUS PTY LTD      12.3 0.000</span></span>
+<span><span class="co">#&gt; 5  CHEVRON AUSTRALIA HOLDINGS PTY LTD      11.8 0.297</span></span>
+<span><span class="co">#&gt; 6      COMMONWEALTH BANK OF AUSTRALIA      11.6 0.296</span></span>
+<span><span class="co">#&gt; 7         WESTPAC BANKING CORPORATION       8.8 0.299</span></span>
+<span><span class="co">#&gt; 8          WINDFIELD HOLDINGS PTY LTD       8.8 0.300</span></span>
+<span><span class="co">#&gt; 9     GLENCORE INVESTMENT PTY LIMITED       7.9 0.239</span></span>
+<span><span class="co">#&gt; 10          WOODSIDE ENERGY GROUP LTD       7.5 0.229</span></span>
+<span><span class="co">#&gt; 11    NATIONAL AUSTRALIA BANK LIMITED       7.5 0.298</span></span>
+<span><span class="co">#&gt; 12        HANCOCK PROSPECTING PTY LTD       7.3 0.134</span></span>
+<span><span class="co">#&gt; 13   BHP IRON ORE (JIMBLEBAR) PTY LTD       7.0 0.300</span></span>
+<span><span class="co">#&gt; 14      GLENCORE HOLDINGS PTY LIMITED       5.9 0.000</span></span>
+<span><span class="co">#&gt; 15         ANZ GROUP HOLDINGS LIMITED       5.8 0.288</span></span></code></pre></div>
+<p>A rate on taxable income says nothing about how a company came to its
+taxable income. Total income is sales and other receipts, before costs,
+so tax as a share of total income mostly shows how thin a company’s
+margins are.</p>
+</div>
+<div class="section level2">
+<h2 id="how-much-tax-goes-uncollected">How much tax goes uncollected?<a class="anchor" aria-label="anchor" href="#how-much-tax-goes-uncollected"></a>
+</h2>
+<p>The ATO estimates the gap between the tax that the law would raise
+and what it collects.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">gaps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="../reference/ato_tax_gaps.html">ato_tax_gaps</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">show</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Individuals"</span>, <span class="st">"Small Business"</span>, <span class="st">"Goods and services tax"</span>, <span class="st">"Tobacco Excise"</span><span class="op">)</span></span>
+<span><span class="va">gaps</span> <span class="op">&lt;-</span> <span class="va">gaps</span><span class="op">[</span><span class="va">gaps</span><span class="op">$</span><span class="va">population</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">show</span>, <span class="op">]</span></span>
+<span><span class="va">latest</span> <span class="op">&lt;-</span> <span class="va">gaps</span><span class="op">[</span><span class="va">gaps</span><span class="op">$</span><span class="va">year</span> <span class="op">==</span> <span class="st">"2021-22"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"population"</span>, <span class="st">"net_gap_million"</span>, <span class="st">"net_gap_share"</span>, <span class="st">"reliability"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">latest</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">latest</span><span class="op">$</span><span class="va">net_gap_million</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="co">#&gt;                 population net_gap_million net_gap_share reliability</span></span>
+<span><span class="co">#&gt; 110         Small Business           17650         0.126 Medium (17)</span></span>
+<span><span class="co">#&gt; 53             Individuals           10558         0.061   High (21)</span></span>
+<span><span class="co">#&gt; 38  Goods and services tax            4395         0.055      Medium</span></span>
+<span><span class="co">#&gt; 131         Tobacco Excise            2343         0.131      Medium</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">years</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">gaps</span><span class="op">$</span><span class="va">year</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">colours</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#0b3c5d"</span>, <span class="st">"#d95f02"</span>, <span class="st">"#1b9e77"</span>, <span class="st">"#7a7a7a"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">colours</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">show</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">2.5</span>, <span class="fl">9</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="cn">NA</span>, xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">years</span><span class="op">)</span><span class="op">)</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">16</span><span class="op">)</span>, xaxt <span class="op">=</span> <span class="st">"n"</span>, bty <span class="op">=</span> <span class="st">"n"</span>, xlab <span class="op">=</span> <span class="st">""</span>, ylab <span class="op">=</span> <span class="st">""</span>,</span>
+<span>     main <span class="op">=</span> <span class="st">"Tax not collected, per cent of the tax due"</span>, font.main <span class="op">=</span> <span class="fl">1</span>, cex.main <span class="op">=</span> <span class="fl">1</span>, adj <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/grid.html" class="external-link">grid</a></span><span class="op">(</span>nx <span class="op">=</span> <span class="cn">NA</span>, ny <span class="op">=</span> <span class="cn">NULL</span>, lty <span class="op">=</span> <span class="fl">1</span>, col <span class="op">=</span> <span class="st">"grey90"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/axis.html" class="external-link">axis</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">years</span><span class="op">)</span>, <span class="va">years</span>, tick <span class="op">=</span> <span class="cn">FALSE</span>, cex.axis <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">who</span> <span class="kw">in</span> <span class="va">show</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">line</span> <span class="op">&lt;-</span> <span class="va">gaps</span><span class="op">[</span><span class="va">gaps</span><span class="op">$</span><span class="va">population</span> <span class="op">==</span> <span class="va">who</span>, <span class="op">]</span></span>
+<span>  <span class="va">line</span> <span class="op">&lt;-</span> <span class="va">line</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">line</span><span class="op">$</span><span class="va">year</span><span class="op">)</span>, <span class="op">]</span></span>
+<span>  <span class="va">at</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">line</span><span class="op">$</span><span class="va">year</span>, <span class="va">years</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="va">at</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">line</span><span class="op">$</span><span class="va">net_gap_share</span>, col <span class="op">=</span> <span class="va">colours</span><span class="op">[[</span><span class="va">who</span><span class="op">]</span><span class="op">]</span>, lwd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/mtext.html" class="external-link">mtext</a></span><span class="op">(</span><span class="va">who</span>, side <span class="op">=</span> <span class="fl">4</span>, at <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">line</span><span class="op">$</span><span class="va">net_gap_share</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">line</span><span class="op">)</span><span class="op">]</span>, line <span class="op">=</span> <span class="fl">0.3</span>, col <span class="op">=</span> <span class="va">colours</span><span class="op">[[</span><span class="va">who</span><span class="op">]</span><span class="op">]</span>, cex <span class="op">=</span> <span class="fl">0.85</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<div class="figure">
+<img src="figures/questions-gaps-1.png" alt="Line chart of the net tax gap as a share of the tax due, 2015-16 to 2022-23. Tobacco rises from about 5 to 14 per cent. Small business moves between 12 and 15 per cent. Goods and services tax falls to about 4 per cent in 2020-21 and rises to 9 per cent in 2022-23. Individuals fall slowly from 7 to 6 per cent."><p class="caption">
+The ATO’s estimates, after its compliance work.
+</p>
+</div>
+<p>These are estimates, and the ATO rates how reliable each one is. It
+revises the whole series every year, so compare years within one
+publication and not across them.
+<code>ato_tax_gaps(published = "all")</code> has the earlier ones.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

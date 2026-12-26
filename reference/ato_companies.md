@@ -1,71 +1,109 @@
-# Company Taxation Statistics
+# Companies
 
-Returns the annual Company Taxation Statistics tables. The Company
-release ships tables covering entity type, turnover band, industry,
-taxable status, source of income, and expense deductions. Pick the table
-that matches your question:
+The Companies tables of Taxation Statistics:
+
+- `"industry"`:
+
+  All items of the company tax return, by industry (ANZSIC group, three
+  digits).
+
+- `"sub_industry"`:
+
+  The same by business activity (five digits). Activities with few
+  companies are put together.
+
+- `"snapshot"`:
+
+  All items for all companies.
+
+- `"industry_by_year"`:
+
+  A few main items by industry, for every year from 2009-10. In releases
+  since 2017-18.
+
+- `"net_tax"`:
+
+  All items, by type of company and range of net tax.
+
+- `"entity_type"`:
+
+  All items, by type of company (private, public, strata title, other),
+  taxable status and range of taxable income.
+
+- `"taxable_status"`:
+
+  All items, by taxable status, type and size.
+
+- `"size"`:
+
+  All items, by size and range of taxable income. In releases since
+  2022-23.
+
+- `"ratios"`:
+
+  Return on assets, profit margin and other ratios, by size, taxable
+  status and industry.
+
+- `"international"`:
+
+  Dealings with related parties abroad, by year.
 
 ## Usage
 
 ``` r
 ato_companies(
   year = "latest",
-  table = c("industry", "snapshot", "key_items_by_size", "entity_type",
-    "industry_by_size", "sub_industry", "taxable_status", "source", "expenses"),
-  industry = NULL
+  table = c("industry", "sub_industry", "snapshot", "industry_by_year", "net_tax",
+    "entity_type", "taxable_status", "size", "ratios", "international"),
+  industry = NULL,
+  history = FALSE
 )
 ```
 
 ## Source
 
-Australian Taxation Office Taxation Statistics Company Tables. Licensed
-CC BY 2.5 AU.
+Australian Taxation Office, Taxation Statistics, on
+[data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice).
 
 ## Arguments
 
 - year:
 
-  `"YYYY-YY"`, `"latest"`, or a vector of years for a multi-year panel.
-  Multi-year requests add a `year` column.
+  Income year, such as `"2023-24"`, or `"latest"`. A number is the year
+  it starts in. Give several for a panel.
 
 - table:
 
-  One of `"snapshot"`, `"key_items_by_size"`, `"entity_type"`,
-  `"industry"` (default), `"industry_by_size"`, `"sub_industry"`,
-  `"taxable_status"`, `"source"`, or `"expenses"`.
+  Which table: see above.
 
 - industry:
 
-  Optional substring filter on industry name (applied only when the
-  fetched table has an industry column).
+  Text to look for in the names of industries, such as `"mining"`, for
+  the tables by industry.
+
+- history:
+
+  `TRUE` for every year in the release, not just `year`. For
+  `"snapshot"`, `"industry_by_year"` and `"international"`.
 
 ## Value
 
-An `ato_tbl`. Monetary values in nominal AUD of the reporting year.
+A data frame. For tables of all items there is one row per group, and
+for each item the number of companies with it, in a column that ends in
+`_no`, and its amount in Australian dollars of the year. `"snapshot"`
+and `"international"` have one row per item instead: see
+[`ato_individuals()`](https://charlescoverdale.github.io/ato/reference/ato_individuals.md)
+for the columns.
 
 ## Details
 
-- **snapshot** (T1): aggregate counts, total income, net tax across all
-  companies (~1m entities)
+The ATO renumbers these tables from year to year, so the package finds
+each by the name of its file. Size is the ATO's grouping by total
+business income.
 
-- **key_items_by_size** (T2): net tax by company size band
-
-- **entity_type** (T3): split by public/private/co-operative
-
-- **industry** (T4, default): key items by 2-digit ANZSIC subdivision
-
-- **industry_by_size** (T5): industry x turnover band
-
-- **sub_industry** (T6): 4-digit ANZSIC class detail
-
-- **taxable_status** (T7): items by taxable status
-
-- **source** (T8): source of income
-
-- **expenses** (T9): expense and deduction categories
-
-**Industry codes.** Industries are divisions and classes of ANZSIC 2006,
-in every release.
+Up to version 0.1.2 five of these labels gave a table other than the one
+they named. `"key_items_by_size"`, `"industry_by_size"`, `"source"` and
+`"expenses"` stand for tables the ATO does not publish and are gone.
 
 ## References
 
@@ -76,24 +114,31 @@ Australian Bureau of Statistics (2013). *Australian and New Zealand
 Standard Industrial Classification (ANZSIC), 2006 (Revision 2.0)*.
 Catalogue 1292.0.
 
+## See also
+
+Other companies:
+[`ato_industry()`](https://charlescoverdale.github.io/ato/reference/ato_industry.md),
+[`ato_irpd()`](https://charlescoverdale.github.io/ato/reference/ato_irpd.md),
+[`ato_rdti()`](https://charlescoverdale.github.io/ato/reference/ato_rdti.md),
+[`ato_sme_benchmarks()`](https://charlescoverdale.github.io/ato/reference/ato_sme_benchmarks.md),
+[`ato_top_taxpayers()`](https://charlescoverdale.github.io/ato/reference/ato_top_taxpayers.md),
+[`ato_vttc()`](https://charlescoverdale.github.io/ato/reference/ato_vttc.md)
+
 ## Examples
 
 ``` r
 # \donttest{
 op <- options(ato.cache_dir = tempdir())
 try({
-  s <- ato_companies(year = "2022-23", table = "snapshot")
-  head(s)
-  m <- ato_companies(year = "2022-23", industry = "mining")
-  head(m)
-  # Multi-year industry panel
-  panel <- ato_companies(year = c("2021-22", "2022-23"))
+  mining <- ato_companies("2023-24", industry = "mining")
+  mining[, c("fine_industry", "companies_no", "total_income", "net_tax")]
 })
 #> Waiting 2s for retry backoff ■■■■■■■■■■■■■■■                 
 #> Waiting 2s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Error in ato_ckan_package(package_id) : 
-#>   data.gov.au returned HTTP 503 for package "taxation-statistics-2022-23".
-#> ℹ data.gov.au may be temporarily unavailable; try again later.
+#> Error : Could not look up the dataset "taxation-statistics-2023-24".
+#> ✖ data.gov.au answered with an error (HTTP 503).
+#> ℹ If data.gov.au is down for long, see `?ato` for how to read the Internet
+#>   Archive's copies.
 options(op)
 # }
 ```

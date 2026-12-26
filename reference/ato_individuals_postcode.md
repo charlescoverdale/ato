@@ -1,75 +1,71 @@
-# Individual tax data by postcode
+# Individuals by postcode
 
-Returns the Individuals Table 6 (or standalone postcode dataset):
-taxable income, tax payable, and return counts by 4-digit postcode.
-Headline dataset for income-distribution journalism.
+The number of people who lodged a tax return in each postcode, and the
+number and total amount for every kind of income, deduction, offset and
+tax (Individuals Table 6).
 
 ## Usage
 
 ``` r
-ato_individuals_postcode(year = "latest", state = NULL, postcode = NULL)
+ato_individuals_postcode(
+  year = "latest",
+  state = NULL,
+  postcode = NULL,
+  detail = FALSE
+)
 ```
 
 ## Source
 
-Australian Taxation Office Taxation Statistics postcode release.
-Licensed CC BY 2.5 AU.
+Australian Taxation Office, Taxation Statistics, on
+[data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice).
 
 ## Arguments
 
 - year:
 
-  `"YYYY-YY"` or `"latest"`. Pass a vector of years (e.g.
-  `c("2020-21", "2021-22", "2022-23")` or `2018:2022`) to stack multiple
-  years with a `year` column added to the output. Useful for time-series
-  analysis.
+  Income year, such as `"2023-24"`, or `"latest"`. Give several for a
+  panel. A number is the year it starts in.
 
 - state:
 
-  Optional character vector of state codes (e.g. `"NSW"`,
-  `c("VIC", "QLD")`).
+  Keep these states and territories, such as `"NSW"` or
+  `c("VIC", "QLD")`.
 
 - postcode:
 
-  Optional character vector of 4-digit postcodes.
+  Keep these postcodes. Text such as `"0800"`, or numbers.
+
+- detail:
+
+  `FALSE` (the default) for one row per postcode. `TRUE` for two, people
+  who paid tax and people who did not, in `taxable_status`.
 
 ## Value
 
-An `ato_tbl` with one row per postcode (or per postcode per year for
-multi-year queries), including state, return count, total income,
-taxable income, and tax payable. Schema drifts year to year (SA3/SA4
-columns present from 2017 onwards).
+A data frame with one row per postcode: `state`, `postcode` and, from
+2022-23, `sa4` (the ABS region the postcode is in), then a column for
+each item. Names that end in `_no` are numbers of people. The others are
+total amounts in Australian dollars of the year. With several years
+there is a `year` column.
 
 ## Details
 
-**Privacy suppression.** The ATO suppresses postcodes with fewer than 50
-returns; those cells are returned as `NA` after parsing (the package
-maps `"np"`, `"*"`, and similar tokens to `NA` so numeric columns stay
-numeric). Small or remote postcodes will be silently missing from the
-output.
+Postcodes with few people are left out or put together by the ATO, so
+small places are missing.
 
-Monetary values are nominal AUD of the reporting year. Use
-`inflateR::inflate()` for real-term series.
-
-## References
-
-Atkinson, A.B. and Leigh, A. (2007). "The Distribution of Top Incomes in
-Australia." *Economic Record*, 83(262), 247-261.
-[doi:10.1111/j.1475-4932.2007.00412.x](https://doi.org/10.1111/j.1475-4932.2007.00412.x)
-
-Burkhauser, R.V., Hahn, M.H. and Wilkins, R. (2015). "Measuring top
-incomes using tax record data: a cautionary tale from Australia."
-*Journal of Economic Inequality*, 13(2), 181-205.
-[doi:10.1007/s10888-014-9281-z](https://doi.org/10.1007/s10888-014-9281-z)
+For an average, divide an amount by its count:
+`salary_or_wages / salary_or_wages_no` is the average among people with
+a salary, and `taxable_income_or_loss / individuals_no` the average over
+everybody who lodged.
 
 ## See also
 
 Other individuals:
+[`ato_help()`](https://charlescoverdale.github.io/ato/reference/ato_help.md),
 [`ato_individuals()`](https://charlescoverdale.github.io/ato/reference/ato_individuals.md),
 [`ato_individuals_age()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_age.md),
-[`ato_individuals_occupation()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_occupation.md),
-[`ato_individuals_sex()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_sex.md),
-[`ato_individuals_state()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_state.md)
+[`ato_individuals_occupation()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_occupation.md)
 
 ## Examples
 
@@ -77,19 +73,15 @@ Other individuals:
 # \donttest{
 op <- options(ato.cache_dir = tempdir())
 try({
-  # Single year
-  p <- ato_individuals_postcode(year = "2022-23", state = "NSW")
-  head(p)
-  # Multi-year stack with year column
-  panel <- ato_individuals_postcode(year = c("2020-21", "2021-22"),
-                                    state = "NSW")
+  x <- ato_individuals_postcode("2023-24", state = "ACT")
+  x[1:5, c("postcode", "individuals_no", "taxable_income_or_loss")]
 })
 #> Waiting 3s for retry backoff ■■■■■■■■■■                      
-#> Waiting 3s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■          
 #> Waiting 3s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Error in ato_ckan_package(package_id) : 
-#>   data.gov.au returned HTTP 503 for package "taxation-statistics-2022-23".
-#> ℹ data.gov.au may be temporarily unavailable; try again later.
+#> Error : Could not look up the dataset "taxation-statistics-2023-24".
+#> ✖ data.gov.au answered with an error (HTTP 503).
+#> ℹ If data.gov.au is down for long, see `?ato` for how to read the Internet
+#>   Archive's copies.
 options(op)
 # }
 ```
