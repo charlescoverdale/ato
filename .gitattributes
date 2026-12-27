@@ -1,0 +1,3 @@
+# Data files have published digests, so git must not change their line ends
+inst/extdata/** -text
+tests/testthat/fixtures/** -text
