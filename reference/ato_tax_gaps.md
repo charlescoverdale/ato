@@ -79,8 +79,8 @@ try({
   newest[, c("population", "year", "net_gap_million", "net_gap_share")]
 })
 #> Waiting 3s for retry backoff ■■■■■■■■■■■■■                   
-#> Waiting 3s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■   
-#> Waiting 3s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 
+#> Waiting 3s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■     
+#> Waiting 3s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #> Error : Could not look up the dataset "australian-tax-gaps".
 #> ✖ data.gov.au answered with an error (HTTP 503).
 #> ℹ If data.gov.au is down for long, see `?ato` for how to read the Internet

@@ -104,8 +104,8 @@ try({
   gst <- ato_gst("2023-24", "industry")
   head(gst[order(-gst$net_gst), ])
 })
-#> Waiting 2s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■                  
+#> Waiting 4s for retry backoff ■■■■■■■■■                       
+#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■             
 #> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #> Error : Could not look up the dataset "taxation-statistics-2022-23".
 #> ✖ data.gov.au answered with an error (HTTP 503).

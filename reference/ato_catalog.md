@@ -43,7 +43,6 @@ Other catalogue:
 op <- options(ato.cache_dir = tempdir())
 try(ato_catalog("superannuation")[, c("id", "title")])
 #> Waiting 4s for retry backoff ■■■■■■■■■                       
-#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■        
 #> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #> Error : Could not get the list of datasets.
 #> ✖ data.gov.au answered with an error (HTTP 503).

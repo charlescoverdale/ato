@@ -51,5 +51,5 @@ Other reproducibility:
 ato_cite(ato_crosswalk("budget"))
 #> [1] "The Treasury. Tax receipts, cash, from the Final Budget Outcomes 2019-20 to 2025-26. Retrieved 2026-10-31 from https://archive.budget.gov.au. Licensed under CC BY 3.0 AU up to 2022-23, then CC BY 4.0. SHA-256 5f028ef45fe90d56."
 ato_cite("https://data.gov.au/data/dataset/taxation-statistics-2023-24", style = "apa")
-#> [1] "Australian Taxation Office. (n.d.). taxation-statistics-2023-24 [Data set]. Retrieved 2026-12-26, from https://data.gov.au/data/dataset/taxation-statistics-2023-24"
+#> [1] "Australian Taxation Office. (n.d.). taxation-statistics-2023-24 [Data set]. Retrieved 2026-12-27, from https://data.gov.au/data/dataset/taxation-statistics-2023-24"
 ```

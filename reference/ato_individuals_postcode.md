@@ -77,6 +77,7 @@ try({
   x[1:5, c("postcode", "individuals_no", "taxable_income_or_loss")]
 })
 #> Waiting 3s for retry backoff ■■■■■■■■■■                      
+#> Waiting 3s for retry backoff ■■■■■■■■■■■■■■                  
 #> Waiting 3s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #> Error : Could not look up the dataset "taxation-statistics-2023-24".
 #> ✖ data.gov.au answered with an error (HTTP 503).

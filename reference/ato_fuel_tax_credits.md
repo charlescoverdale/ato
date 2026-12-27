@@ -64,8 +64,8 @@ Other excise:
 op <- options(ato.cache_dir = tempdir())
 try(head(ato_fuel_tax_credits("2023-24")))
 #> Waiting 4s for retry backoff ■■■■■■■■■                       
-#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■           
-#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 
+#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■        
+#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #> Error : Could not look up the dataset "taxation-statistics-2023-24".
 #> ✖ data.gov.au answered with an error (HTTP 503).
 #> ℹ If data.gov.au is down for long, see `?ato` for how to read the Internet

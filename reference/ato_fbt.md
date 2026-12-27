@@ -70,7 +70,7 @@ Other single taxes:
 op <- options(ato.cache_dir = tempdir())
 try(head(ato_fbt("2023-24")))
 #> Waiting 4s for retry backoff ■■■■■■■■                        
-#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■        
+#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■         
 #> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #> Error : Could not look up the dataset "taxation-statistics-2023-24".
 #> ✖ data.gov.au answered with an error (HTTP 503).

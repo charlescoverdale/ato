@@ -70,7 +70,7 @@ Other companies:
 op <- options(ato.cache_dir = tempdir())
 try(head(ato_industry("2023-24", "company", "manufacturing")))
 #> Waiting 3s for retry backoff ■■■■■■■■■■                      
-#> Waiting 3s for retry backoff ■■■■■■■■■■■■■■                  
+#> Waiting 3s for retry backoff ■■■■■■■■■■■■■■■■■■■■            
 #> Waiting 3s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #> Error : Could not look up the dataset "taxation-statistics-2023-24".
 #> ✖ data.gov.au answered with an error (HTTP 503).

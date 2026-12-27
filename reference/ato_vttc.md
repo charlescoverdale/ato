@@ -53,7 +53,6 @@ Other companies:
 op <- options(ato.cache_dir = tempdir())
 try(head(ato_vttc("2023-24")[, c("name", "year_ending", "report")]))
 #> Waiting 3s for retry backoff ■■■■■■■■■■■■■■                  
-#> Waiting 3s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■    
 #> Waiting 3s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #> Error : Could not look up the dataset "voluntary-tax-transparency-code".
 #> ✖ data.gov.au answered with an error (HTTP 503).

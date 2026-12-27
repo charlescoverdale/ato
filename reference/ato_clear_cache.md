@@ -30,6 +30,6 @@ Other configuration:
 ``` r
 op <- options(ato.cache_dir = file.path(tempdir(), "ato"))
 ato_clear_cache()
-#> Deleted 0 downloaded files from /tmp/RtmpUVtFr3/ato.
+#> Deleted 0 downloaded files from /tmp/RtmpWw5sfw/ato.
 options(op)
 ```
