@@ -4,57 +4,52 @@
 \name{ato-package}
 \alias{ato}
 \alias{ato-package}
-\title{ato: data of the Australian Taxation Office}
+\title{ato: tables of the Australian Taxation Office}
 \description{
 Reads the tables that the Australian Taxation Office (ATO) publishes on
-data.gov.au into data frames, from Taxation Statistics to the tax paid by
-each large company.
+data.gov.au into data frames.
 }
 \section{Where to start}{
 
 \itemize{
-\item People: \code{\link[=ato_individuals]{ato_individuals()}}, and by \link[=ato_individuals_postcode]{postcode},
-\link[=ato_individuals_occupation]{occupation}, \link[=ato_individuals_age]{age},
-\link[=ato_individuals_sex]{sex} and \link[=ato_individuals_state]{state}. Study
-loans: \code{\link[=ato_help]{ato_help()}}.
-\item Companies: \code{\link[=ato_companies]{ato_companies()}}, \code{\link[=ato_industry]{ato_industry()}}, and by name in
-\code{\link[=ato_top_taxpayers]{ato_top_taxpayers()}}, \code{\link[=ato_rdti]{ato_rdti()}} and \code{\link[=ato_vttc]{ato_vttc()}}. Dealings with
-related parties abroad: \code{\link[=ato_irpd]{ato_irpd()}}. Small business benchmarks:
-\code{\link[=ato_sme_benchmarks]{ato_sme_benchmarks()}}.
-\item Superannuation funds and charities: \code{\link[=ato_super_funds]{ato_super_funds()}},
-\code{\link[=ato_charities]{ato_charities()}}.
-\item Single taxes: \code{\link[=ato_gst]{ato_gst()}}, \code{\link[=ato_fbt]{ato_fbt()}}, \code{\link[=ato_payg]{ato_payg()}}, \code{\link[=ato_excise]{ato_excise()}},
-\code{\link[=ato_fuel_tax_credits]{ato_fuel_tax_credits()}}, \code{\link[=ato_prrt]{ato_prrt()}}, \code{\link[=ato_medicare_levy]{ato_medicare_levy()}}.
-\item What is not collected: \code{\link[=ato_tax_gaps]{ato_tax_gaps()}} and \code{\link[=ato_tax_expenditures]{ato_tax_expenditures()}}.
-\item Anything else: \code{\link[=ato_catalog]{ato_catalog()}}, \code{\link[=ato_meta]{ato_meta()}} and \code{\link[=ato_download]{ato_download()}}.
+\item People: \code{\link[=ato_individuals]{ato_individuals()}} for the headline figures, then by
+\link[=ato_individuals_postcode]{postcode} and
+\link[=ato_individuals_occupation]{occupation}.
+\item Companies: \code{\link[=ato_companies]{ato_companies()}} by industry, size and type, and
+\code{\link[=ato_top_taxpayers]{ato_top_taxpayers()}} by name.
+\item Any other table: \code{\link[=ato_catalog]{ato_catalog()}} lists the ATO's datasets and files, and
+\code{\link[=ato_download]{ato_download()}} reads one.
+\item Real terms and per head: \code{\link[=ato_deflate]{ato_deflate()}} and \code{\link[=ato_per_capita]{ato_per_capita()}}. They need
+no internet.
 }
 }
 
 \section{Before you use the numbers}{
 
 \itemize{
-\item Amounts are in the dollars of their own year. \code{\link[=ato_deflate]{ato_deflate()}} converts
-them.
+\item Amounts are in the dollars of their own year.
 \item An income year runs from 1 July to 30 June. \code{"2023-24"} ends on 30 June
-2024, and most tables for it came out in 2026.
+2024, and its tables came out in 2026.
 \item To protect privacy the ATO leaves out small groups or adds them to others,
-and adds rows such as \code{"NSW other"}. Rows add up to the total, but a small
-group's own row can miss people.
+in rows such as \code{"NSW other"}.
 \item The ATO revises earlier years. A table that covers many years has newer
-figures for 2019-20 than the release for 2019-20 does.
-\item The ATO can replace a file after it is published. \code{\link[=ato_manifest]{ato_manifest()}} and
-\code{\link[=ato_cite]{ato_cite()}} record which file a result came from, and when it was read.
+figures for 2021-22 than the release for 2021-22 does.
 }
 }
 
-\section{Options}{
+\section{Downloads}{
 
-\itemize{
-\item \code{ato.cache_dir}: where downloaded files are kept. See \code{\link[=ato_cache_info]{ato_cache_info()}}.
-\item \code{ato.base_url}: where to look for data.gov.au. While that site is down,
-the Internet Archive has copies of many of its files:
-\code{options(ato.base_url = "https://web.archive.org/web/2026id_/https://data.gov.au")}.
-}
+Each file is downloaded once and saved. In every session the package asks
+data.gov.au whether the ATO has changed the file since, and if so
+downloads it again. If data.gov.au does not answer, you get the saved
+copy, or else the Internet Archive's copy, with a warning that gives its
+date. If there is neither, you get an error.
+
+Files are saved in \code{tools::R_user_dir("ato", "cache")}. For another folder
+use \code{options(ato.cache_dir = "data/ato")}. \code{\link[=ato_clear_cache]{ato_clear_cache()}} deletes them.
+
+Every data frame has the address of the file it came from in
+\code{attr(x, "source")}.
 }
 
 \seealso{

@@ -3,18 +3,22 @@
 \name{ato_per_capita}
 \alias{ato_per_capita}
 \title{Amounts per head of population}
+\source{
+Australian Bureau of Statistics, National, state and territory
+population, licensed under CC BY 4.0. Downloaded on 17 December 2026.
+}
 \usage{
 ato_per_capita(x, year, erp = NULL)
 }
 \arguments{
-\item{x}{Totals.}
+\item{x}{Totals, as numbers.}
 
 \item{year}{The income year of each total, such as \code{"2022-23"}, or one year
 for all of them.}
 
 \item{erp}{Your own population: a data frame with the columns
 \code{financial_year} and \code{erp_june_australia_thousands}. \code{NULL} (the default)
-uses the package's. See \code{\link[=ato_crosswalk]{ato_crosswalk()}}.}
+uses the package's.}
 }
 \value{
 A numeric vector, in the units of \code{x} per person. A total from a
@@ -25,20 +29,17 @@ Divides each amount by the estimated resident population at 30 June, the
 last day of the financial year. That counts everybody, children included,
 not just taxpayers.
 }
-\examples{
-# Income tax and other withholding per person in 2022-23
-ato_per_capita(296.658e9, "2022-23")
+\details{
+The population comes with the package, so this needs no internet. It runs from
+1994-95 to 2025-26. To see it:
+\code{read.csv(system.file("extdata", "abs_erp_annual.csv", package = "ato"))}.
 }
-\references{
-Australian Bureau of Statistics (quarterly). \emph{National, State
-and Territory Population}. Catalogue 3101.0.
+\examples{
+# The net tax of all people in 2023-24, for each resident
+ato_per_capita(329513865188, "2023-24")
 }
 \seealso{
-Other helpers:
-\code{\link[=ato_crosswalk]{ato_crosswalk()}},
-\code{\link[=ato_deflate]{ato_deflate()}},
-\code{\link[=ato_harmonise]{ato_harmonise()}},
-\code{\link[=ato_reconcile]{ato_reconcile()}},
-\code{\link[=ato_to_taxstats]{ato_to_taxstats()}}
+Other prices and population:
+\code{\link[=ato_deflate]{ato_deflate()}}
 }
-\concept{helpers}
+\concept{prices and population}

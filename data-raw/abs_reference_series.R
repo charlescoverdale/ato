@@ -39,8 +39,7 @@ avg <- avg[n_q == 4L]
 base <- avg[["2011"]]
 cpi_out <- data.frame(
   financial_year = fy_label(as.integer(names(avg))),
-  cpi_all_groups_australia = round(100 * as.numeric(avg) / base, 1),
-  base_2011_12 = round(as.numeric(avg) / base, 3)
+  cpi_all_groups_australia = round(100 * as.numeric(avg) / base, 1)
 )
 stopifnot(cpi_out$cpi_all_groups_australia[cpi_out$financial_year == "2011-12"] == 100)
 write.csv(cpi_out, "inst/extdata/abs_cpi_annual.csv", row.names = FALSE,
@@ -54,10 +53,9 @@ erp <- erp[grepl("-Q2$", erp$TIME_PERIOD), ]
 june <- as.integer(substr(erp$TIME_PERIOD, 1, 4))
 erp_out <- data.frame(
   financial_year = fy_label(june - 1L),
-  erp_june_australia_thousands = round(erp$OBS_VALUE / 1000),
-  note = ""
+  erp_june_australia_thousands = round(erp$OBS_VALUE / 1000)
 )
-erp_out$note[1] <- "ABS Estimated Resident Population at 30 June (ERP_Q, current estimates)"
-write.csv(erp_out, "inst/extdata/abs_erp_annual.csv", row.names = FALSE)
+write.csv(erp_out, "inst/extdata/abs_erp_annual.csv", row.names = FALSE,
+          quote = FALSE)
 message("ERP: ", nrow(erp_out), " years, ", erp_out$financial_year[1], " to ",
         tail(erp_out$financial_year, 1))

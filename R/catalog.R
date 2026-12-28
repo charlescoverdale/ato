@@ -1,200 +1,279 @@
-# The catalogue, and any file in it.
+# The catalogue of data.gov.au. A dataset is one page there, with one or more
+# files. The addresses of the files contain random identifiers, so they are
+# always looked up.
 
-#' The ATO's datasets on data.gov.au
+# The dataset `id`: a list of `id`, `title` and `files`, a data frame with the
+# `name`, `file`, `modified` and `url` of each file. Looked up once in a session.
+ato_dataset <- function(id) {
+  if (!is.null(.ato_env$datasets[[id]])) return(.ato_env$datasets[[id]])
+  # A web page with no files in it is a message that the site is down.
+  is_dataset <- function(path) {
+    x <- read_dataset(path)
+    !is.null(x) && (file_kind(path) == "json" || nrow(x$files) > 0L)
+  }
+  path <- get_file(paste0(SITE, "/data/api/3/action/package_show?id=", id), paste0("dataset \"", id, "\""),
+                   is_dataset, stale = TRUE,
+                   # The Archive has the site's pages but not its service.
+                   archived = paste0(SITE, "/data/dataset/", id))
+  out <- c(list(id = id), read_dataset(path))
+  .ato_env$datasets[[id]] <- out
+  out
+}
+
+# A dataset from the service's reply (JSON) or from the site's page. NULL if the
+# file is neither.
+read_dataset <- function(path) {
+  kind <- file_kind(path)
+  if (kind == "page") return(read_page(read_text(path)))
+  if (kind != "json") return(NULL)
+  x <- read_json(path)
+  if (is.null(x)) NULL else catalogue_entry(x)
+}
+
+read_text <- function(path) {
+  text <- readBin(path, "raw", file.size(path))
+  text <- rawToChar(text[text != as.raw(0)])
+  Encoding(text) <- "UTF-8"
+  text
+}
+
+read_json <- function(path) {
+  # Outside tryCatch(), which must hide nothing but text that is not JSON.
+  text <- read_text(path)
+  x <- tryCatch(jsonlite::fromJSON(text, simplifyVector = FALSE), error = function(e) NULL)
+  if (is.list(x) && isTRUE(x$success)) x$result
+}
+
+# One dataset as the service describes it.
+catalogue_entry <- function(x) {
+  text <- function(v) if (is.null(v) || length(v) == 0L) NA_character_ else as.character(v[[1L]])
+  files <- x$resources %||% list()
+  field <- function(name) vapply(files, function(f) text(f[[name]]), "")
+  changed <- field("last_modified")
+  changed <- ifelse(is.na(changed), field("created"), changed)
+  list(title = text(x$title), files = file_table(field("name"), field("url"), changed))
+}
+
+file_table <- function(name, url, modified) {
+  data.frame(name = as.character(name), file = basename(as.character(url)), modified = substr(as.character(modified), 1L, 19L),
+             url = as.character(url))
+}
+
+# One dataset from its page. The site has changed its layout over the years,
+# so this relies on two things that all the Archive's copies share: each file is
+# an <li class="resource-item">, and its address contains "/download/".
+read_page <- function(html) {
+  first <- function(x, pattern) {
+    hit <- regmatches(x, regexec(paste0("(?s)", pattern), x, perl = TRUE))[[1L]]
+    if (length(hit) < 2L) NA_character_ else plain_text(hit[2L])
+  }
+  items <- strsplit(html, "<li class=\"resource-item\"", fixed = TRUE)[[1L]][-1L]
+  url <- vapply(items, first, "", "(/data/dataset/[^\"'<> ]*/download/[^\"'<> ?]+)", USE.NAMES = FALSE)
+  name <- vapply(items, first, "", "class=\"resource-name\"[^>]*>(.*?)</a>", USE.NAMES = FALSE)
+  other <- vapply(items, first, "", "class=\"heading\"[^>]*title=\"([^\"]*)\"", USE.NAMES = FALSE)
+  name <- ifelse(is.na(name), ifelse(is.na(other), basename(url), other), name)
+  has <- !is.na(url)
+  title <- sub("( - Dataset)? - data\\.gov\\.au$", "", first(html, "<title>(.*?)</title>"), ignore.case = TRUE)
+  # rep(), because paste0() of one text and none gives one.
+  list(title = title, files = file_table(name[has], paste0(rep(SITE, sum(has)), url[has]), rep(NA_character_, sum(has))))
+}
+
+# Text out of a piece of HTML.
+plain_text <- function(x) {
+  x <- gsub("<[^>]+>", " ", x)
+  for (code in list(c("&amp;", "&"), c("&#39;", "'"), c("&#34;", "\""), c("&quot;", "\""), c("&nbsp;", " "))) {
+    x <- gsub(code[1L], code[2L], x, fixed = TRUE)
+  }
+  trimws(gsub("[[:space:]]+", " ", x))
+}
+
+# Download one file of a dataset: one row of its `files`. The path of the file.
+dataset_file <- function(file, what, is_right = is_workbook) {
+  path <- file.path(cache_dir(), paste0("ato_", cli::hash_md5(file$url)))
+  # The catalogue gives times in UTC.
+  changed <- as.POSIXct(file$modified, format = "%Y-%m-%dT%H:%M:%S", tz = "UTC")
+  stale <- file.exists(path) && !is.na(changed) && changed > file.mtime(path)
+  if (!file.exists(path) || stale) cli::cli_inform(c("i" = "Downloading {what}."))
+  get_file(file$url, what, is_right, stale = stale)
+}
+
+#' The ATO's datasets on data.gov.au, and the files in each
 #'
-#' @param q Words to search for. `NULL` (the default) gives all of them.
-#' @return A data frame with one row per dataset: `id` (for [ato_meta()] and
-#'   [ato_download()]), `title`, `notes` (the first 200 characters of the
-#'   description), `licence`, `n_resources` (how many files) and `modified`.
-#'   The site's search can lag behind: a dataset that is missing here may
-#'   still open with [ato_meta()].
+#' Finds the names that [ato_download()] needs.
+#'
+#' @param q Words to look for in the names and descriptions of the ATO's
+#'   datasets, whatever the case. A dataset must have all of them. `NULL` (the
+#'   default) gives every dataset.
+#' @param dataset The name of one dataset, to list its files instead.
+#' @return For the datasets, a data frame with one row for each: `id` (the name to
+#'   use), `title`, `notes` (the first 200 characters of the description),
+#'   `licence`, `n_resources` (how many files it has) and `modified` (when its
+#'   entry last changed). For the files of one dataset: `name`, `file` (the
+#'   file's own name), `modified` and `url`. Times are in UTC.
 #' @source [data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice).
-#' @family catalogue
+#'   While that site is down, the files of a dataset can be read from the
+#'   Internet Archive, but the list of datasets cannot.
+#' @family downloads
 #' @export
 #' @examples
 #' \donttest{
 #' op <- options(ato.cache_dir = tempdir())
 #' try(ato_catalog("superannuation")[, c("id", "title")])
+#' try(head(ato_catalog(dataset = "taxation-statistics-2023-24")[, c("name", "file")]))
 #' options(op)
 #' }
-ato_catalog <- function(q = NULL) {
-  if (!is.null(q) && (!is.character(q) || length(q) != 1L || is.na(q) || !nzchar(trimws(q)))) {
-    cli::cli_abort("{.arg q} must be some words to search for.", call = NULL)
+ato_catalog <- function(q = NULL, dataset = NULL) {
+  if (!is.null(dataset)) {
+    if (!is.null(q)) cli::cli_abort("Give {.arg q} or {.arg dataset}, not both.", call = NULL)
+    return(ato_dataset(check_dataset(dataset, "dataset"))$files)
   }
-  if (ato_archived()) {
-    stop_download(c("The Internet Archive's copy of data.gov.au cannot be searched.",
-                    "i" = "{.fn ato_meta} and the data functions work, if you know the name of the dataset."), "missing")
-  }
-  step <- 100L
-  found <- list()
-  repeat {
-    # `fq` limits the search to the ATO, whatever the words are.
-    url <- paste0(ato_base_url(), "/data/api/3/action/package_search?fq=organization:australiantaxationoffice&rows=", step,
-                  "&start=", length(found), if (!is.null(q)) paste0("&q=", utils::URLencode(q, reserved = TRUE)))
-    got <- ato_perform(url)
-    if (got$status != "ok") stop_download(c("Could not get the list of datasets.", "x" = "{got$reason}"), "failed")
-    x <- tryCatch(jsonlite::fromJSON(read_body(got$resp), simplifyVector = FALSE), error = function(e) NULL)
-    if (!is.list(x) || !isTRUE(x$success)) {
-      stop_download("The catalogue sent something other than a list of datasets.", "failed")
-    }
-    found <- c(found, x$result$results)
-    if (length(x$result$results) == 0L || length(found) >= x$result$count) break
-  }
-  sets <- lapply(found, catalogue_entry)
-  field <- function(name) vapply(sets, function(s) s[[name]], "")
-  df <- data.frame(id = field("id"), title = field("title"), notes = substr(field("notes"), 1L, 200L),
-                   licence = vapply(sets, function(s) short_licence(s$licence), ""),
-                   n_resources = vapply(sets, function(s) nrow(s$resources), 1L), modified = field("modified"))
-  if (nrow(df) == 0L) cli::cli_warn("No dataset of the ATO matches {.val {q}}.")
-  df <- df[order(df$id), ]
-  new_ato_tbl(df, list(url = ATO_CATALOGUE, licence = NA_character_, publisher = "Australian Taxation Office",
-                       retrieved = Sys.time(), sha256 = NA_character_), "The ATO's datasets on data.gov.au")
-}
+  if (!is.null(q)) words <- unlist(strsplit(check_words(q, "q", "superannuation"), "[[:space:]]+"))
 
-#' One dataset: what it is and which files it has
-#'
-#' @param x The name of a dataset, such as `"taxation-statistics-2023-24"` (see
-#'   [ato_catalog()]), or a table from this package.
-#' @return A list: `id`, `title`, `notes`, `licence`, `metadata_modified` (when
-#'   the entry last changed), `n_resources`, `resource_urls` (the addresses of
-#'   the files) and `files`, a data frame with their names, addresses and when
-#'   each was last changed.
-#' @family catalogue
-#' @export
-#' @examples
-#' \donttest{
-#' op <- options(ato.cache_dir = tempdir())
-#' try(head(ato_meta("taxation-statistics-2023-24")$files$name))
-#' options(op)
-#' }
-ato_meta <- function(x) {
-  if (inherits(x, "ato_tbl")) {
-    id <- attr(x, "ato_dataset")
-    if (is.null(id) || is.na(id)) {
-      cli::cli_abort("This table does not come from one dataset on data.gov.au.", call = NULL)
-    }
-  } else {
-    id <- dataset_id(x, "x")
+  # `fq` limits the list to the ATO. It has some 40 datasets.
+  url <- paste0(SITE, "/data/api/3/action/package_search?fq=organization:australiantaxationoffice&rows=1000")
+  is_list <- function(path) {
+    x <- if (file_kind(path) == "json") read_json(path)
+    length(x$results) > 0L && length(x$results) == x$count
   }
-  set <- ato_dataset(id)
-  list(id = set$id, title = set$title, notes = set$notes, licence = set$licence, metadata_modified = set$modified,
-       n_resources = nrow(set$resources), resource_urls = set$resources$url, files = set$resources)
-}
-
-dataset_id <- function(x, arg) {
-  if (!is.character(x) || length(x) != 1L || is.na(x) || !nzchar(x)) {
-    cli::cli_abort("{.arg {arg}} must be the name of a dataset, such as {.val taxation-statistics-2023-24}.", call = NULL)
+  path <- get_file(url, "the list of the ATO's datasets", is_list, stale = TRUE, archived = NULL)
+  found <- read_json(path)$results
+  field <- function(...) {
+    vapply(found, function(x) {
+      for (name in c(...)) if (length(x[[name]]) > 0L) return(as.character(x[[name]][[1L]]))
+      NA_character_
+    }, "")
   }
-  if (grepl("^https?://", x)) {
-    name <- regmatches(x, regexec("/dataset/([^/?#]+)", x))[[1L]]
-    if (length(name) == 2L) return(name[2L])
-    cli::cli_abort(c("{.arg {arg}} must be the name of a dataset, not the address of a page or file.",
-                     "i" = "It is the last part of the address of the dataset's page on data.gov.au."), call = NULL)
+  out <- data.frame(id = field("name"), title = field("title"), notes = field("notes"),
+                    licence = field("license_title", "license_id"),
+                    n_resources = vapply(found, function(x) length(x$resources), 1L),
+                    modified = substr(field("metadata_modified"), 1L, 19L))
+  out <- out[order(out$id), ]
+  if (!is.null(q)) {
+    text <- tolower(paste(out$id, out$title, out$notes))
+    out <- out[Reduce(`&`, lapply(words, grepl, x = text, fixed = TRUE)), ]
+    if (nrow(out) == 0L) cli::cli_warn("No dataset of the ATO has {.val {q}} in its name or description.")
   }
-  x
+  out$notes <- substr(out$notes, 1L, 200L)
+  rownames(out) <- NULL
+  out
 }
 
 #' Download any of the ATO's files
 #'
-#' For the tables that have no function of their own. Taxation Statistics has
-#' about a hundred files a year, on partnerships, trusts, capital gains, rental
-#' property and more.
+#' For the tables that have no function of their own. A release of Taxation
+#' Statistics has about a hundred files: superannuation funds, partnerships,
+#' trusts, capital gains, goods and services tax, fringe benefits tax and more.
 #'
 #' The ATO's tables come in two layouts, and the package tells them apart. A
-#' table with groups down the side and items across the top is returned as it
-#' is, with one column per item. A table with years across the top is returned
-#' with one row per item and year.
+#' table with groups down the side and items across the top is returned with
+#' one column per item. A table with years across the top is returned with
+#' one row per item and year, in the columns described in [ato_individuals()].
+#' Not every sheet has one of these layouts: look at the result before you use
+#' it, and use `parse = "raw"` if it is not right.
 #'
 #' @param id The name of a dataset, such as `"taxation-statistics-2023-24"`.
-#'   See [ato_catalog()].
-#' @param pattern A regular expression to look for in the names of the
-#'   dataset's files, whatever the case. `NULL` (the default) takes the first
-#'   file. `ato_meta(id)$files` lists them.
+#'   [ato_catalog()] lists them.
+#' @param pattern Text that picks out one file of the dataset by its name, such
+#'   as `"company04"`. A regular expression, whatever the case. It can be left
+#'   out if the dataset has one file. `ato_catalog(dataset = id)` lists the
+#'   files. If several match, you get an error that names them.
 #' @param parse `"auto"` (the default) to read the file as a table, `"raw"` for
 #'   the cells of a sheet or CSV file as text, with nothing interpreted, or
-#'   `"none"` for the path of the downloaded file. `"xlsx"` and `"csv"` are the
-#'   same as `"auto"`.
+#'   `"none"` for the path of the downloaded file, whatever it is.
 #' @param sheet The sheet to read: its name, the end of its name such as
-#'   `"3A"`, or its number. `NULL` (the default) takes the first sheet of data,
-#'   leaving out notes and indexes.
+#'   `"3A"`, or its number. `NULL` (the default) takes the first sheet that is
+#'   not notes, and a message says which if there are more.
 #' @return A data frame, or a path for `parse = "none"`.
-#' @family catalogue
+#' @source [data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice).
+#' @family downloads
 #' @export
 #' @examples
 #' \donttest{
 #' op <- options(ato.cache_dir = tempdir())
 #' try({
-#'   trusts <- ato_download("taxation-statistics-2023-24", "trusts04")
-#'   head(trusts[, 1:4])
+#'   # How many self-managed superannuation funds lodged a return?
+#'   funds <- ato_download("taxation-statistics-2023-24", "fund02", sheet = "2A")
+#'   tail(funds[funds$item == "Self managed super funds", c("year", "value")])
 #' })
 #' options(op)
 #' }
-ato_download <- function(id, pattern = NULL, parse = c("auto", "raw", "none", "xlsx", "csv"), sheet = NULL) {
-  parse <- match.arg(parse)
-  if (parse %in% c("xlsx", "csv")) parse <- "auto"
-  id <- dataset_id(id, "id")
-  if (!is.null(pattern) && (!is.character(pattern) || length(pattern) != 1L || is.na(pattern))) {
-    cli::cli_abort("{.arg pattern} must be one regular expression.", call = NULL)
+ato_download <- function(id, pattern = NULL, parse = c("auto", "raw", "none"), sheet = NULL) {
+  id <- check_dataset(id, "id")
+  parse <- check_choice(parse, c("auto", "raw", "none"), "parse")
+  if (!is.null(pattern)) {
+    good <- is.character(pattern) && length(pattern) == 1L && !is.na(pattern) && nzchar(pattern) &&
+      !inherits(try(suppressWarnings(grepl(pattern, "", perl = TRUE)), silent = TRUE), "try-error")
+    if (!good) cli::cli_abort("{.arg pattern} must be one regular expression, such as {.val company04}.", call = NULL)
   }
-  set <- ato_dataset(id)
-  if (nrow(set$resources) == 0L) stop_download("The dataset {.val {id}} has no files.", "missing")
-  hit <- if (is.null(pattern)) 1L else {
-    look <- function(x) grep(pattern, x, ignore.case = TRUE, perl = TRUE)
-    first <- look(basename(set$resources$url))
-    if (length(first) > 0L) first else look(set$resources$name)
+  files <- ato_dataset(id)$files
+  if (nrow(files) == 0L) {
+    cli::cli_abort("The dataset {.val {id}} has no files.", class = c("ato_not_found", "ato_download_error"), call = NULL)
+  }
+  hit <- seq_len(nrow(files))
+  if (!is.null(pattern)) {
+    hit <- grep(pattern, files$file, ignore.case = TRUE, perl = TRUE)
+    if (length(hit) == 0L) hit <- grep(pattern, files$name, ignore.case = TRUE, perl = TRUE)
   }
   if (length(hit) == 0L) {
-    stop_download(c("The dataset {.val {id}} has no file that matches {.val {pattern}}.",
-                    "i" = "{.code ato_meta(\"{id}\")$files} lists its files."), "missing")
+    cli::cli_abort(c("The dataset {.val {id}} has no file that matches {.val {pattern}}.",
+                     "i" = "{.code ato_catalog(dataset = \"{id}\")} lists its files."),
+                   class = c("ato_not_found", "ato_download_error"), call = NULL)
   }
   if (length(hit) > 1L) {
-    others <- basename(set$resources$url[hit[-1L]])
-    cli::cli_inform(c("i" = "{length(hit)} files match {.val {pattern}}. Taking the first, {.file {basename(set$resources$url[hit[1L]])}}.",
-                      " " = "Others: {.file {others}}."))
+    cli::cli_abort(c("{length(hit)} files of the dataset {.val {id}} {if (is.null(pattern)) 'could be meant' else 'match'}. Pick one with {.arg pattern}.",
+                     "i" = "They are {.file {cli::cli_vec(files$file[hit], list('vec-trunc' = 8))}}.",
+                     "i" = "{.code ato_catalog(dataset = \"{id}\")} lists all its files."), call = NULL)
   }
-  hit <- hit[1L]
-  file <- ato_file(set$resources$url[hit], paste0(set$title, ": ", set$resources$name[hit]),
-                   licence = short_licence(set$licence), dataset = set$id, modified = set$resources$modified[hit],
-                   kind = if (parse == "none") c("xlsx", "xls", "text", "pdf") else c("xlsx", "xls", "text"))
-  if (parse == "none") return(file$path)
+  file <- files[hit, ]
+  any_file <- function(path) !file_kind(path) %in% c("page", "damaged")
+  path <- dataset_file(file, file$file, if (grepl("\\.xlsx?$", file$file, ignore.case = TRUE)) is_workbook else any_file)
+  if (parse == "none") return(path)
 
-  if (file_kind(readBin(file$path, "raw", 512L)) == "text") {
-    df <- utils::read.csv(file$path, colClasses = if (parse == "raw") "character" else NA, check.names = FALSE,
-                          fileEncoding = "UTF-8-BOM", na.strings = c("", "NA"))
-    return(new_ato_tbl(df, file, file$title))
+  kind <- file_kind(path)
+  if (kind == "text") {
+    return(with_source(read_csv(path, raw = parse == "raw"), file$url))
   }
-  name <- one_sheet(file$path, sheet)
-  title <- paste0(file$title, ", ", name)
-  if (parse == "raw") return(new_ato_tbl(sheet_text(file$path, name), file, title))
-  df <- tryCatch(if (has_years_across(file$path, name)) read_by_year(file, name) else read_wide(file, name),
-                 ato_layout = function(e) {
-                   cli::cli_abort(c("Could not make a table of the sheet {.val {name}}.", "x" = first_line(conditionMessage(e)),
-                                    "i" = "Use {.code parse = \"raw\"} for its cells as they are, or {.code parse = \"none\"} for the file."),
-                                  class = "ato_layout", call = NULL)
-                 })
-  new_ato_tbl(df, file, title)
+  if (kind != "workbook") {
+    cli::cli_abort(c("{.file {file$file}} is not a workbook or a CSV file, so it cannot be read as a table.",
+                     "i" = "{.code parse = \"none\"} gives the path of the file."), call = NULL)
+  }
+  sheet <- one_sheet(path, sheet)
+  cells <- sheet_text(path, sheet)
+  if (parse == "raw") return(with_source(cells, file$url))
+  read <- if (has_years_across(cells)) read_by_year else read_wide
+  df <- tryCatch(read(cells, sheet, file$file), ato_layout = function(e) {
+    cli::cli_abort(c("Could not make a table of the sheet {.val {sheet}} of {.file {file$file}}.",
+                     "x" = strsplit(conditionMessage(e), "\n", fixed = TRUE)[[1L]][2L],
+                     "i" = "{.code parse = \"raw\"} gives its cells as they are, and {.code parse = \"none\"} the file."),
+                   class = "ato_layout", call = NULL)
+  })
+  with_source(df, file$url)
 }
 
+# The sheet that the user asked for, or the first with data in it.
 one_sheet <- function(path, sheet) {
   sheets <- readxl::excel_sheets(path)
-  if (is.numeric(sheet) && length(sheet) == 1L && sheet %in% seq_along(sheets)) return(sheets[sheet])
   if (is.null(sheet)) {
     data <- data_sheets(path)
-    return(if (length(data) > 0L) data[1L] else sheets[1L])
+    if (length(data) > 1L) {
+      cli::cli_inform(c("i" = "Reading the sheet {.val {data[1L]}}. {cli::qty(length(data) - 1L)}The file also has {.val {data[-1L]}}: pick one with {.arg sheet}."))
+    }
+    return(data[1L])
   }
-  if (is.character(sheet) && length(sheet) == 1L && !is.na(sheet)) {
-    exact <- match(tolower(sheet), tolower(sheets))
-    if (!is.na(exact)) return(sheets[exact])
-    ends <- sheets[endsWith(tolower(sheets), tolower(sheet))]
+  if (is.numeric(sheet) && length(sheet) == 1L && sheet %in% seq_along(sheets)) return(sheets[sheet])
+  if (is.character(sheet) && length(sheet) == 1L && !is.na(sheet) && nzchar(sheet)) {
+    exact <- which(tolower(sheets) == tolower(sheet))
+    if (length(exact) == 1L) return(sheets[exact])
+    ends <- sheets[endsWith(tolower(trimws(sheets)), tolower(sheet))]
     if (length(ends) == 1L) return(ends)
   }
-  cli::cli_abort(c("There is no sheet {.val {sheet}} in this file.", "i" = "It has {.val {sheets}}."), call = NULL)
+  cli::cli_abort(c("{.arg sheet} must be the name, the end of the name or the number of one sheet, not {.val {sheet}}.",
+                   "i" = "The file has {.val {sheets}}."), call = NULL)
 }
 
-# Do the column headings hold income years?
-has_years_across <- function(path, sheet) {
-  x <- sheet_text(path, sheet)
-  top <- header_row(x)
-  if (is.na(top)) return(FALSE)
-  sum(!is.na(income_year(unlist(x[top, ], use.names = FALSE)))) >= 2L
+# The address of the file, or files, that a table was made from.
+with_source <- function(df, url) {
+  rownames(df) <- NULL
+  attr(df, "source") <- unique(url)
+  df
 }

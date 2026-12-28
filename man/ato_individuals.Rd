@@ -12,36 +12,51 @@ ato_individuals(year = "latest", history = FALSE)
 }
 \arguments{
 \item{year}{Income year, such as \code{"2023-24"}, or \code{"latest"} for the newest
-release. A number is the year it starts in. Give several to put the
-headline figures of several releases together.}
+release. The first is \code{"2011-12"}. A number is the year it starts in. Give
+several to put the figures of several releases together.}
 
 \item{history}{\code{TRUE} for every year in the release, not just \code{year}.}
 }
 \value{
 A data frame with one row per item, unit and year:
 \describe{
-\item{section}{The heading it stands under in the ATO's table.}
-\item{item}{The ATO's name for it, such as \code{"Salary or wages"}.}
-\item{unit}{\code{"no"} for the number of people and \code{"$"} for the total
-amount in Australian dollars of the year.}
 \item{year}{The income year.}
+\item{section}{The heading that the item stands under in the ATO's
+table, \code{NA} at the top of the table.}
+\item{item}{The ATO's name for the item, such as \code{"Salary or wages"}.}
+\item{unit}{\code{"no"} for a number of people, \code{"$"} for a total in Australian
+dollars of the year.}
 \item{value}{The figure. \code{NA} where the ATO gives none.}
-\item{row}{The item's place in the ATO's table.}
+\item{row}{The item's place in the ATO's table. The ATO uses some names
+more than once, and \code{section} and \code{row} tell them apart.}
 }
 }
 \description{
-The ATO's summary of all individual tax returns (Individuals Table 1): how
-many people lodged, by sex, state, age and way of lodging, and the number
-and total amount of every kind of income, deduction, offset and tax.
+Reads Individuals Table 1A of Taxation Statistics, "Selected items, for
+income years 1978-79 to" the year of the release. It adds up all individual
+tax returns. (Releases up to 2013-14 call it Table 1.)
 }
 \details{
-A release has figures for every year since 1978-79. Those for the newest year
-count the returns processed by 31 October of the year after it ended, so they
-are low. The ATO adds later returns in the next two releases: net tax for
-2022-23 was AUD 298.0 billion in the release for that year and AUD 308.1
-billion in the next. So a year read from its own release is lower than the
-same year read from a later one with \code{history = TRUE}. The ATO revises the
-figures of companies and superannuation funds in the same way.
+The rows are the items of that table, about 750 for 2023-24, in the ATO's
+order: the number of people who lodged a return, by sex, state, age and way
+of lodging, then every kind of income, deduction, offset and tax. Most items
+have two rows, one for the number of people (\code{unit} is \code{"no"}) and one for
+the total amount (\code{unit} is \code{"$"}). For tax itself use the item
+\code{"Net tax"}, which is after tax offsets and includes the Medicare levy.
+
+Each release has every year since 1978-79. By default you get the year
+asked for, from the release of that name. \code{history = TRUE} gives all the
+years in the release.
+
+\strong{Recent years are not complete.} A release counts the returns processed by
+31 October of the year after its own, and the next two releases add the
+later ones. Net tax for 2022-23 was AUD 298.0 billion in the release for
+that year and AUD 308.1 billion in the next. To compare years, take them
+from one release with \code{history = TRUE}, and treat the last two as low.
+
+Averages and medians are in Table 1B, which
+\code{ato_download("taxation-statistics-2023-24", "individual01", sheet = "1B")}
+reads.
 }
 \examples{
 \donttest{
@@ -55,8 +70,6 @@ options(op)
 }
 \seealso{
 Other individuals:
-\code{\link[=ato_help]{ato_help()}},
-\code{\link[=ato_individuals_age]{ato_individuals_age()}},
 \code{\link[=ato_individuals_occupation]{ato_individuals_occupation()}},
 \code{\link[=ato_individuals_postcode]{ato_individuals_postcode()}}
 }

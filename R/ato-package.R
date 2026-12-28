@@ -1,43 +1,52 @@
-#' ato: data of the Australian Taxation Office
+#' ato: tables of the Australian Taxation Office
 #'
 #' Reads the tables that the Australian Taxation Office (ATO) publishes on
-#' data.gov.au into data frames, from Taxation Statistics to the tax paid by
-#' each large company.
+#' data.gov.au into data frames.
 #'
 #' @section Where to start:
-#' * People: [ato_individuals()], and by [postcode][ato_individuals_postcode()],
-#'   [occupation][ato_individuals_occupation()], [age][ato_individuals_age()],
-#'   [sex][ato_individuals_sex()] and [state][ato_individuals_state()]. Study
-#'   loans: [ato_help()].
-#' * Companies: [ato_companies()], [ato_industry()], and by name in
-#'   [ato_top_taxpayers()], [ato_rdti()] and [ato_vttc()]. Dealings with
-#'   related parties abroad: [ato_irpd()]. Small business benchmarks:
-#'   [ato_sme_benchmarks()].
-#' * Superannuation funds and charities: [ato_super_funds()],
-#'   [ato_charities()].
-#' * Single taxes: [ato_gst()], [ato_fbt()], [ato_payg()], [ato_excise()],
-#'   [ato_fuel_tax_credits()], [ato_prrt()], [ato_medicare_levy()].
-#' * What is not collected: [ato_tax_gaps()] and [ato_tax_expenditures()].
-#' * Anything else: [ato_catalog()], [ato_meta()] and [ato_download()].
+#' * People: [ato_individuals()] for the headline figures, then by
+#'   [postcode][ato_individuals_postcode()] and
+#'   [occupation][ato_individuals_occupation()].
+#' * Companies: [ato_companies()] by industry, size and type, and
+#'   [ato_top_taxpayers()] by name.
+#' * Any other table: [ato_catalog()] lists the ATO's datasets and files, and
+#'   [ato_download()] reads one.
+#' * Real terms and per head: [ato_deflate()] and [ato_per_capita()]. They need
+#'   no internet.
 #'
 #' @section Before you use the numbers:
-#' * Amounts are in the dollars of their own year. [ato_deflate()] converts
-#'   them.
+#' * Amounts are in the dollars of their own year.
 #' * An income year runs from 1 July to 30 June. `"2023-24"` ends on 30 June
-#'   2024, and most tables for it came out in 2026.
+#'   2024, and its tables came out in 2026.
 #' * To protect privacy the ATO leaves out small groups or adds them to others,
-#'   and adds rows such as `"NSW other"`. Rows add up to the total, but a small
-#'   group's own row can miss people.
+#'   in rows such as `"NSW other"`.
 #' * The ATO revises earlier years. A table that covers many years has newer
-#'   figures for 2019-20 than the release for 2019-20 does.
-#' * The ATO can replace a file after it is published. [ato_manifest()] and
-#'   [ato_cite()] record which file a result came from, and when it was read.
+#'   figures for 2021-22 than the release for 2021-22 does.
 #'
-#' @section Options:
-#' * `ato.cache_dir`: where downloaded files are kept. See [ato_cache_info()].
-#' * `ato.base_url`: where to look for data.gov.au. While that site is down,
-#'   the Internet Archive has copies of many of its files:
-#'   `options(ato.base_url = "https://web.archive.org/web/2026id_/https://data.gov.au")`.
+#' @section Downloads:
+#' Each file is downloaded once and saved. In every session the package asks
+#' data.gov.au whether the ATO has changed the file since, and if so
+#' downloads it again. If data.gov.au does not answer, you get the saved
+#' copy, or else the Internet Archive's copy, with a warning that gives its
+#' date. If there is neither, you get an error.
+#'
+#' Files are saved in `tools::R_user_dir("ato", "cache")`. For another folder
+#' use `options(ato.cache_dir = "data/ato")`. [ato_clear_cache()] deletes them.
+#'
+#' Every data frame has the address of the file it came from in
+#' `attr(x, "source")`.
 #'
 #' @keywords internal
 "_PACKAGE"
+
+# cli's cli_abort(), cli_warn() and cli_inform() call rlang, which cli only suggests
+#' @importFrom rlang abort
+NULL
+
+# What the package remembers during a session: the lists of files it has looked
+# up, and which sites did not answer.
+.ato_env <- new.env(parent = emptyenv())
+.ato_env$datasets <- list()
+.ato_env$down <- list()
+
+`%||%` <- function(x, y) if (is.null(x)) y else x

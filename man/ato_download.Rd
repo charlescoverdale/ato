@@ -3,58 +3,64 @@
 \name{ato_download}
 \alias{ato_download}
 \title{Download any of the ATO's files}
+\source{
+\href{https://data.gov.au/data/organization/australiantaxationoffice}{data.gov.au}.
+}
 \usage{
 ato_download(
   id,
   pattern = NULL,
-  parse = c("auto", "raw", "none", "xlsx", "csv"),
+  parse = c("auto", "raw", "none"),
   sheet = NULL
 )
 }
 \arguments{
 \item{id}{The name of a dataset, such as \code{"taxation-statistics-2023-24"}.
-See \code{\link[=ato_catalog]{ato_catalog()}}.}
+\code{\link[=ato_catalog]{ato_catalog()}} lists them.}
 
-\item{pattern}{A regular expression to look for in the names of the
-dataset's files, whatever the case. \code{NULL} (the default) takes the first
-file. \code{ato_meta(id)$files} lists them.}
+\item{pattern}{Text that picks out one file of the dataset by its name, such
+as \code{"company04"}. A regular expression, whatever the case. It can be left
+out if the dataset has one file. \code{ato_catalog(dataset = id)} lists the
+files. If several match, you get an error that names them.}
 
 \item{parse}{\code{"auto"} (the default) to read the file as a table, \code{"raw"} for
 the cells of a sheet or CSV file as text, with nothing interpreted, or
-\code{"none"} for the path of the downloaded file. \code{"xlsx"} and \code{"csv"} are the
-same as \code{"auto"}.}
+\code{"none"} for the path of the downloaded file, whatever it is.}
 
 \item{sheet}{The sheet to read: its name, the end of its name such as
-\code{"3A"}, or its number. \code{NULL} (the default) takes the first sheet of data,
-leaving out notes and indexes.}
+\code{"3A"}, or its number. \code{NULL} (the default) takes the first sheet that is
+not notes, and a message says which if there are more.}
 }
 \value{
 A data frame, or a path for \code{parse = "none"}.
 }
 \description{
-For the tables that have no function of their own. Taxation Statistics has
-about a hundred files a year, on partnerships, trusts, capital gains, rental
-property and more.
+For the tables that have no function of their own. A release of Taxation
+Statistics has about a hundred files: superannuation funds, partnerships,
+trusts, capital gains, goods and services tax, fringe benefits tax and more.
 }
 \details{
 The ATO's tables come in two layouts, and the package tells them apart. A
-table with groups down the side and items across the top is returned as it
-is, with one column per item. A table with years across the top is returned
-with one row per item and year.
+table with groups down the side and items across the top is returned with
+one column per item. A table with years across the top is returned with
+one row per item and year, in the columns described in \code{\link[=ato_individuals]{ato_individuals()}}.
+Not every sheet has one of these layouts: look at the result before you use
+it, and use \code{parse = "raw"} if it is not right.
 }
 \examples{
 \donttest{
 op <- options(ato.cache_dir = tempdir())
 try({
-  trusts <- ato_download("taxation-statistics-2023-24", "trusts04")
-  head(trusts[, 1:4])
+  # How many self-managed superannuation funds lodged a return?
+  funds <- ato_download("taxation-statistics-2023-24", "fund02", sheet = "2A")
+  tail(funds[funds$item == "Self managed super funds", c("year", "value")])
 })
 options(op)
 }
 }
 \seealso{
-Other catalogue:
+Other downloads:
 \code{\link[=ato_catalog]{ato_catalog()}},
-\code{\link[=ato_meta]{ato_meta()}}
+\code{\link[=ato_clear_cache]{ato_clear_cache()}}
 }
-\concept{catalogue}
+\concept{downloads}

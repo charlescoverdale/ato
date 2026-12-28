@@ -1,149 +1,126 @@
 # ato (development version)
 
-Every function was compared with the ATO's own files, and most were rewritten.
-**Results and column names change.** Read the first two sections before updating
-code that uses the package.
+## Cut to ten functions
+
+The package had 50 functions. It now does one job: read the ATO's statistics on
+people and companies. Many of the others read a single file that the ATO moves,
+renames or stops publishing, and broke when it did. `ato_download()` reads any of
+those files. Fewer functions can be checked more thoroughly.
+
+| Removed | Use instead |
+|---|---|
+| `ato_individuals_age()`, `ato_individuals_sex()`, `ato_individuals_state()`, `ato_medicare_levy()` | `ato_individuals()` for sex, state, age and Medicare levy; `ato_download("taxation-statistics-2023-24", "individual02")` and the files after it for cross-tables |
+| `ato_industry()` | `ato_companies()`; `ato_download("taxation-statistics-2023-24", "individual05")` for people |
+| `ato_super_funds()`, `ato_gst()`, `ato_fbt()`, `ato_payg()`, `ato_prrt()`, `ato_charities()` | `ato_download("taxation-statistics-2023-24", "fund02")`, and the same with `gst`, `fbt`, `payg` or `charities` and the number of the table |
+| `ato_irpd()` | `ato_companies(table = "international")` |
+| `ato_excise()`, `ato_fuel_tax_credits()`, `ato_help()`, `ato_rdti()`, `ato_sme_benchmarks()`, `ato_tax_gaps()`, `ato_vttc()` | `ato_catalog()` to find the dataset, then `ato_download()` |
+| `ato_tax_expenditures()` | The Treasury's Tax Expenditures and Insights Statement |
+| `ato_meta()` | `ato_catalog(dataset = )` |
+| `ato_reconcile()` | The Final Budget Outcome, on budget.gov.au |
+| `ato_crosswalk()` | The classifications on the Australian Bureau of Statistics' website. `?ato_deflate` and `?ato_per_capita` say where the prices and population are |
+| `ato_harmonise()`, `ato_to_taxstats()`, `ato_schema_map()` | Nothing: columns have the same names in every year |
+| `ato_cite()`, `ato_manifest()`, `ato_manifest_write()`, `ato_manifest_clear()`, `ato_snapshot()`, `ato_sha256()`, `ato_deposit_zenodo()` | `attr(x, "source")` has the address of the file behind a table |
+| `ato_cache_info()` | `list.files(tools::R_user_dir("ato", "cache"))` |
+| `ato_state_tax()`, `ato_international()`, `ato_rba()`, `ato_compliance()`, `ato_division293()`, `ato_whm()` | Nothing: they never returned what they were for |
 
 ## Results that were wrong
+
+These faults are in version 0.1.2. Every function that stays was compared with the
+ATO's own files.
 
 * Five of the nine tables of `ato_companies()` were not what their names said.
   `"source"` gave companies by size, `"expenses"` dealings with related parties
   abroad, `"sub_industry"` financial ratios, `"industry_by_size"` industries by
   year and `"key_items_by_size"` net tax by type. The package went by the number of
   a table, and the ATO renumbers them. Every table is now found by what its file
-  says it holds. `"sub_industry"` gives five-digit business activities, and the
-  other four names are errors that say what to use.
-
-* `ato_gst("2023-24", "industry")` gave the figures of 2024-25, because the ATO puts
-  a newer table in that release. The industry and size tables of
-  `ato_fbt()` and the activity statement ratios had the same fault. The year is now read from
-  the table's own title.
-
-* `ato_gst("2015-16", "industry")` gave petroleum resource rent tax, and
-  `table = "state"` refunds and payments by size. The ATO has no table of GST by
-  state.
+  says it holds. `"sub_industry"` gives five-digit business activities. The other
+  four names are gone. Use `"size"`, `"international"`, `"industry_by_year"` and
+  `"net_tax"`.
 
 * Older tables have rows of totals among the industries, and these were kept. The
   net tax of companies by industry added up to AUD 200.7 billion for 2013-14. The
-  ATO's total is AUD 66.9 billion. Totals are now left out of tables by industry.
+  ATO's total is AUD 66.9 billion. Totals are now left out.
 
-* `ato_super_funds(type = "smsf")` gave the same file whatever the year: a count of
-  funds and members from a quarterly report. It now gives the yearly table of
-  self-managed funds. `"all"` had only the larger, APRA-regulated funds, and now
-  has both.
-
-* Several years at once lost columns whose heading had a footnote number in one
-  year and not in another. Companies by industry for 2013-14 and 2023-24 came back
-  without the number of companies. Footnote numbers are now removed, and a
-  column that some years lack is kept.
-
-* `ato_industry(entity = "all")` put a table by industry group on top of one by
-  sex and state, and called every row `"all"`. It now adds both up to broad
-  industries and says which rows are companies and which are people.
-
-* `ato_individuals_occupation("2011-12")` looked for the table of percentiles.
-
-* `ato_medicare_levy()` returned the same table whatever `component` was.
-
-* `ato_excise("beer")` and `ato_excise("spirits")` returned descriptions of tariff
-  items. They now return the litres cleared each week.
+* `ato_individuals_postcode()` had two rows for each postcode, one for people who
+  paid tax and one for people who did not, and the help did not say so. It now has one row.
+  `detail = TRUE` gives the two.
 
 * `ato_individuals_postcode(postcode = "0800")` found nothing, because postcodes
   in the Northern Territory lost their first zero.
 
-* `ato_schema_map()` paired 14 of its 24 names with variables that the ATO's
-  sample files do not have, and `net_tax` with the tax-free threshold. Each
-  pair now comes from the ATO's description of the variable.
+* `ato_individuals_occupation("2011-12")` looked for the table of percentiles.
+
+* `ato_top_taxpayers("2013-14")` had 1,563 of the 1,859 companies. `sheet = "prrt"`
+  gave income tax and not petroleum resource rent tax for 2013-14 to 2015-16.
 
 * `ato_top_taxpayers()` said that a blank amount was held back. The law does not let
-  the ATO publish an amount of zero or less, so a blank means no tax to pay. The help
-  says so now. `late = TRUE` adds companies that lodged after an earlier report.
+  the ATO publish an amount of zero or less, so a blank means no tax to pay.
 
-* `ato_reconcile()` said that gaps of 1 to 3 per cent from the budget are normal.
-  From 2019-20 to 2023-24 they ran from 6 per cent below to 10 per cent above for
-  people and companies. The default `tolerance` is now 10 per cent.
+* Several years at once lost columns whose heading had a footnote number in one
+  year and not in another. Companies by industry for 2013-14 and 2023-24 came back
+  without the number of companies. A column that some years lack is now kept.
 
-* The guide to the arithmetic used a price index that the package had replaced.
-  The other guides had never been run. All are new, and built from the ATO's files.
+## What changed in how you use it
 
-## New shape of results
-
-* Tables with one column for each year, such as `ato_individuals()`,
-  `ato_super_funds()`, `ato_gst()`, `ato_fbt()`, `ato_prrt()` and `ato_irpd()`, now
-  have one row for each item, with `year`, `section`, `item`, `unit` and `value`.
-  They give the year you ask for, or with `history = TRUE` every year in the file.
-* `ato_individuals_age()`, `ato_individuals_sex()` and `ato_individuals_state()` add
-  the ATO's cross-table up to one row for each age, sex or state.
-  `ato_individuals_postcode()` has one row for each postcode, and
-  `detail = TRUE` splits them by taxable status.
+* Results are plain data frames, with the address of the file in
+  `attr(x, "source")`.
+* `ato_individuals()` has one row for each item, with `year`, `section`, `item`,
+  `unit` and `value`. It had a column for each year. You get the year you ask for, or
+  with `history = TRUE` every year since 1978-79.
 * The same thing has the same name in every year and table: `year`, `sex`,
-  `state`, `postcode`, `age_range`, `broad_industry`, `fine_industry`,
-  `taxable_income_or_loss`. Industries have the names and numbers of the standard
-  classification, which older releases leave out. Headings that the ATO worded
-  differently or misspelt in some years ("Returns no." for companies, "Value of
-  claims", "Busiess status") are brought into line.
-* `ato_sme_benchmarks()`, `ato_excise()` and `ato_help()` have one row for each
-  figure where they had a column for each range, date or year. `ato_tax_gaps()` gives the
-  latest estimates. `published = "all"` gives those of earlier years too.
-* `ato_crosswalk("anzsic")` has all 562 business industry codes and
-  `ato_crosswalk("postcode")` 2,618 postcodes. They had 19 and 8 rows.
+  `state`, `postcode`, `broad_industry`, `fine_industry`, `net_tax`. Footnote
+  numbers are gone from the names.
+* `year` can be left out for the newest release.
+* `ato_top_taxpayers()` has no `entity_type`. The report does not say which
+  companies are public, private or foreign, and every company came back whatever
+  you chose, with a warning.
+* `ato_download()` has `parse = "raw"` for the cells of a sheet as they are, and
+  picks the first sheet that is not notes. `pattern` must match one file, or you
+  get an error that lists the matches. It used to take one of them. `"csv"` and `"xlsx"` are gone,
+  since the package can tell.
+* `ato_companies()` has new tables: `"net_tax"`, `"size"`, `"industry_by_year"`,
+  `"ratios"` and `"international"`.
+* The option `ato.check_staleness` has no effect. The package always asks whether
+  a file has changed.
 
-## Functions that are gone
+## Downloads
 
-These never returned what they were for, and now say so with an error of class
-`ato_removed`: `ato_state_tax()` (always empty), `ato_international()` (five numbers
-typed into the package), `ato_rba()` (a table without tax in it), and
-`ato_compliance()`, `ato_division293()` and `ato_whm()` (no such data).
-
-## New
-
-* `ato_tax_expenditures()` works. It reads the Treasury's Tax Expenditures and
-  Insights Statements from 2023-24.
-* `options(ato.base_url = )` reads the Internet Archive's copies while data.gov.au
-  is down. Files already used still work without it.
-* `ato_deposit_zenodo()` deposits the files themselves. It used to send only the
-  list of them.
-* `ato_companies()` has tables by net tax, type, taxable status and size, and
-  dealings with related parties. `ato_payg()`, `ato_fbt()` and `ato_charities()`
-  have more tables too.
-
-## Bug fixes
-
-* `ato_clear_cache()` deletes only files that ato downloaded. If you had
-  pointed `options(ato.cache_dir = )` at a folder that held your own work,
-  it deleted everything in it, including subfolders. The default cache
-  folder was never affected.
-* A site that does not answer is no longer reported as a dataset that does not exist.
+* While data.gov.au is down you get your saved copy, or else the Internet Archive's
+  copy, with a warning that gives its date.
+* A site that does not answer is no longer reported as a file that does not exist.
   The errors have the classes `ato_unavailable` and `ato_not_found`.
-* A long wait asked for by the site is reported, not slept through. One call
-  to `ato_rdti()` ran for over 30 minutes.
 * A web page, an empty reply or a download that was cut short is never saved as
   data, and never replaces a good copy. A file that the ATO has changed is
   downloaded again.
 * Text in a column of figures is an error. It used to turn into missing
   values, or make the whole column text.
-* `"2022-24"` is not accepted as a year.
-* `ato_deflate()` gives a clear error for a base year without a price index.
-* `ato_sha256()` always gives a SHA-256 digest. Without the digest package it gave
-  an MD5 sum.
-* `ato_crosswalk("erp")` includes 30 June 2026.
+* `ato_clear_cache()` deletes only files that ato downloaded. If you had
+  pointed `options(ato.cache_dir = )` at a folder that held your own work,
+  it deleted everything in it, including subfolders. The default cache
+  folder was never affected.
+* Arguments are checked before anything is downloaded. `"2022-24"` is not accepted
+  as a year.
 
-## Corrected references
+## If you used a removed function
 
-Every reference in the help pages was looked up. These were wrong:
+These faults are in version 0.1.2 too:
 
-* The corporate tax transparency data are published under section 3C of the
-  Taxation Administration Act 1953. The help and README said "Part 5-25".
-* `ato_fuel_tax_credits()` gave the wrong authors for "Fossil fuel subsidies
-  in Australia". It is by Campbell, Littleton and Armistead.
-* `ato_whm()` cited a "Working Holiday Maker Reform Act 2016", which is not the
-  name of any Act.
-* `ato_top_taxpayers()` called the Treasury's 2013 discussion paper an exposure
-  draft.
-* Reports that say nothing about the function citing them are gone, among
-  them Productivity Commission inquiries on migration and health.
-* ANZSIC, the industry classification, has no 2020 edition. `ato_companies()`
-  warned that releases from 2022-23 use one, and `ato_crosswalk("anzsic")` had it.
+* `ato_gst("2023-24", "industry")` gave the figures of 2024-25, because the ATO puts
+  a newer table in that release. The industry and size tables of `ato_fbt()` had
+  the same fault. `ato_gst("2015-16", "industry")` gave petroleum resource rent tax.
+* `ato_super_funds(type = "smsf")` gave the same file whatever the year.
+* `ato_industry(entity = "all")` put a table by industry group on top of one by
+  sex and state, and called every row `"all"`.
+* `ato_medicare_levy()` returned the same table whatever `component` was.
+* `ato_excise("beer")` and `ato_excise("spirits")` returned descriptions of tariff
+  items, not amounts.
+* `ato_schema_map()` paired 14 of its 24 names with variables that the ATO's
+  sample files do not have, and `net_tax` with the tax-free threshold.
+* `ato_reconcile()` said that gaps of 1 to 3 per cent from the budget are normal.
+  From 2019-20 to 2023-24 they ran from 6 per cent below to 10 per cent above for
+  people and companies.
+* `ato_international()` returned five numbers typed into the package, and
+  `ato_state_tax()` was always empty.
 
 # ato 0.1.2
 

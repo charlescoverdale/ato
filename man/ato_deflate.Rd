@@ -3,20 +3,24 @@
 \name{ato_deflate}
 \alias{ato_deflate}
 \title{Convert amounts to the prices of one year}
+\source{
+Australian Bureau of Statistics, Consumer Price Index, Australia,
+licensed under CC BY 4.0. Downloaded on 31 October 2026.
+}
 \usage{
 ato_deflate(x, year, base = "2022-23", cpi = NULL)
 }
 \arguments{
-\item{x}{Amounts.}
+\item{x}{Amounts, as numbers.}
 
 \item{year}{The income year of each amount, such as \code{"2017-18"}, or one year
 for all of them. A number is the year it starts in.}
 
-\item{base}{The year whose prices to use.}
+\item{base}{The year whose prices to use, such as \code{"2024-25"}.}
 
 \item{cpi}{Your own index: a data frame with the columns \code{financial_year}
-and \code{cpi_all_groups_australia}, whatever the index is. \code{NULL} (the
-default) uses the package's.}
+(such as \code{"2017-18"}) and \code{cpi_all_groups_australia}, whatever the index is.
+\code{NULL} (the default) uses the package's.}
 }
 \value{
 A numeric vector. An amount from a year without an index is \code{NA},
@@ -27,25 +31,20 @@ Multiplies each amount by the price index of the base year over that of its
 own year. The ATO's amounts are all in the dollars of their own year.
 }
 \details{
-The index that comes with the package is the consumer price index, as the
-mean of the four quarters of each financial year, to one decimal place. See
-\code{\link[=ato_crosswalk]{ato_crosswalk()}}. It measures what households buy. For another index, such
-as the GDP deflator or wages, give your own as \code{cpi}.
+The index comes with the package, so this needs no internet. It is the
+consumer price index of the Australian Bureau of Statistics (all groups,
+eight capital cities), as the mean of the four quarters of each financial year,
+with 2011-12 as 100, from 1994-95 to 2025-26. It measures what households
+buy. For another index, such as the GDP deflator or wages, give your own as
+\code{cpi}. To see the index:
+\code{read.csv(system.file("extdata", "abs_cpi_annual.csv", package = "ato"))}.
 }
 \examples{
 # AUD 100 of 2012-13 and of 2017-18, in prices of 2022-23
 ato_deflate(c(100, 100), c("2012-13", "2017-18"), base = "2022-23")
 }
-\references{
-Australian Bureau of Statistics (quarterly). \emph{Consumer Price
-Index, Australia}. Catalogue 6401.0.
-}
 \seealso{
-Other helpers:
-\code{\link[=ato_crosswalk]{ato_crosswalk()}},
-\code{\link[=ato_harmonise]{ato_harmonise()}},
-\code{\link[=ato_per_capita]{ato_per_capita()}},
-\code{\link[=ato_reconcile]{ato_reconcile()}},
-\code{\link[=ato_to_taxstats]{ato_to_taxstats()}}
+Other prices and population:
+\code{\link[=ato_per_capita]{ato_per_capita()}}
 }
-\concept{helpers}
+\concept{prices and population}

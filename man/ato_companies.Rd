@@ -6,6 +6,8 @@
 \source{
 Australian Taxation Office, Taxation Statistics, on
 \href{https://data.gov.au/data/organization/australiantaxationoffice}{data.gov.au}.
+Industries: Australian Bureau of Statistics, Australian and New Zealand
+Standard Industrial Classification (ANZSIC) 2006.
 }
 \usage{
 ato_companies(
@@ -17,53 +19,52 @@ ato_companies(
 )
 }
 \arguments{
-\item{year}{Income year, such as \code{"2023-24"}, or \code{"latest"}. A number is
-the year it starts in. Give several for a panel.}
+\item{year}{Income year, such as \code{"2023-24"}, or \code{"latest"}. The first is
+\code{"2011-12"}. A number is the year it starts in. Give several to put the
+years on top of each other.}
 
 \item{table}{Which table: see above.}
 
-\item{industry}{Text to look for in the names of industries, such as
+\item{industry}{Keep industries whose name contains this text, such as
 \code{"mining"}, for the tables by industry.}
 
 \item{history}{\code{TRUE} for every year in the release, not just \code{year}. For
 \code{"snapshot"}, \code{"industry_by_year"} and \code{"international"}.}
 }
 \value{
-A data frame. For tables of all items there is one row per group,
-and for each item the number of companies with it, in a column that ends
-in \verb{_no}, and its amount in Australian dollars of the year. \code{"snapshot"}
-and \code{"international"} have one row per item instead: see
-\code{\link[=ato_individuals]{ato_individuals()}} for the columns.
+A data frame. For most tables there is one row per group, and for
+each item the number of companies with it, in a column that ends in
+\verb{_no}, and its amount in Australian dollars of the year. \code{"snapshot"} and
+\code{"international"} have one row per item instead, with the columns of
+\code{\link[=ato_individuals]{ato_individuals()}}. Their \code{unit} is \code{NA} where the ATO gives none.
 }
 \description{
 The Companies tables of Taxation Statistics:
 \describe{
 \item{\code{"industry"}}{All items of the company tax return, by industry
-(ANZSIC group, three digits).}
-\item{\code{"sub_industry"}}{The same by business activity (five digits).
-Activities with few companies are put together.}
+group (three digits of the ANZSIC industry classification).}
+\item{\code{"sub_industry"}}{The same by business activity (five digits), from
+2015-16. Activities with few companies are put together. The first three
+releases have few items, and net tax is in it from 2018-19.}
 \item{\code{"snapshot"}}{All items for all companies.}
-\item{\code{"industry_by_year"}}{A few main items by industry, for every year
-from 2009-10. In releases since 2017-18.}
+\item{\code{"industry_by_year"}}{A few main items by industry group, for every
+year from 2009-10. In releases from 2017-18.}
 \item{\code{"net_tax"}}{All items, by type of company and range of net tax.}
 \item{\code{"entity_type"}}{All items, by type of company (private, public,
 strata title, other), taxable status and range of taxable income.}
 \item{\code{"taxable_status"}}{All items, by taxable status, type and size.}
 \item{\code{"size"}}{All items, by size and range of taxable income. In
-releases since 2022-23.}
+releases from 2022-23.}
 \item{\code{"ratios"}}{Return on assets, profit margin and other ratios, by
 size, taxable status and industry.}
-\item{\code{"international"}}{Dealings with related parties abroad, by year.}
+\item{\code{"international"}}{Dealings with related parties abroad, for every
+year from 2012-13. In releases from 2013-14.}
 }
 }
 \details{
 The ATO renumbers these tables from year to year, so the package finds each
-by the name of its file. Size is the ATO's grouping by total business
-income.
-
-Up to version 0.1.2 five of these labels gave a table other than the one
-they named. \code{"key_items_by_size"}, \code{"industry_by_size"}, \code{"source"} and
-\code{"expenses"} stand for tables the ATO does not publish and are gone.
+by the name of its file. A release that does not have a table gives an error.
+Size is the ATO's grouping by total business income.
 }
 \examples{
 \donttest{
@@ -75,21 +76,8 @@ try({
 options(op)
 }
 }
-\references{
-Australian Taxation Office (annual). \emph{Taxation Statistics}.
-\url{https://www.ato.gov.au/about-ato/research-and-statistics/in-detail/taxation-statistics/}
-
-Australian Bureau of Statistics (2013). \emph{Australian and New
-Zealand Standard Industrial Classification (ANZSIC), 2006
-(Revision 2.0)}. Catalogue 1292.0.
-}
 \seealso{
 Other companies:
-\code{\link[=ato_industry]{ato_industry()}},
-\code{\link[=ato_irpd]{ato_irpd()}},
-\code{\link[=ato_rdti]{ato_rdti()}},
-\code{\link[=ato_sme_benchmarks]{ato_sme_benchmarks()}},
-\code{\link[=ato_top_taxpayers]{ato_top_taxpayers()}},
-\code{\link[=ato_vttc]{ato_vttc()}}
+\code{\link[=ato_top_taxpayers]{ato_top_taxpayers()}}
 }
 \concept{companies}

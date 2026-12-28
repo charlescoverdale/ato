@@ -1,23 +1,19 @@
 Package: ato
-Title: Read Data of the Australian Taxation Office
+Title: Read the Statistics of the Australian Taxation Office
 Version: 0.1.2.9000
 Authors@R:
     person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
       comment = c(ORCID = "0009-0005-0405-6153"))
-Description: Reads the tables of the Australian Taxation Office (ATO) into
-    data frames, from the government's data portal <https://data.gov.au>: Taxation
-    Statistics for individuals, companies, superannuation funds and
-    charities; goods and services tax, fringe benefits tax, excise,
-    fuel tax credits, petroleum resource rent tax and pay as you go
-    withholding; the tax paid by each large company; claims for the
-    research and development tax incentive; dealings with related
-    parties abroad; small business benchmarks; tax gaps; and study
-    loans. Also reads the estimates of tax expenditures by the
-    Treasury. Tables keep their source, licence and checksum, so
-    that the files behind a result can be cited, listed and deposited. Includes tables of
-    postcodes, industry codes, consumer prices, population and budget
-    receipts to convert amounts to real terms or per head and to
-    compare totals with the budget.
+Description: Reads the statistics of the Australian Taxation Office (ATO) into
+    data frames, from the government's data portal <https://data.gov.au>.
+    Taxation Statistics has the income, deductions and tax of individuals by
+    postcode, occupation and sex, and of companies by industry, size and type.
+    The report of entity tax information has the income and tax of each large
+    company by name. Any other file of the ATO on the portal can be found and
+    read too. Finds each table by what it holds, since the ATO changes the
+    numbers, layouts and headings of its tables from year to year. Comes with
+    consumer prices and population from the Australian Bureau of Statistics,
+    to convert amounts to real terms or per head.
 Depends: R (>= 4.1.0)
 License: MIT + file LICENSE
 Encoding: UTF-8
@@ -28,6 +24,7 @@ Imports:
     httr2 (>= 1.2.2),
     jsonlite,
     readxl (>= 1.4.0),
+    rlang,
     stats,
     tools,
     utils

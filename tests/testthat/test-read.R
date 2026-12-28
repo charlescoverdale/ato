@@ -23,29 +23,40 @@ test_that("footnote numbers go, and numbers that belong to a name stay", {
 test_that("an industry has one name in every release", {
   expect_equal(
     tidy_industry(c("a. Agriculture, forestry and fishing", "A.Agriculture, Forestry and Fishing", "Mining",
-                    "L. Rental Hiring and Real Estate Services", "D. Electricity, Gas and Waste Services", "z. Other2",
-                    "U. OTHER", "X.Other individuals", "Australian Government Departments")),
+                    "L. Rental Hiring and Real Estate Services", "D. Electricity, Gas and Waste Services", "z. Other2", "U. OTHER")),
     c("A. Agriculture, Forestry and Fishing", "A. Agriculture, Forestry and Fishing", "B. Mining",
-      "L. Rental, Hiring and Real Estate Services", "D. Electricity, Gas, Water and Waste Services", "Z. Other",
-      "U. Other", "X. Other individuals", "Australian Government Departments")
+      "L. Rental, Hiring and Real Estate Services", "D. Electricity, Gas, Water and Waste Services", "Z. Other", "U. Other")
   )
-  expect_length(ANZSIC_DIVISIONS, 19L)
+  expect_equal(tidy_group(c("Mushroom and Vegetable Growing", "012 Mushroom and Vegetable Growing", "Other2", "OTHER",
+                            "Rail Freight and Passenger Transport", "Superannuation Funds")),
+               c("012 Mushroom and Vegetable Growing", "012 Mushroom and Vegetable Growing", "Other", "Other",
+                 "Rail Freight and Passenger Transport", "633 Superannuation Funds"))
+  # Every group is in one of the 19 divisions.
+  expect_true(all(industry_groups()$division %in% names(ANZSIC_DIVISIONS)))
+  expect_false(anyDuplicated(industry_groups()$group) > 0L)
 })
 
 test_that("rows of totals are told from industries", {
-  expect_equal(is_industry_total(c("B. Mining Total", "Grand Total", "B. Mining", "All Industries", "S. Other Services"),
-                                 c(NA, NA, "Coal Mining", NA, "TOTAL")),
-               c(TRUE, TRUE, FALSE, FALSE, TRUE))
+  expect_equal(is_industry_total(c("B. Mining Total", "Grand Total", "B. Mining", "S. Other Services", "B. Mining"),
+                                 c(NA, NA, "Coal Mining", "TOTAL", "Total Mining")),
+               c(TRUE, TRUE, FALSE, TRUE, TRUE))
 })
 
-test_that("text in a column of figures is an error, not a missing value", {
-  path <- sheet_file(list(c("Table 1: Something, 2023\u201324 income year", NA, NA), c("Broad industry", "Companies no.", "Net tax $"),
-                          c("A. Agriculture, Forestry and Fishing", "10", "100"), c("B. Mining", "20", "see note")))
-  expect_error(read_wide(list(path = path, title = "a table"), "1"), "see note")
-})
-
-test_that("the 2012-13 way of naming totals is known too", {
-  expect_equal(is_industry_total(rep("B. Mining", 3), c("Coal Mining", "Total Mining", "Exploration")), c(FALSE, TRUE, FALSE))
+test_that("every business activity is placed in its industry", {
+  # 2015-16 has only the code, 2020-21 the group without its number
+  x <- read_wide(cells(c("Table 6B: Companies", NA, NA), c("Industry code", "Business description", "Companies no."),
+                       c("1110", "Nursery Production", "5"), c("60600", "Mining of something", "6"),
+                       c("Other", "Business other than those mentioned above", "7")), "1", "a table")
+  expect_equal(x$industry_code, c("01110", "60600", NA))
+  expect_equal(x$broad_industry[c(1, 3)], c("A. Agriculture, Forestry and Fishing", "Z. Other"))
+  expect_equal(x$fine_industry[c(1, 3)], c("011 Nursery and Floriculture Production", "Other"))
+  x <- read_wide(cells(c("Table 4B: Companies", NA, NA, NA), c("Industry code", "Fine industry", "Business description", "Companies no."),
+                       c("8010", "Metal Ore Mining", "Iron Ore Mining", "5"),
+                       c(NA, "Metal Ore Mining", "Bauxite and Copper Ore Mining", "6"),
+                       c(NA, "Other2", "Other2", "7")), "1", "a table")
+  expect_equal(x$broad_industry, c("B. Mining", "B. Mining", "Z. Other"))
+  expect_equal(x$fine_industry, c("080 Metal Ore Mining", "080 Metal Ore Mining", "Other"))
+  expect_equal(x$business_description[3], "Other")
 })
 
 test_that("a sheet is picked by its letter, whatever its number", {
@@ -60,42 +71,19 @@ test_that("a sheet is picked by its letter, whatever its number", {
   expect_true(is.na(pick_sheet(path, "B")))
 })
 
-test_that("sums leave out what the ATO holds back, and say so", {
-  x <- data.frame(state = c("ACT", "ACT", "NT"), people_no = c(10, NA, NA))
-  expect_message(y <- add_up(x, "state"), "2 of the 3 rows")
-  expect_equal(y$people_no, c(10, NA))
+test_that("a layout that is not known is an error, not a wrong table", {
+  title <- c("Table 1: Something, 2023\u201324 income year", NA, NA)
+  expect_error(read_wide(cells(title, c("Broad industry", "Companies no.", "Net tax $"), c("B. Mining", "20", "see note")), "1", "a table"),
+               "see note", class = "ato_layout")
+  expect_error(read_wide(cells(title, c("Broad industry", "Companies no.", "Net tax $")), "1", "a table"), "no rows", class = "ato_layout")
+  expect_error(read_wide(cells(title, title), "1", "a table"), "no row of column headings", class = "ato_layout")
+  expect_error(read_by_year(cells(title, c("Item", "Unit", "Total")), "1", "a table"), "no row of income years", class = "ato_layout")
 })
 
-test_that("percentiles are numbers, so that they sort and compare", {
-  path <- sheet_file(list(c("Table 16A: Percentiles, 2023\u201324 income year", NA, NA), c("Percentile", "Sex", "Individuals no."),
-                          c("2", "Male", "10"), c("20", "Male", "10"), c("100", "Male", "10")))
-  x <- read_wide(list(path = path, title = "a table"), "1")
-  expect_equal(sum(x$percentile >= 100), 1L)
-})
-
-test_that("an industry group has the same name in every year", {
-  expect_equal(tidy_group(c("Mushroom and Vegetable Growing", "012 Mushroom and Vegetable Growing", "Other2", "OTHER",
-                            "Rail Freight and Passenger Transport", "Superannuation Funds")),
-               c("012 Mushroom and Vegetable Growing", "012 Mushroom and Vegetable Growing", "Other", "Other",
-                 "Rail Freight and Passenger Transport", "633 Superannuation Funds"))
-})
-
-test_that("every business activity is placed in its industry", {
-  # 2015-16 has only the code, 2020-21 the group without its number
-  path <- sheet_file(list(c("Table 6B: Companies", NA, NA), c("Industry code", "Business description", "Companies no."),
-                          c("1110", "Nursery Production", "5"), c("60600", "Mining of something", "6"),
-                          c("Other", "Business other than those mentioned above", "7")))
-  x <- read_wide(list(path = path, title = "a table"), "1")
-  expect_equal(x$industry_code, c("01110", "60600", NA))
-  expect_equal(x$broad_industry[c(1, 3)], c("A. Agriculture, Forestry and Fishing", "Z. Other"))
-  expect_equal(x$fine_industry[c(1, 3)], c("011 Nursery and Floriculture Production", "Other"))
-
-  path <- sheet_file(list(c("Table 4B: Companies", NA, NA, NA), c("Industry code", "Fine industry", "Business description", "Companies no."),
-                          c("8010", "Metal Ore Mining", "Iron Ore Mining", "5"),
-                          c(NA, "Metal Ore Mining", "Bauxite and Copper Ore Mining", "6"),
-                          c(NA, "Other2", "Other2", "7")))
-  x <- read_wide(list(path = path, title = "a table"), "1")
-  expect_equal(x$broad_industry, c("B. Mining", "B. Mining", "Z. Other"))
-  expect_equal(x$fine_industry, c("080 Metal Ore Mining", "080 Metal Ore Mining", "Other"))
-  expect_equal(x$business_description[3], "Other")
+test_that("text among yearly figures is NA with a message, and missing units are a warning", {
+  years <- c("Item", "Unit", "2022\u201323", "2023\u201324")
+  expect_message(x <- read_by_year(cells(years, c("Company tax rate", "%", "30", "28.5% or 30.0%")), "1", "a table"), "28.5% or 30.0%")
+  expect_equal(x$value, c(30, NA))
+  expect_warning(x <- read_by_year(cells(years[-2], c("Dealings", "5", "6")), "1", "a table"), "counts and which are dollars")
+  expect_equal(x$unit, c(NA_character_, NA_character_))
 })

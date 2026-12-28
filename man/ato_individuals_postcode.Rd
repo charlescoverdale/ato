@@ -16,32 +16,36 @@ ato_individuals_postcode(
 )
 }
 \arguments{
-\item{year}{Income year, such as \code{"2023-24"}, or \code{"latest"}. Give several
-for a panel. A number is the year it starts in.}
+\item{year}{Income year, such as \code{"2023-24"}, or \code{"latest"}. The first is
+\code{"2011-12"}. A number is the year it starts in. Give several to put the
+years on top of each other.}
 
 \item{state}{Keep these states and territories, such as \code{"NSW"} or
-\code{c("VIC", "QLD")}.}
+\code{c("VIC", "Queensland")}. \code{"Overseas"} works from 2016-17.}
 
 \item{postcode}{Keep these postcodes. Text such as \code{"0800"}, or numbers.}
 
 \item{detail}{\code{FALSE} (the default) for one row per postcode. \code{TRUE} for
-two, people who paid tax and people who did not, in \code{taxable_status}.}
+two, people who paid tax and people who did not, in \code{taxable_status}
+(Table 6A).}
 }
 \value{
-A data frame with one row per postcode: \code{state}, \code{postcode} and,
-from 2022-23, \code{sa4} (the ABS region the postcode is in), then a column
-for each item. Names that end in \verb{_no} are numbers of people. The others
-are total amounts in Australian dollars of the year. With several years
-there is a \code{year} column.
+A data frame with one row per postcode: \code{year}, \code{state}, \code{postcode}
+(text) and, from 2021-22, \code{sa4}, the region of the Australian Bureau of
+Statistics that the postcode is in. Then there is a column for each item.
+Names that end in \verb{_no} are numbers of people. The others are total amounts
+in Australian dollars of the year.
 }
 \description{
 The number of people who lodged a tax return in each postcode, and the
 number and total amount for every kind of income, deduction, offset and tax
-(Individuals Table 6).
+(Taxation Statistics, Individuals Table 6B).
 }
 \details{
-Postcodes with few people are left out or put together by the ATO, so
-small places are missing.
+The rows add up to the ATO's total for all people (in 2011-12 the ATO rounded
+the numbers of people to the nearest 5). Postcodes with few people have no row
+of their own: the ATO adds them up in rows such as \code{"NSW other"}. People with
+an address abroad or none are in rows such as \code{"Overseas"}.
 
 For an average, divide an amount by its count: \code{salary_or_wages / salary_or_wages_no} is the average among people with a salary, and
 \code{taxable_income_or_loss / individuals_no} the average over everybody who
@@ -59,9 +63,7 @@ options(op)
 }
 \seealso{
 Other individuals:
-\code{\link[=ato_help]{ato_help()}},
 \code{\link[=ato_individuals]{ato_individuals()}},
-\code{\link[=ato_individuals_age]{ato_individuals_age()}},
 \code{\link[=ato_individuals_occupation]{ato_individuals_occupation()}}
 }
 \concept{individuals}

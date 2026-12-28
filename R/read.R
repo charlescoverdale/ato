@@ -39,23 +39,40 @@ data_sheets <- function(path) {
   if (length(table) == 0L) sheets else table
 }
 
-# The name of the sheet that matches `pattern`, or the first table. A file with
-# two tables has sheets such as "Table 4A" and "Company Table 4B ". The number
-# is not always that of the file (company table 7 of 2015-16 is in sheet 8), so
-# the pattern for those is only "A" or "B".
-pick_sheet <- function(path, pattern = NULL) {
-  sheets <- data_sheets(path)
-  if (is.null(pattern)) return(sheets[1L])
+# The name of the sheet with table `letter`, NA if there is none, or the first
+# table for NULL. A file with two tables has sheets such as "Table 4A" and
+# "Company Table 4B ". The number is not always that of the file (company table
+# 7 of 2015-16 is in sheet 8), so only the letter counts.
+pick_sheet <- function(path, letter = NULL) {
+  data <- data_sheets(path)
+  if (is.null(letter)) return(data[1L])
   sheets <- readxl::excel_sheets(path)
-  if (pattern %in% sheets) return(pattern)
-  lettered <- pattern %in% c("A", "B")
-  if (lettered) pattern <- paste0("[0-9]", pattern, "\\s*$")
-  hit <- grep(pattern, sheets, ignore.case = TRUE, perl = TRUE)
+  hit <- grep(paste0("[0-9]", letter, "\\s*$"), sheets, ignore.case = TRUE, perl = TRUE)
   if (length(hit) > 0L) return(sheets[hit[1L]])
   # Older workbooks have one table, called "table 1" or anything else, where
   # newer ones have 1A and 1B.
-  data <- data_sheets(path)
-  if (lettered && startsWith(pattern, "[0-9]A") && length(data) == 1L) data else NA_character_
+  if (letter == "A" && length(data) == 1L) data else NA_character_
+}
+
+# The last income year in the title of the table `x`, or in the workbook's notes
+# if the sheet has no title.
+title_year <- function(x, path) {
+  last_year <- function(text) {
+    found <- unlist(regmatches(text, gregexpr("(19|20)[0-9]{2} ?[-\u2013] ?[0-9]{2}(?![0-9]{2})", text, perl = TRUE)))
+    if (length(found) == 0L) return(NA_character_)
+    income_year(gsub(" ", "", found[length(found)], fixed = TRUE))
+  }
+  top <- header_row(x)
+  title <- unlist(x[seq_len(max(top - 1L, 0L, na.rm = TRUE)), ], use.names = FALSE)
+  title <- title[!is.na(title)]
+  if (length(title) > 0L) return(last_year(title[1L]))
+  notes <- setdiff(readxl::excel_sheets(path), data_sheets(path))
+  if (length(notes) == 0L) return(NA_character_)
+  first <- sheet_text(path, notes[1L])[[1L]]
+  first <- first[!is.na(first)]
+  stop_at <- grep("^notes?:?$", first, ignore.case = TRUE)[1L]
+  if (!is.na(stop_at)) first <- first[seq_len(stop_at - 1L)]
+  last_year(paste(first, collapse = " "))
 }
 
 # Numbers. `bad` collects anything that is neither a number nor one of the
@@ -80,6 +97,27 @@ looks_numeric <- function(x) {
   length(x) > 0L && length(attr(as_number(x), "bad")) == 0L
 }
 
+# A column that must be nothing but numbers. Text in it would mean that the
+# table is not what this code takes it for.
+all_numbers <- function(x, what, column) {
+  x <- as_number(x)
+  bad <- attr(x, "bad")
+  if (length(bad) > 0L) stop_layout(what, paste0("text in the column of figures \"", column, "\": ", bad[1L]))
+  as.numeric(x)
+}
+
+# A CSV file: every column text if `raw`, or else numbers where a column has
+# nothing but numbers. A column with codes such as postcode 0800 stays text.
+read_csv <- function(path, raw = FALSE) {
+  x <- tryCatch(utils::read.csv(path, colClasses = "character", check.names = FALSE, fileEncoding = "UTF-8-BOM", na.strings = ""),
+                error = function(e) NULL)
+  if (is.null(x) || nrow(x) == 0L) stop_layout("the file", "no rows")
+  x[] <- lapply(x, squish)
+  if (raw) return(x)
+  x[] <- lapply(x, function(v) if (looks_numeric(v) && !any(grepl("^0[0-9]", v))) as.numeric(as_number(v)) else v)
+  x
+}
+
 # The row of column headings: the first with text in at least two cells. The
 # title stands alone in its row, though some title rows have stray numbers
 # in them, which do not count.
@@ -89,6 +127,12 @@ header_row <- function(x, look = 25L) {
     if (sum(!is.na(cells) & is.na(suppressWarnings(as.numeric(cells)))) >= 2L) return(i)
   }
   NA_integer_
+}
+
+# Do the column headings hold income years?
+has_years_across <- function(x) {
+  top <- header_row(x)
+  !is.na(top) && sum(!is.na(income_year(unlist(x[top, ], use.names = FALSE)))) >= 2L
 }
 
 # "2023-24" from a heading such as "2023\u201324", "1999\u20132000" or "1987\u2013882",
@@ -173,11 +217,7 @@ CATEGORY_COLUMNS <- c(
   occupation_unit_group = "^occupation_unit_group$",
   company_size = "^company_size(_by_total_income)?$",
   net_tax_range = "^net_tax_ranges?$",
-  fbt_payable_range = "^(net_)?fbt_payable(_ranges?)?$",
-  residency_status = "^residen(t|cy)_status$",
-  business_status = "^busiess_status$",
-  withholder_type = "^type_of_withholder$",
-  fund_type = "^(fund_type|type_of_fund)$"
+  residency_status = "^residen(t|cy)_status$"
 )
 
 standard_category <- function(name) {
@@ -187,17 +227,12 @@ standard_category <- function(name) {
   name
 }
 
-# A table with one row per category and one column per item.
-#
-# Codes stay text. Everything after the last category column is numeric:
-# a column that holds something else is an error, because it would mean that
-# the table is not what this code takes it for.
-read_wide <- function(file, sheet = NULL) {
-  name <- pick_sheet(file$path, sheet)
-  if (is.na(name)) return(NULL)
-  x <- sheet_text(file$path, name)
+# A table with one row per category and one column per item, from the cells `x`
+# of the sheet of that name. Codes stay text. A column with a unit in its heading
+# holds numbers.
+read_wide <- function(x, sheet, what) {
   top <- header_row(x)
-  if (is.na(top)) stop_layout(file, name, "no row of column headings")
+  if (is.na(top)) stop_layout(what, "no row of column headings", sheet)
   head <- unlist(x[top, ], use.names = FALSE)
   body <- x[-seq_len(top), , drop = FALSE]
   used <- !is.na(head) | vapply(body, function(col) any(!is.na(col)), NA)
@@ -205,11 +240,8 @@ read_wide <- function(file, sheet = NULL) {
   head <- head[used]
 
   # "Number of companies" was the heading of what is now "Companies no."
-  head <- sub("^number of (fbt )?([a-z]+)( no\\.?)?([0-9, ]*)$", "\\2 no.", head, ignore.case = TRUE)
+  head <- sub("^number of ([a-z]+)( no\\.?)?([0-9, ]*)$", "\\1 no.", head, ignore.case = TRUE)
   head <- sub("^number of individuals with (private health insurance)( no\\.?)?$", "People with \\1 no.", head, ignore.case = TRUE)
-  # Other headings that changed while the thing counted did not.
-  head <- sub("^value of claims\\b", "Claims", head, ignore.case = TRUE)
-  head <- sub("^total (employees|remuneration)", "\\1", head, ignore.case = TRUE)
   part <- split_unit(head)
   names <- column_names(head)
   measure <- !is.na(part$unit)
@@ -227,13 +259,8 @@ read_wide <- function(file, sheet = NULL) {
   if (any(measure)) {
     body <- body[rowSums(!is.na(body[measure])) > 0L, , drop = FALSE]
   }
-  for (j in which(measure)) {
-    value <- as_number(body[[j]])
-    if (length(attr(value, "bad")) > 0L) {
-      stop_layout(file, name, paste0("text in the column of figures '", head[j], "': ", attr(value, "bad")[1L]))
-    }
-    body[[j]] <- as.numeric(value)
-  }
+  if (nrow(body) == 0L) stop_layout(what, "no rows of figures", sheet)
+  for (j in which(measure)) body[[j]] <- all_numbers(body[[j]], what, head[j])
   # The one category that is a number. As text, "20" would come after "100".
   if ("percentile" %in% names(body)) body$percentile <- as.numeric(as_number(body$percentile))
   if ("postcode" %in% names(body)) body$postcode <- pad_code(body$postcode, 4L)
@@ -244,15 +271,13 @@ read_wide <- function(file, sheet = NULL) {
   for (column in intersect(c("broad_industry", "industry"), names(body))) body[[column]] <- tidy_industry(body[[column]])
   if ("fine_industry" %in% names(body)) body$fine_industry <- tidy_group(body$fine_industry)
   if ("industry_code" %in% names(body)) body <- place_activities(body)
-  if ("withholder_type" %in% names(body)) {
-    body$withholder_type <- paste0(toupper(substr(body$withholder_type, 1L, 1L)), substring(body$withholder_type, 2L))
-  }
+  # "Non Taxable" in some releases, "Non-taxable" in others.
+  if ("taxable_status" %in% names(body)) body$taxable_status <- sub("non[ -]taxable$", "Non-taxable", body$taxable_status, ignore.case = TRUE)
   if ("year" %in% names(body)) {
     year <- income_year(body$year)
     body$year <- ifelse(is.na(year), body$year, year)
   }
   rownames(body) <- NULL
-  attr(body, "title") <- clean_title(sheet_title(x, top))
   body
 }
 
@@ -285,12 +310,7 @@ tidy_industry <- function(x) {
 }
 
 # The three-digit groups of ANZSIC 2006, each with its division.
-industry_groups <- function() {
-  x <- unique(as.data.frame(ato_crosswalk("anzsic"))[c("group", "group_name", "division")])
-  # Not in the table of 2023-24, which joins them to others.
-  rbind(x, data.frame(group = c("633", "755"), group_name = c("Superannuation Funds", "Government Representation"),
-                      division = c("K", "O")))
-}
+industry_groups <- function() bundled("anzsic_groups.csv")
 
 # One name for each industry group. Up to 2013-14 the ATO left out the number,
 # "Mushroom and Vegetable Growing" for "012 Mushroom and Vegetable Growing", so
@@ -333,9 +353,7 @@ place_activities <- function(body) {
 }
 
 # Older tables by industry have rows of totals among the industries: "TOTAL",
-# "B. Mining Total", "Total Mining", "Grand Total". Left in, they double any sum. The row "All
-# Industries" of the fringe benefits table is not one of them: it holds the
-# employers with no tax to pay.
+# "B. Mining Total", "Total Mining", "Grand Total". Left in, they double any sum.
 is_industry_total <- function(broad, fine = NULL) {
   whole <- "^(grand )?total( all industries)?$"
   out <- grepl(whole, broad, ignore.case = TRUE) | grepl("^[A-Za-z]\\. ?.* total$", broad, ignore.case = TRUE)
@@ -356,18 +374,13 @@ pad_code <- function(x, width) {
 #   section  the heading the item stands under, or headings joined by " > "
 #            where one sits inside another
 #   item     the ATO's name for it
-#   detail   what else tells rows apart, where the table has it: who collects
-#            an excise, or which of two taxes a column is about
+#   detail   what else tells rows apart, where the table has it
 #   unit     "no", "$", "$m" and so on
 #   year     "2023-24"
 #   value
 #   row      the item's place in the ATO's table, since the ATO uses some
 #            names more than once under the same heading
-read_by_year <- function(file, sheet = NULL) {
-  name <- pick_sheet(file$path, sheet)
-  if (is.na(name)) return(NULL)
-  x <- sheet_text(file$path, name)
-
+read_by_year <- function(x, sheet, what) {
   years <- NULL
   for (i in seq_len(min(nrow(x), 25L))) {
     y <- income_year(unlist(x[i, ], use.names = FALSE))
@@ -376,9 +389,9 @@ read_by_year <- function(file, sheet = NULL) {
       top <- i
     }
   }
-  if (is.null(years)) stop_layout(file, name, "no row of income years")
+  if (is.null(years)) stop_layout(what, "no row of income years", sheet)
   first <- which(!is.na(years))[1L]
-  if (first == 1L) stop_layout(file, name, "no column of items")
+  if (first == 1L) stop_layout(what, "no column of items", sheet)
   # One year can stand above several columns.
   at <- seq.int(first, ncol(x))
   years <- fill_down(years)[at]
@@ -448,8 +461,15 @@ read_by_year <- function(file, sheet = NULL) {
   out$year <- rep(years, each = n)
   out$value <- unlist(lapply(value, as.numeric))
   out$row <- rep(seq_along(rows), times = k)
-  attr(out, "text") <- unique(unlist(lapply(value, attr, "bad")))
-  attr(out, "title") <- clean_title(sheet_title(x, top))
+  # A rate such as "28.5% or 30.0%" is not one number.
+  text <- unique(unlist(lapply(value, attr, "bad")))
+  if (length(text) > 0L) {
+    where <- unique(item[rows][Reduce(`|`, lapply(at, function(j) body[[j]][rows] %in% text))])
+    cli::cli_inform(c("i" = "The ATO gives text and not a figure for some years of {.val {strip_notes(where)}}: {.val {text}}. Those values are {.code NA}."))
+  }
+  if (all(is.na(out$unit))) {
+    cli::cli_warn("This table does not say which figures are counts and which are dollars, so {.field unit} is {.code NA}. Another release may say.")
+  }
   out
 }
 
@@ -459,21 +479,9 @@ fill_down <- function(x) {
   c(NA_character_, x[!is.na(x)])[seen + 1L]
 }
 
-sheet_title <- function(x, top) {
-  if (top < 2L) return(NA_character_)
-  title <- unlist(x[1L, ], use.names = FALSE)
-  title[!is.na(title)][1L]
-}
-
-clean_title <- function(x) {
-  if (length(x) != 1L || is.na(x)) return(NA_character_)
-  strip_notes(sub("([0-9]{4}[\u2013-][0-9]{2})[0-9](,[0-9])*$", "\\1", x))
-}
-
-# The ATO has laid a table out in a way this package does not know.
-stop_layout <- function(file, sheet, problem) {
-  cli::cli_abort(c("Could not read the sheet {.val {sheet}} of {file$title}.",
-                   "x" = "It has {problem}.",
-                   "i" = "The ATO may have changed the file. Please report this at {.url https://github.com/charlescoverdale/ato/issues}."),
+# The ATO has laid something out in a way this package does not know.
+stop_layout <- function(what, problem, detail = NULL) {
+  cli::cli_abort(c("Could not read {what}.", "x" = "It has {problem}{if (!is.null(detail)) ': '}{.val {detail}}.",
+                   "i" = "The ATO may have changed it. Please report this at {.url https://github.com/charlescoverdale/ato/issues}."),
                  class = "ato_layout", call = NULL)
 }

@@ -15,46 +15,49 @@ ato_individuals_occupation(
 )
 }
 \arguments{
-\item{year}{Income year, such as \code{"2023-24"}, or \code{"latest"}. Give several
-for a panel. A number is the year it starts in.}
+\item{year}{Income year, such as \code{"2023-24"}, or \code{"latest"}. The first is
+\code{"2011-12"}. A number is the year it starts in. Give several to put the
+years on top of each other.}
 
 \item{occupation}{Keep occupations whose name contains this text, whatever
 the case: \code{"economist"}, or several.}
 
-\item{sex}{\code{"all"} (the default), \code{"male"} or \code{"female"}.}
+\item{sex}{\code{"all"} (the default), \code{"male"} or \code{"female"}. \code{"all"} keeps the
+rows for both. It does not add them up.}
 }
 \value{
-A data frame with one row per occupation, sex and band of taxable
-income, and a column for each item. Names that end in \verb{_no} are numbers
-of people. The others are total amounts in Australian dollars of the
-year. With several years there is a \code{year} column.
+A data frame with one row per occupation, sex and tax bracket:
+\code{year}, \code{occupation}, \code{sex}, \code{tax_bracket} (the range of taxable income, in
+the brackets of that year, or \code{"All"} where the ATO does not split a small
+occupation) and a column for each item. Names that end in
+\verb{_no} are numbers of people. The others are total amounts in Australian
+dollars of the year.
 }
 \description{
-People who lodged a tax return by occupation, sex and taxable income: how
-many there are, and their salaries, other income, deductions and tax
-(Individuals Table 14, or 13 before 2013-14).
+People who lodged a tax return by occupation, sex and tax bracket: how many
+there are, and their salaries, other income, deductions and tax (Taxation
+Statistics, Individuals Table 14, or 13 before 2013-14).
 }
 \details{
-Occupations are the unit groups of the ABS's classification of
-occupations, with four-digit codes. The occupation is what people enter in
-their return. Many leave it blank, and they are counted under
-\code{"0000 Occupation blank"}.
+Occupations are the unit groups of the standard classification of the
+Australian Bureau of Statistics, with four-digit codes. The occupation is
+what people enter in their return. Many leave it blank, and they are counted
+under \code{"0000 Occupation blank"} (\code{"* Blank"} up to 2015-16). The rows add up to
+the ATO's total, except that in 2011-12 the ATO rounded the numbers of people.
 }
 \examples{
 \donttest{
 op <- options(ato.cache_dir = tempdir())
 try({
   x <- ato_individuals_occupation("2023-24", occupation = "economist")
-  x[, 1:4]
+  x[, 2:5]
 })
 options(op)
 }
 }
 \seealso{
 Other individuals:
-\code{\link[=ato_help]{ato_help()}},
 \code{\link[=ato_individuals]{ato_individuals()}},
-\code{\link[=ato_individuals_age]{ato_individuals_age()}},
 \code{\link[=ato_individuals_postcode]{ato_individuals_postcode()}}
 }
 \concept{individuals}

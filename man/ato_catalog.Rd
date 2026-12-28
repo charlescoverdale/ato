@@ -2,36 +2,43 @@
 % Please edit documentation in R/catalog.R
 \name{ato_catalog}
 \alias{ato_catalog}
-\title{The ATO's datasets on data.gov.au}
+\title{The ATO's datasets on data.gov.au, and the files in each}
 \source{
 \href{https://data.gov.au/data/organization/australiantaxationoffice}{data.gov.au}.
+While that site is down, the files of a dataset can be read from the
+Internet Archive, but the list of datasets cannot.
 }
 \usage{
-ato_catalog(q = NULL)
+ato_catalog(q = NULL, dataset = NULL)
 }
 \arguments{
-\item{q}{Words to search for. \code{NULL} (the default) gives all of them.}
+\item{q}{Words to look for in the names and descriptions of the ATO's
+datasets, whatever the case. A dataset must have all of them. \code{NULL} (the
+default) gives every dataset.}
+
+\item{dataset}{The name of one dataset, to list its files instead.}
 }
 \value{
-A data frame with one row per dataset: \code{id} (for \code{\link[=ato_meta]{ato_meta()}} and
-\code{\link[=ato_download]{ato_download()}}), \code{title}, \code{notes} (the first 200 characters of the
-description), \code{licence}, \code{n_resources} (how many files) and \code{modified}.
-The site's search can lag behind: a dataset that is missing here may
-still open with \code{\link[=ato_meta]{ato_meta()}}.
+For the datasets, a data frame with one row for each: \code{id} (the name to
+use), \code{title}, \code{notes} (the first 200 characters of the description),
+\code{licence}, \code{n_resources} (how many files it has) and \code{modified} (when its
+entry last changed). For the files of one dataset: \code{name}, \code{file} (the
+file's own name), \code{modified} and \code{url}. Times are in UTC.
 }
 \description{
-The ATO's datasets on data.gov.au
+Finds the names that \code{\link[=ato_download]{ato_download()}} needs.
 }
 \examples{
 \donttest{
 op <- options(ato.cache_dir = tempdir())
 try(ato_catalog("superannuation")[, c("id", "title")])
+try(head(ato_catalog(dataset = "taxation-statistics-2023-24")[, c("name", "file")]))
 options(op)
 }
 }
 \seealso{
-Other catalogue:
-\code{\link[=ato_download]{ato_download()}},
-\code{\link[=ato_meta]{ato_meta()}}
+Other downloads:
+\code{\link[=ato_clear_cache]{ato_clear_cache()}},
+\code{\link[=ato_download]{ato_download()}}
 }
-\concept{catalogue}
+\concept{downloads}

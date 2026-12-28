@@ -8,5 +8,5 @@ bibentry(
   year = year,
   note = paste("R package version", meta$Version),
   url = "https://CRAN.R-project.org/package=ato",
-  footer = "Cite the data too. ato_cite() writes the reference for any table: who published it, the file's address, the day it was read and its digest."
+  footer = "Cite the data too: the Australian Taxation Office, the title and year of the table, and the address in attr(x, \"source\")."
 )
