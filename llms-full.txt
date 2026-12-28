@@ -1,6 +1,6 @@
 # ato: full API reference
 
-> Reads the tables of the Australian Taxation Office (ATO) into data frames, from the government's data portal.
+> Reads the statistics of the Australian Taxation Office (ATO) into data frames, from the government's data portal.
 
 - Version: 0.1.2.9000
 - Install: `install.packages("ato")`
@@ -13,130 +13,34 @@ function with its signature, arguments, return value, and example.
 
 ---
 
-## `ato_cache_info()`
-
-**Files this package has downloaded**
-
-Files this package has downloaded
-
-**Usage**
-
-```r
-ato_cache_info()
-```
-
-**Returns**
-
-A list: `dir` (the folder), `n_files`, `size_bytes`, `size_human` (the size as text) and `files`, a data frame with the `name`, `size_bytes` and `modified` time of each file, largest first.
-
-**Example**
-
-```r
-op <- options(ato.cache_dir = file.path(tempdir(), "ato"))
-ato_cache_info()$n_files
-options(op)
-```
-
----
-
 ## `ato_catalog()`
 
-**The ATO's datasets on data.gov.au**
+**The ATO's datasets on data.gov.au, and the files in each**
 
-The ATO's datasets on data.gov.au
+Finds the names that `ato_download()` needs.
 
 **Usage**
 
 ```r
-ato_catalog(q = NULL)
+ato_catalog(q = NULL, dataset = NULL)
 ```
 
 **Arguments**
 
-- `q`: Words to search for. `NULL` (the default) gives all of them.
+- `q`: Words to look for in the names and descriptions of the ATO's datasets, whatever the case. A dataset must have all of them. `NULL` (the default) gives every dataset.
+- `dataset`: The name of one dataset, to list its files instead.
 
 **Returns**
 
-A data frame with one row per dataset: `id` (for `ato_meta()` and `ato_download()`), `title`, `notes` (the first 200 characters of the description), `licence`, `n_resources` (how many files) and `modified`. The site's search can lag behind: a dataset that is missing here may still open with `ato_meta()`.
+For the datasets, a data frame with one row for each: `id` (the name to use), `title`, `notes` (the first 200 characters of the description), `licence`, `n_resources` (how many files it has) and `modified` (when its entry last changed). For the files of one dataset: `name`, `file` (the file's own name), `modified` and `url`. Times are in UTC.
 
 **Example**
 
 ```r
 op <- options(ato.cache_dir = tempdir())
 try(ato_catalog("superannuation")[, c("id", "title")])
+try(head(ato_catalog(dataset = "taxation-statistics-2023-24")[, c("name", "file")]))
 options(op)
-```
-
----
-
-## `ato_charities()`
-
-**Charities and gifts**
-
-The Charities tables of Taxation Statistics:
-
-- `"gift_recipients"`: How many organisations can receive tax-deductible gifts, by kind.
-- `"ancillary_funds"`: Private and public ancillary funds, which hold money to give to charities: their number, donations received, amounts given and assets, by year.
-- `"employees"`: Employees of charities and hospitals with fringe benefits concessions, by kind of employer and pay.
-- `"franking_credits"`: Franking credits refunded to charities and other exempt entities, by year.
-
-**Usage**
-
-```r
-ato_charities(
-  year = "latest",
-  table = c("gift_recipients", "ancillary_funds", "employees", "franking_credits"),
-  history = FALSE
-)
-```
-
-**Arguments**
-
-- `year`: Income year, such as `"2023-24"`, or `"latest"`. A number is the year it starts in. Give several for a panel.
-- `table`: Which table: see above.
-- `history`: `TRUE` for every year in the release named `year`. For `"ancillary_funds"` and `"franking_credits"`.
-
-**Returns**
-
-A data frame. The tables by year have one row per item: see `ato_individuals()` for the columns. `"gift_recipients"` has `as_at` (the date of the count, more than a year after the income year that the release is named for), `dgr_type` and `number`. `"employees"` has one row per kind of employer and range of pay.
-
-**Example**
-
-```r
-op <- options(ato.cache_dir = tempdir())
-try(ato_charities("2023-24"))
-options(op)
-```
-
----
-
-## `ato_cite()`
-
-**Cite a table or a file**
-
-Cite a table or a file
-
-**Usage**
-
-```r
-ato_cite(x, style = c("text", "bibtex", "apa"), doi = NULL)
-```
-
-**Arguments**
-
-- `x`: A table from this package, or the address of a file or page.
-- `style`: `"text"` (the default), `"bibtex"` or `"apa"`.
-- `doi`: The DOI of a copy you have deposited, for example with `ato_deposit_zenodo()`. Leave it out if there is none.
-
-**Returns**
-
-Text. For a table it gives the day the file was downloaded, the start of its SHA-256 digest, and the date set with `ato_snapshot()` if any. For an address it gives today's date as the day of access. A table made from several files is cited with the address of the first and the number of files. `ato_manifest()` lists them all.
-
-**Example**
-
-```r
-ato_cite(ato_crosswalk("budget"))
-ato_cite("https://data.gov.au/data/dataset/taxation-statistics-2023-24", style = "apa")
 ```
 
 ---
@@ -145,7 +49,7 @@ ato_cite("https://data.gov.au/data/dataset/taxation-statistics-2023-24", style =
 
 **Delete the files this package has downloaded**
 
-Downloaded files are kept until data.gov.au says that the ATO has changed them, which the package checks once in each session. So there is no need to clear them to get the newest data, only to free the space. For another folder use `options(ato.cache_dir = "data/ato")`.
+Downloaded files are saved, and used again until data.gov.au says that the ATO has changed them. So there is no need to delete them to get the newest data, only to free the space. They are in `tools::R_user_dir("ato", "cache")`, or in the folder set with `options(ato.cache_dir = )`.
 
 **Usage**
 
@@ -155,7 +59,7 @@ ato_clear_cache()
 
 **Returns**
 
-`NULL`, invisibly.
+The number of files deleted, invisibly.
 
 **Example**
 
@@ -173,16 +77,16 @@ options(op)
 
 The Companies tables of Taxation Statistics:
 
-- `"industry"`: All items of the company tax return, by industry (ANZSIC group, three digits).
-- `"sub_industry"`: The same by business activity (five digits). Activities with few companies are put together.
+- `"industry"`: All items of the company tax return, by industry group (three digits of the ANZSIC industry classification).
+- `"sub_industry"`: The same by business activity (five digits), from 2015-16. Activities with few companies are put together. The first three releases have few items, and net tax is in it from 2018-19.
 - `"snapshot"`: All items for all companies.
-- `"industry_by_year"`: A few main items by industry, for every year from 2009-10. In releases since 2017-18.
+- `"industry_by_year"`: A few main items by industry group, for every year from 2009-10. In releases from 2017-18.
 - `"net_tax"`: All items, by type of company and range of net tax.
 - `"entity_type"`: All items, by type of company (private, public, strata title, other), taxable status and range of taxable income.
 - `"taxable_status"`: All items, by taxable status, type and size.
-- `"size"`: All items, by size and range of taxable income. In releases since 2022-23.
+- `"size"`: All items, by size and range of taxable income. In releases from 2022-23.
 - `"ratios"`: Return on assets, profit margin and other ratios, by size, taxable status and industry.
-- `"international"`: Dealings with related parties abroad, by year.
+- `"international"`: Dealings with related parties abroad, for every year from 2012-13. In releases from 2013-14.
 
 **Usage**
 
@@ -198,14 +102,14 @@ ato_companies(
 
 **Arguments**
 
-- `year`: Income year, such as `"2023-24"`, or `"latest"`. A number is the year it starts in. Give several for a panel.
+- `year`: Income year, such as `"2023-24"`, or `"latest"`. The first is `"2011-12"`. A number is the year it starts in. Give several to put the years on top of each other.
 - `table`: Which table: see above.
-- `industry`: Text to look for in the names of industries, such as `"mining"`, for the tables by industry.
+- `industry`: Keep industries whose name contains this text, such as `"mining"`, for the tables by industry.
 - `history`: `TRUE` for every year in the release, not just `year`. For `"snapshot"`, `"industry_by_year"` and `"international"`.
 
 **Returns**
 
-A data frame. For tables of all items there is one row per group, and for each item the number of companies with it, in a column that ends in _no, and its amount in Australian dollars of the year. `"snapshot"` and `"international"` have one row per item instead: see `ato_individuals()` for the columns.
+A data frame. For most tables there is one row per group, and for each item the number of companies with it, in a column that ends in _no, and its amount in Australian dollars of the year. `"snapshot"` and `"international"` have one row per item instead, with the columns of `ato_individuals()`. Their `unit` is `NA` where the ATO gives none.
 
 **Example**
 
@@ -216,36 +120,6 @@ try({
   mining[, c("fine_industry", "companies_no", "total_income", "net_tax")]
 })
 options(op)
-```
-
----
-
-## `ato_crosswalk()`
-
-**Reference tables: postcodes, industries, prices, population and the budget**
-
-These come with the package, so they need no download. Printing one shows where it came from and when it was made.
-
-**Usage**
-
-```r
-ato_crosswalk(name = c("anzsic", "anzsco", "postcode", "cpi", "erp", "budget"))
-```
-
-**Arguments**
-
-- `name`: Which table: see above.
-
-**Returns**
-
-A data frame.
-
-**Example**
-
-```r
-pc <- ato_crosswalk("postcode")
-pc[pc$postcode %in% c("0800", "3000"), ]
-tail(ato_crosswalk("cpi"))
 ```
 
 ---
@@ -264,10 +138,10 @@ ato_deflate(x, year, base = "2022-23", cpi = NULL)
 
 **Arguments**
 
-- `x`: Amounts.
+- `x`: Amounts, as numbers.
 - `year`: The income year of each amount, such as `"2017-18"`, or one year for all of them. A number is the year it starts in.
-- `base`: The year whose prices to use.
-- `cpi`: Your own index: a data frame with the columns `financial_year` and `cpi_all_groups_australia`, whatever the index is. `NULL` (the default) uses the package's.
+- `base`: The year whose prices to use, such as `"2024-25"`.
+- `cpi`: Your own index: a data frame with the columns `financial_year` (such as `"2017-18"`) and `cpi_all_groups_australia`, whatever the index is. `NULL` (the default) uses the package's.
 
 **Returns**
 
@@ -282,58 +156,11 @@ ato_deflate(c(100, 100), c("2012-13", "2017-18"), base = "2022-23")
 
 ---
 
-## `ato_deposit_zenodo()`
-
-**Deposit the files used in this session on Zenodo**
-
-The ATO corrects and replaces its files and keeps no old versions. A copy on Zenodo, with its own DOI, lets others repeat an analysis on the same data. This collects the files in `ato_manifest()`, together with the manifest, and can upload them as a draft.
-
-**Usage**
-
-```r
-ato_deposit_zenodo(
-  title = NULL,
-  description = NULL,
-  creators = NULL,
-  keywords = c("Australian Taxation Office", "Australia", "taxation statistics"),
-  upload = FALSE,
-  sandbox = FALSE,
-  token = NULL
-)
-```
-
-**Arguments**
-
-- `title, description`: The deposit's title and description. By default they say what the files are and when they were downloaded.
-- `creators`: Who is making the deposit, as a list of lists: each has a `name` ("Family name, Given names") and may have an `affiliation` and an `orcid`. Needed for an upload.
-- `keywords`: Keywords, as text.
-- `upload`: `TRUE` to make the draft. `FALSE` (the default) only prepares it.
-- `sandbox`: `TRUE` to use Zenodo's test site, which has its own accounts and tokens.
-- `token`: A Zenodo access token that may write deposits. By default it is read from the environment variable `ZENODO_TOKEN`, or `ZENODO_SANDBOX_TOKEN` with `sandbox = TRUE`.
-
-**Returns**
-
-Invisibly, a list: `payload` (what Zenodo is told about the deposit) and `files`, a data frame with the `path` of each file and its `name` in the deposit. After an upload also `deposit_id`, `doi` (reserved, and in use once you publish) and `url`, the address of the draft.
-
-**Example**
-
-```r
-op <- options(ato.cache_dir = tempdir())
-try({
-  ato_payg("2023-24")
-  d <- ato_deposit_zenodo(creators = list(list(name = "Coverdale, Charles")))
-  d$files$name
-})
-options(op)
-```
-
----
-
 ## `ato_download()`
 
 **Download any of the ATO's files**
 
-For the tables that have no function of their own. Taxation Statistics has about a hundred files a year, on partnerships, trusts, capital gains, rental property and more.
+For the tables that have no function of their own. A release of Taxation Statistics has about a hundred files: superannuation funds, partnerships, trusts, capital gains, goods and services tax, fringe benefits tax and more.
 
 **Usage**
 
@@ -341,17 +168,17 @@ For the tables that have no function of their own. Taxation Statistics has about
 ato_download(
   id,
   pattern = NULL,
-  parse = c("auto", "raw", "none", "xlsx", "csv"),
+  parse = c("auto", "raw", "none"),
   sheet = NULL
 )
 ```
 
 **Arguments**
 
-- `id`: The name of a dataset, such as `"taxation-statistics-2023-24"`. See `ato_catalog()`.
-- `pattern`: A regular expression to look for in the names of the dataset's files, whatever the case. `NULL` (the default) takes the first file. `ato_meta(id)$files` lists them.
-- `parse`: `"auto"` (the default) to read the file as a table, `"raw"` for the cells of a sheet or CSV file as text, with nothing interpreted, or `"none"` for the path of the downloaded file. `"xlsx"` and `"csv"` are the same as `"auto"`.
-- `sheet`: The sheet to read: its name, the end of its name such as `"3A"`, or its number. `NULL` (the default) takes the first sheet of data, leaving out notes and indexes.
+- `id`: The name of a dataset, such as `"taxation-statistics-2023-24"`. `ato_catalog()` lists them.
+- `pattern`: Text that picks out one file of the dataset by its name, such as `"company04"`. A regular expression, whatever the case. It can be left out if the dataset has one file. `ato_catalog(dataset = id)` lists the files. If several match, you get an error that names them.
+- `parse`: `"auto"` (the default) to read the file as a table, `"raw"` for the cells of a sheet or CSV file as text, with nothing interpreted, or `"none"` for the path of the downloaded file, whatever it is.
+- `sheet`: The sheet to read: its name, the end of its name such as `"3A"`, or its number. `NULL` (the default) takes the first sheet that is not notes, and a message says which if there are more.
 
 **Returns**
 
@@ -362,228 +189,10 @@ A data frame, or a path for `parse = "none"`.
 ```r
 op <- options(ato.cache_dir = tempdir())
 try({
-  trusts <- ato_download("taxation-statistics-2023-24", "trusts04")
-  head(trusts[, 1:4])
+  # How many self-managed superannuation funds lodged a return?
+  funds <- ato_download("taxation-statistics-2023-24", "fund02", sheet = "2A")
+  tail(funds[funds$item == "Self managed super funds", c("year", "value")])
 })
-options(op)
-```
-
----
-
-## `ato_excise()`
-
-**Excise duty rates and weekly clearances of alcohol**
-
-Four tables from the ATO's "Excise data", which it updates through the year:
-
-- `"excise_rates"`: Every excise duty rate since August 2000, for fuel, alcohol, tobacco and oil.
-- `"ftc_rates"`: Fuel tax credit rates since July 2016.
-- `"beer"`: Beer cleared for home consumption each week, by strength and size of container, from 2003-04.
-- `"spirits"`: Spirits and pre-mixed drinks cleared each week, from 2015-16.
-
-**Usage**
-
-```r
-ato_excise(table = c("excise_rates", "ftc_rates", "beer", "spirits"))
-```
-
-**Arguments**
-
-- `table`: Which table: `"excise_rates"` (the default), `"ftc_rates"`, `"beer"` or `"spirits"`.
-
-**Returns**
-
-A data frame. The columns depend on the table. `"excise_rates"`: one row per good and date of a new rate, with `tariff_item`, `product`, `description`, `unit` (`"L"` litres, `"L/A"` litres of alcohol, `"KG"`, `"KL"`, `"Sticks"`), `from` (the first day of the rate), `rate` (Australian dollars per unit) and `note`, the ATO's word where there is no number. Goods that are free of duty have a rate of 0. The numbering of tariff items changed on 1 July 2006. `"ftc_rates"`: one row per use, fuel and period, with `use`, `fuel`, `from`, `to` (`NA` for the current rate), `rate` and `unit` (cents per litre or per kilogram). `"beer"` and `"spirits"`: one row per week and tariff item, with `year`, `week` (1 is the first week of July), `tariff_item`, `product` and `litres_of_alcohol`, which is the pure alcohol in the drinks and not their volume.
-
-**Example**
-
-```r
-op <- options(ato.cache_dir = tempdir())
-try({
-  rates <- ato_excise("excise_rates")
-  # The duty on petrol
-  head(rates[rates$tariff_item == "10.05", c("from", "rate")])
-})
-options(op)
-```
-
----
-
-## `ato_fbt()`
-
-**Fringe benefits tax**
-
-Fringe benefits tax returns of employers. The tax has its own year, from 1 April to 31 March: 2023-24 is the year to 31 March 2024.
-
-**Usage**
-
-```r
-ato_fbt(
-  year = "latest",
-  table = c("overview", "industry", "size"),
-  history = FALSE
-)
-```
-
-**Arguments**
-
-- `year`: Year, such as `"2023-24"`, or `"latest"`. A number is the year it starts in. Give several for a panel.
-- `table`: `"overview"` (the default) for all items by year, `"industry"` for items by industry and taxable status, or `"size"` by range of tax payable.
-- `history`: `TRUE` for every year in the release named `year`. Only for `"overview"`.
-
-**Returns**
-
-A data frame. `"overview"` has one row per item: see `ato_individuals()` for the columns. The others have one row per group, with counts in columns that end in _no and amounts in Australian dollars of the year. In `"industry"` the employers with no tax to pay are one row for all industries, and Australian Government departments are another.
-
-**Example**
-
-```r
-op <- options(ato.cache_dir = tempdir())
-try(head(ato_fbt("2023-24")))
-options(op)
-```
-
----
-
-## `ato_fuel_tax_credits()`
-
-**Fuel tax credits**
-
-Businesses can claim back excise on fuel they use off public roads, or in heavy vehicles. `ato_fuel_tax_credits()` gives the credits paid by industry each year. For the rates per litre use `by = "rates"`.
-
-**Usage**
-
-```r
-ato_fuel_tax_credits(
-  year = "latest",
-  by = c("industry", "rates"),
-  history = FALSE
-)
-```
-
-**Arguments**
-
-- `year`: Income year, such as `"2023-24"`, or `"latest"`. A number is the year it starts in. Give several for a panel. Not used for `by = "rates"`.
-- `by`: `"industry"` (the default) for credits paid, or `"rates"` for the credit per litre, which is `ato_excise("ftc_rates")`.
-- `history`: `TRUE` for every year in the release named `year`.
-
-**Returns**
-
-For `by = "industry"`, one row per industry and year: `year`, `broad_industry` and `fine_industry` (ANZSIC divisions and groups), then the ATO's columns, with counts in names that end in _no and amounts in Australian dollars of the year. For `by = "rates"` see `ato_excise()`.
-
-**Example**
-
-```r
-op <- options(ato.cache_dir = tempdir())
-try(head(ato_fuel_tax_credits("2023-24")))
-options(op)
-```
-
----
-
-## `ato_gst()`
-
-**Goods and services tax**
-
-The GST tables of Taxation Statistics:
-
-- `"overview"`: GST payable, input tax credits and net GST, with wine equalisation tax and luxury car tax, by year from 2000-01.
-- `"industry"`: GST payable, credits and net GST by industry (ANZSIC group), for one year. In releases since 2015-16.
-- `"net"`: Net GST by range of net amount, by year.
-- `"wet_lct"`: Wine equalisation and luxury car tax by range of liability, by year.
-- `"ratios"`: Activity statement ratios: GST to sales and wages to sales, by industry, for all kinds of business together. In releases since 2015-16.
-
-**Usage**
-
-```r
-ato_gst(
-  year = "latest",
-  table = c("overview", "industry", "net", "wet_lct", "ratios"),
-  history = FALSE
-)
-```
-
-**Arguments**
-
-- `year`: Income year, such as `"2023-24"`, or `"latest"`. A number is the year it starts in. Give several for a panel.
-- `table`: Which table: see above.
-- `history`: `TRUE` for every year in the release named `year`. Not for `"industry"` and `"ratios"`, which cover one year.
-
-**Returns**
-
-A data frame. The tables by year have one row per item: see `ato_individuals()` for the columns, and note that `unit` can be `"$m"`. `"industry"` has one row per industry, with `gst_records_no` and amounts in Australian dollars. `"ratios"` has one row per industry, ratio and group of businesses, with the `number`, `average` and `median`.
-
-**Example**
-
-```r
-op <- options(ato.cache_dir = tempdir())
-try({
-  gst <- ato_gst("2023-24", "industry")
-  head(gst[order(-gst$net_gst), ])
-})
-options(op)
-```
-
----
-
-## `ato_harmonise()`
-
-**Give columns the same names across years**
-
-The ATO renames columns now and then: `gender` became `sex`, for example. The functions of this package already allow for the changes found in Taxation Statistics from 2011-12. This is for tables that you read yourself, with `ato_download()` or in another way, and want to stack.
-
-**Usage**
-
-```r
-ato_harmonise(df)
-```
-
-**Arguments**
-
-- `df`: A data frame.
-
-**Returns**
-
-`df` with the new names. Nothing is dropped.
-
-**Example**
-
-```r
-ato_harmonise(data.frame(gender = "Female", total_income_no = 2, total_income = 100))
-```
-
----
-
-## `ato_help()`
-
-**Study loans**
-
-Debts and repayments of the three loan schemes that the ATO collects: the Higher Education Loan Program (HELP), Australian Apprenticeship Support Loans, and VET Student Loans.
-
-**Usage**
-
-```r
-ato_help(
-  scheme = c("help", "aasl", "vsl"),
-  table = c("totals", "people", "time", "overseas", "debt_range", "state", "income",
-    "age")
-)
-```
-
-**Arguments**
-
-- `scheme`: `"help"` (the default), `"aasl"` or `"vsl"`.
-- `table`: Which table: see above.
-
-**Returns**
-
-A data frame with a column `year`, for every year in the file. Counts end in _no and amounts are Australian dollars of the year. `"debt_range"`, `"state"` and `"age"` have one row per group and year, with `debtors_no` and `debt`, and include the ATO's rows of totals: `"Total"`, and for HELP by size of debt also `"$100,000.01 and above"`, which adds up the ranges above that. Leave those out before adding up.
-
-**Example**
-
-```r
-op <- options(ato.cache_dir = tempdir())
-try(head(ato_help("help", "state")))
 options(op)
 ```
 
@@ -593,7 +202,7 @@ options(op)
 
 **Individuals: headline figures**
 
-The ATO's summary of all individual tax returns (Individuals Table 1): how many people lodged, by sex, state, age and way of lodging, and the number and total amount of every kind of income, deduction, offset and tax.
+Reads Individuals Table 1A of Taxation Statistics, "Selected items, for income years 1978-79 to" the year of the release. It adds up all individual tax returns. (Releases up to 2013-14 call it Table 1.)
 
 **Usage**
 
@@ -603,19 +212,19 @@ ato_individuals(year = "latest", history = FALSE)
 
 **Arguments**
 
-- `year`: Income year, such as `"2023-24"`, or `"latest"` for the newest release. A number is the year it starts in. Give several to put the headline figures of several releases together.
+- `year`: Income year, such as `"2023-24"`, or `"latest"` for the newest release. The first is `"2011-12"`. A number is the year it starts in. Give several to put the figures of several releases together.
 - `history`: `TRUE` for every year in the release, not just `year`.
 
 **Returns**
 
 A data frame with one row per item, unit and year:
 
-- `section`: The heading it stands under in the ATO's table.
-- `item`: The ATO's name for it, such as `"Salary or wages"`.
-- `unit`: `"no"` for the number of people and `"$"` for the total amount in Australian dollars of the year.
 - `year`: The income year.
+- `section`: The heading that the item stands under in the ATO's table, `NA` at the top of the table.
+- `item`: The ATO's name for the item, such as `"Salary or wages"`.
+- `unit`: `"no"` for a number of people, `"$"` for a total in Australian dollars of the year.
 - `value`: The figure. `NA` where the ATO gives none.
-- `row`: The item's place in the ATO's table.
+- `row`: The item's place in the ATO's table. The ATO uses some names more than once, and `section` and `row` tell them apart.
 
 **Example**
 
@@ -630,56 +239,11 @@ options(op)
 
 ---
 
-## `ato_individuals_age()`
-
-**Individuals by age, sex or state**
-
-People who lodged a tax return, by age range, by sex, or by state or territory, with the number and total amount for every kind of income, deduction, offset and tax.
-
-**Usage**
-
-```r
-ato_individuals_age(
-  year = "latest",
-  sex = c("all", "male", "female"),
-  detail = FALSE
-)
-
-ato_individuals_sex(year = "latest", detail = FALSE)
-
-ato_individuals_state(year = "latest", detail = FALSE)
-```
-
-**Arguments**
-
-- `year`: Income year, such as `"2023-24"`, or `"latest"`. Give several for a panel. A number is the year it starts in.
-- `sex`: `"all"` (the default), `"male"` or `"female"`.
-- `detail`: `FALSE` (the default) for one row per age range, sex or state. `TRUE` for every row of the ATO's table.
-
-**Returns**
-
-A data frame with one row per age range (`age_range`), sex (`sex`) or state (`state`) and a column for each item. Names that end in _no are numbers of people. The others are total amounts in Australian dollars of the year. With several years there is a `year` column.
-
-**Example**
-
-```r
-op <- options(ato.cache_dir = tempdir())
-try({
-  x <- ato_individuals_age("2023-24", sex = "female")
-  x[, c("age_range", "individuals_no", "net_tax")]
-  ato_individuals_sex("2023-24")[, c("sex", "individuals_no")]
-  ato_individuals_state("2023-24")[, c("state", "individuals_no")]
-})
-options(op)
-```
-
----
-
 ## `ato_individuals_occupation()`
 
 **Individuals by occupation**
 
-People who lodged a tax return by occupation, sex and taxable income: how many there are, and their salaries, other income, deductions and tax (Individuals Table 14, or 13 before 2013-14).
+People who lodged a tax return by occupation, sex and tax bracket: how many there are, and their salaries, other income, deductions and tax (Taxation Statistics, Individuals Table 14, or 13 before 2013-14).
 
 **Usage**
 
@@ -693,13 +257,13 @@ ato_individuals_occupation(
 
 **Arguments**
 
-- `year`: Income year, such as `"2023-24"`, or `"latest"`. Give several for a panel. A number is the year it starts in.
+- `year`: Income year, such as `"2023-24"`, or `"latest"`. The first is `"2011-12"`. A number is the year it starts in. Give several to put the years on top of each other.
 - `occupation`: Keep occupations whose name contains this text, whatever the case: `"economist"`, or several.
-- `sex`: `"all"` (the default), `"male"` or `"female"`.
+- `sex`: `"all"` (the default), `"male"` or `"female"`. `"all"` keeps the rows for both. It does not add them up.
 
 **Returns**
 
-A data frame with one row per occupation, sex and band of taxable income, and a column for each item. Names that end in _no are numbers of people. The others are total amounts in Australian dollars of the year. With several years there is a `year` column.
+A data frame with one row per occupation, sex and tax bracket: `year`, `occupation`, `sex`, `tax_bracket` (the range of taxable income, in the brackets of that year, or `"All"` where the ATO does not split a small occupation) and a column for each item. Names that end in _no are numbers of people. The others are total amounts in Australian dollars of the year.
 
 **Example**
 
@@ -707,7 +271,7 @@ A data frame with one row per occupation, sex and band of taxable income, and a 
 op <- options(ato.cache_dir = tempdir())
 try({
   x <- ato_individuals_occupation("2023-24", occupation = "economist")
-  x[, 1:4]
+  x[, 2:5]
 })
 options(op)
 ```
@@ -718,7 +282,7 @@ options(op)
 
 **Individuals by postcode**
 
-The number of people who lodged a tax return in each postcode, and the number and total amount for every kind of income, deduction, offset and tax (Individuals Table 6).
+The number of people who lodged a tax return in each postcode, and the number and total amount for every kind of income, deduction, offset and tax (Taxation Statistics, Individuals Table 6B).
 
 **Usage**
 
@@ -733,14 +297,14 @@ ato_individuals_postcode(
 
 **Arguments**
 
-- `year`: Income year, such as `"2023-24"`, or `"latest"`. Give several for a panel. A number is the year it starts in.
-- `state`: Keep these states and territories, such as `"NSW"` or `c("VIC", "QLD")`.
+- `year`: Income year, such as `"2023-24"`, or `"latest"`. The first is `"2011-12"`. A number is the year it starts in. Give several to put the years on top of each other.
+- `state`: Keep these states and territories, such as `"NSW"` or `c("VIC", "Queensland")`. `"Overseas"` works from 2016-17.
 - `postcode`: Keep these postcodes. Text such as `"0800"`, or numbers.
-- `detail`: `FALSE` (the default) for one row per postcode. `TRUE` for two, people who paid tax and people who did not, in `taxable_status`.
+- `detail`: `FALSE` (the default) for one row per postcode. `TRUE` for two, people who paid tax and people who did not, in `taxable_status` (Table 6A).
 
 **Returns**
 
-A data frame with one row per postcode: `state`, `postcode` and, from 2022-23, `sa4` (the ABS region the postcode is in), then a column for each item. Names that end in _no are numbers of people. The others are total amounts in Australian dollars of the year. With several years there is a `year` column.
+A data frame with one row per postcode: `year`, `state`, `postcode` (text) and, from 2021-22, `sa4`, the region of the Australian Bureau of Statistics that the postcode is in. Then there is a column for each item. Names that end in _no are numbers of people. The others are total amounts in Australian dollars of the year.
 
 **Example**
 
@@ -749,265 +313,6 @@ op <- options(ato.cache_dir = tempdir())
 try({
   x <- ato_individuals_postcode("2023-24", state = "ACT")
   x[1:5, c("postcode", "individuals_no", "taxable_income_or_loss")]
-})
-options(op)
-```
-
----
-
-## `ato_industry()`
-
-**Businesses by industry**
-
-Companies, and individuals with a business, by industry.
-
-**Usage**
-
-```r
-ato_industry(
-  year = "latest",
-  entity = c("company", "individual", "all"),
-  anzsic = NULL
-)
-```
-
-**Arguments**
-
-- `year`: Income year, such as `"2023-24"`, or `"latest"`. Give several for a panel.
-- `entity`: `"company"` (the default), `"individual"` or `"all"`.
-- `anzsic`: Text to look for in the names of industries.
-
-**Returns**
-
-A data frame. Columns that end in _no are counts and the others are Australian dollars of the year. For `"all"` the first columns are `year`, `entity` and `broad_industry`, and `entities_no` is the number of companies or people.
-
-**Example**
-
-```r
-op <- options(ato.cache_dir = tempdir())
-try(head(ato_industry("2023-24", "company", "manufacturing")))
-options(op)
-```
-
----
-
-## `ato_irpd()`
-
-**Dealings with related parties abroad**
-
-What Australian companies, trusts and partnerships pay to and receive from related parties abroad, from their International Dealings Schedules. Banks are not included.
-
-**Usage**
-
-```r
-ato_irpd(year = "latest", table = c("types", "countries"), history = FALSE)
-```
-
-**Arguments**
-
-- `year`: Income year, such as `"2023-24"`, or `"latest"`. A number is the year it starts in. The first with a release is 2019-20. Give several for a panel, each from its own release.
-- `table`: `"types"` (the default) for amounts by type of dealing, or `"countries"` for spending and revenue by country. The numbers 1 and 2 also work.
-- `history`: `TRUE` for every year in the release, not just `year`: from 2015-16 by type and 2016-17 by country.
-
-**Returns**
-
-A data frame. By type: one row per item, see `ato_individuals()` for the columns. By country: `year`, `country`, and the number and Australian dollars of `expenditure` and `revenue`. A number under 5 is `NA`, because the ATO keeps it back.
-
-**Example**
-
-```r
-op <- options(ato.cache_dir = tempdir())
-try({
-  x <- ato_irpd("2023-24", "countries")
-  head(x[order(-x$expenditure), ])
-})
-options(op)
-```
-
----
-
-## `ato_manifest()`
-
-**The files used in this session**
-
-Every file that a function of this package has read since R was started, or since `ato_manifest_clear()`. A file read several times is listed once.
-
-**Usage**
-
-```r
-ato_manifest(format = c("df", "yaml", "json"))
-```
-
-**Arguments**
-
-- `format`: `"df"` for a data frame (the default), `"yaml"` or `"json"` for text. JSON needs the jsonlite package.
-
-**Returns**
-
-One row or entry per file: `url`, `title`, `publisher`, `resource_id` and `package_id` (the identifiers of the file and its dataset on data.gov.au), `licence`, `sha256`, `size_bytes`, `retrieved` (when it was downloaded, in UTC), `snapshot_date` (see `ato_snapshot()`), `r_version` and `ato_version`.
-
-**Example**
-
-```r
-ato_manifest()
-```
-
----
-
-## `ato_manifest_clear()`
-
-**Forget the files used so far**
-
-Empties `ato_manifest()`. Downloaded files stay where they are: to delete those, use `ato_clear_cache()`.
-
-**Usage**
-
-```r
-ato_manifest_clear()
-```
-
-**Returns**
-
-`NULL`, invisibly.
-
-**Example**
-
-```r
-ato_manifest_clear()
-```
-
----
-
-## `ato_manifest_write()`
-
-**Save the session manifest**
-
-Save the session manifest
-
-**Usage**
-
-```r
-ato_manifest_write(path, format = c("auto", "csv", "yaml", "json"))
-```
-
-**Arguments**
-
-- `path`: The file to write. It is replaced if it exists.
-- `format`: `"csv"`, `"yaml"` or `"json"`, or `"auto"` (the default) to go by the end of the file name.
-
-**Returns**
-
-The full path of the file, invisibly.
-
-**Example**
-
-```r
-path <- tempfile(fileext = ".csv")
-ato_manifest_write(path)
-unlink(path)
-```
-
----
-
-## `ato_medicare_levy()`
-
-**Medicare levy and surcharge**
-
-The levy of 2 per cent on most taxable incomes, and the surcharge on people with higher incomes and no private hospital cover. By sex, taxable status, age, taxable income and tax bracket, from the ATO's detailed table of individuals.
-
-**Usage**
-
-```r
-ato_medicare_levy(
-  year = "latest",
-  component = c("levy", "surcharge", "total"),
-  detail = FALSE
-)
-```
-
-**Arguments**
-
-- `year`: Income year, such as `"2023-24"`, or `"latest"`. A number is the year it starts in. Give several for a panel.
-- `component`: `"levy"` (the default), `"surcharge"`, or `"total"` for both added up by the ATO.
-- `detail`: `TRUE` for every group. `FALSE` (the default) adds up to one row per range of taxable income.
-
-**Returns**
-
-A data frame with one row per group: the columns that define it, `individuals_no` (everybody in the group), and the number of people who pay the levy or surcharge, and its amount in Australian dollars of the year.
-
-**Example**
-
-```r
-op <- options(ato.cache_dir = tempdir())
-try(ato_medicare_levy("2023-24", component = "surcharge"))
-options(op)
-```
-
----
-
-## `ato_meta()`
-
-**One dataset: what it is and which files it has**
-
-One dataset: what it is and which files it has
-
-**Usage**
-
-```r
-ato_meta(x)
-```
-
-**Arguments**
-
-- `x`: The name of a dataset, such as `"taxation-statistics-2023-24"` (see `ato_catalog()`), or a table from this package.
-
-**Returns**
-
-A list: `id`, `title`, `notes`, `licence`, `metadata_modified` (when the entry last changed), `n_resources`, `resource_urls` (the addresses of the files) and `files`, a data frame with their names, addresses and when each was last changed.
-
-**Example**
-
-```r
-op <- options(ato.cache_dir = tempdir())
-try(head(ato_meta("taxation-statistics-2023-24")$files$name))
-options(op)
-```
-
----
-
-## `ato_payg()`
-
-**Pay as you go: tax withheld and instalments**
-
-Tax that employers and others withhold from wages and other payments, and instalments that businesses and investors pay towards their own income tax. By kind of entity, broad industry and, for withholding, the size of the withholder.
-
-**Usage**
-
-```r
-ato_payg(
-  year = "latest",
-  table = c("withholding", "instalments"),
-  history = FALSE
-)
-```
-
-**Arguments**
-
-- `year`: Income year, such as `"2023-24"`, or `"latest"`. A number is the year it starts in. Give several for a panel.
-- `table`: `"withholding"` (the default) or `"instalments"`.
-- `history`: `TRUE` for every year in the release named `year`.
-
-**Returns**
-
-A data frame with one row per group: `year`, `entity_type`, `broad_industry`, `withholder_type` for withholding, `clients_no` (the number of withholders or payers), and `paygw` or `paygi`, the tax in Australian dollars of the year.
-
-**Example**
-
-```r
-op <- options(ato.cache_dir = tempdir())
-try({
-  payg <- ato_payg("2023-24")
-  tapply(payg$paygw, payg$entity_type, sum)
 })
 options(op)
 ```
@@ -1028,9 +333,9 @@ ato_per_capita(x, year, erp = NULL)
 
 **Arguments**
 
-- `x`: Totals.
+- `x`: Totals, as numbers.
 - `year`: The income year of each total, such as `"2022-23"`, or one year for all of them.
-- `erp`: Your own population: a data frame with the columns `financial_year` and `erp_june_australia_thousands`. `NULL` (the default) uses the package's. See `ato_crosswalk()`.
+- `erp`: Your own population: a data frame with the columns `financial_year` and `erp_june_australia_thousands`. `NULL` (the default) uses the package's.
 
 **Returns**
 
@@ -1039,340 +344,8 @@ A numeric vector, in the units of `x` per person. A total from a year without a 
 **Example**
 
 ```r
-# Income tax and other withholding per person in 2022-23
-ato_per_capita(296.658e9, "2022-23")
-```
-
----
-
-## `ato_prrt()`
-
-**Petroleum resource rent tax**
-
-A tax of 40 per cent on the profits of offshore petroleum projects. This gives the items of the return for all projects together. For the companies that pay it see `ato_top_taxpayers()` with `sheet = "prrt"`.
-
-**Usage**
-
-```r
-ato_prrt(year = "latest", history = FALSE)
-```
-
-**Arguments**
-
-- `year`: Year to 30 June, such as `"2023-24"`, or `"latest"`. A number is the year it starts in. Give several for a panel.
-- `history`: `TRUE` for every year in the release named `year`. The table starts in 1990-91.
-
-**Returns**
-
-A data frame with one row per item: see `ato_individuals()` for the columns.
-
-**Example**
-
-```r
-op <- options(ato.cache_dir = tempdir())
-try(ato_prrt("2023-24"))
-options(op)
-```
-
----
-
-## `ato_rdti()`
-
-**R&D tax incentive: spending claimed, by company**
-
-Every company that claimed the research and development tax incentive, with the spending it claimed. The ATO has published this since 2021-22. It gives neither the tax offset that a company received nor its industry or size.
-
-**Usage**
-
-```r
-ato_rdti(year = "latest", amended = FALSE)
-```
-
-**Arguments**
-
-- `year`: Income year, such as `"2023-24"`, or `"latest"`. A number is the year it starts in. Give several for a panel.
-- `amended`: `TRUE` to add rows from later reports.
-
-**Returns**
-
-A data frame with one row per claim: `name`, `abn` (the Australian Business Number, or company number of 9 digits where there is none, as text), `rd_expenditure` (notional deductions less feedstock adjustments, in Australian dollars of the year), `amended_rd_expenditure` (`NA` where nothing was amended) and `year`.
-
-**Example**
-
-```r
-op <- options(ato.cache_dir = tempdir())
-try({
-  rd <- ato_rdti("2023-24")
-  head(rd[order(-rd$rd_expenditure), c("name", "rd_expenditure")])
-})
-options(op)
-```
-
----
-
-## `ato_reconcile()`
-
-**Compare a total with the Commonwealth's budget**
-
-Sets a total from the ATO's tables beside the tax receipts in the Final Budget Outcome of the same year. It catches a sum over the wrong rows, or millions taken for dollars. It is not a test of accuracy, because the two measure different things:
-
-**Usage**
-
-```r
-ato_reconcile(value, year, measure, sum_column = NULL, tolerance = 0.1)
-```
-
-**Arguments**
-
-- `value`: A total in Australian dollars, or a data frame to add up.
-- `year`: Income year, such as `"2022-23"`.
-- `measure`: Which receipts: one of the codes in the column `measure` of `ato_crosswalk("budget")`, such as `"individuals_income_tax_net"`, `"company_tax_net"`, `"superannuation_fund_taxes"`, `"fringe_benefits_tax"`, `"gst_net"` or `"taxation_receipts"`.
-- `sum_column`: The column to add up, if `value` is a data frame. Not needed if it has only one column of numbers.
-- `tolerance`: Warn if the difference is a larger share of the budget's figure than this. The default, 0.1, is 10 per cent.
-
-**Returns**
-
-A data frame with one row: `measure`, `year`, `value_aud`, `reference_aud`, `diff_aud`, `pct_diff` (the difference as a share of the budget's figure: 0.05 is 5 per cent), `definition` (what the budget's figure covers) and `source`.
-
-**Example**
-
-```r
-# Net tax of individuals in Taxation Statistics 2023-24, Table 1
-ato_reconcile(329513865188, "2023-24", "individuals_income_tax_net")
-```
-
----
-
-## `ato_sha256()`
-
-**SHA-256 digest of a file**
-
-SHA-256 digest of a file
-
-**Usage**
-
-```r
-ato_sha256(file)
-```
-
-**Arguments**
-
-- `file`: Path of a file.
-
-**Returns**
-
-The digest as 64 characters, or `NA` if there is no such file.
-
-**Example**
-
-```r
-path <- tempfile()
-writeBin(charToRaw("abc"), path)
-ato_sha256(path)
-unlink(path)
-```
-
----
-
-## `ato_sme_benchmarks()`
-
-**Small business benchmarks**
-
-For about a hundred kinds of small business, the range that costs usually fall in as a share of turnover. The ATO uses them to pick out returns that look unusual.
-
-**Usage**
-
-```r
-ato_sme_benchmarks(year = "latest")
-```
-
-**Arguments**
-
-- `year`: Income year, such as `"2022-23"`, or `"latest"`. A number is the year it starts in. The first is 2015-16. Give several for a panel.
-
-**Returns**
-
-A data frame with one row per business type, ratio and size: `year`, `business_type`, `ratio` (`"Total expenses"`, `"Cost of sales"` and, in older years, `"Labour"`, `"GST-free sales"` and `"Non-capital purchases"`), `turnover` (`"low"`, `"medium"` or `"high"`), `turnover_range` (what that means for this business), and `minimum` and `maximum`, the ends of the range as a share of turnover: 0.54 is 54 per cent. 2015-16 also has the `average`. Where the ATO gives no range there is no row.
-
-**Example**
-
-```r
-op <- options(ato.cache_dir = tempdir())
-try({
-  b <- ato_sme_benchmarks("2022-23")
-  b[grepl("coffee", b$business_type, ignore.case = TRUE), ]
-})
-options(op)
-```
-
----
-
-## `ato_snapshot()`
-
-**Label a session with a date**
-
-Records a date that is then written into the header of every table, into `ato_manifest()` and into `ato_cite()`. Use it to say which edition of the data an analysis is meant to be based on.
-
-**Usage**
-
-```r
-ato_snapshot(date)
-```
-
-**Arguments**
-
-- `date`: A date, or text such as `"2026-04-24"`. `NULL` removes it. Leave it out to see the date set.
-
-**Returns**
-
-The date, or `NULL` if there is none. Invisibly when setting it.
-
-**Example**
-
-```r
-ato_snapshot("2026-04-24")
-ato_snapshot()
-ato_snapshot(NULL)
-```
-
----
-
-## `ato_super_funds()`
-
-**Superannuation funds**
-
-Income, deductions and tax of superannuation funds, from their tax returns.
-
-**Usage**
-
-```r
-ato_super_funds(
-  year = "latest",
-  type = c("apra", "smsf", "all"),
-  history = FALSE
-)
-```
-
-**Arguments**
-
-- `year`: Income year, such as `"2023-24"`, or `"latest"`. A number is the year it starts in. Give several for a panel.
-- `type`: `"apra"` (the default) for funds regulated by the Australian Prudential Regulation Authority, `"smsf"` for self-managed funds, or `"all"` for both, with a column that says which.
-- `history`: `TRUE` for every year in the release, not just `year`: from 1989-90 for APRA funds and 2000-01 for self-managed funds.
-
-**Returns**
-
-A data frame with one row per item and unit, in the order of the ATO's table: see `ato_individuals()` for the columns. `fund_type` is there with `type = "all"`.
-
-**Example**
-
-```r
-op <- options(ato.cache_dir = tempdir())
-try({
-  funds <- ato_super_funds("2023-24", type = "all")
-  funds[grepl("contributions", funds$item, ignore.case = TRUE), ]
-})
-options(op)
-```
-
----
-
-## `ato_tax_expenditures()`
-
-**Tax expenditures: revenue forgone through concessions**
-
-The Treasury's estimate of what each tax concession costs, from its yearly Tax Expenditures and Insights Statement: about 300 concessions, each for eight years, the later ones projected.
-
-**Usage**
-
-```r
-ato_tax_expenditures(year = "latest")
-```
-
-**Arguments**
-
-- `year`: The year in the title of the statement, such as `"2026-27"`, or `"latest"` for the newest that this version of the package knows: 2026-27, published in December 2026. The first with a data file is 2023-24. Give several to compare statements.
-
-**Returns**
-
-A data frame with one row per concession and year: `code` (which can change from one statement to the next), `title`, `year` (the financial year of the estimate), `revenue_forgone_million` (Australian dollars), `status` and `statement`. `status` is `"estimate"`, `"nil"` (the figure is 0), `"rounds to zero"` (also 0), `"unquantifiable"` or `"not for publication"` (both `NA`).
-
-**Example**
-
-```r
-op <- options(ato.cache_dir = tempdir())
-try({
-  te <- ato_tax_expenditures("2026-27")
-  now <- te[te$year == "2026-27", ]
-  head(now[order(-now$revenue_forgone_million), c("title", "revenue_forgone_million")])
-})
-options(op)
-```
-
----
-
-## `ato_tax_gaps()`
-
-**Tax gaps**
-
-The ATO's estimates of the difference between the tax it would collect if everybody complied fully and the tax it does collect, by tax and kind of taxpayer.
-
-**Usage**
-
-```r
-ato_tax_gaps(published = "latest", subsets = FALSE, sheet = NULL)
-```
-
-**Arguments**
-
-- `published`: The year in which the ATO published the estimates, such as 2024, or several. `"latest"` (the default) is the newest in the file. `"all"` gives every set.
-- `subsets`: `TRUE` to include estimates for parts of a population. The column `data_type` tells them apart.
-- `sheet`: No longer used. The file has one table, and never had a sheet for each kind of taxpayer.
-
-**Returns**
-
-A data frame with one row per estimate: `population`, `program_type`, `tax`, `data_type` (`"Main"` or `"Subset"`), `publish_year`, `reliability` (the ATO's own rating), `year` (the financial year the estimate is for), `taxpayers` (how many), then amounts in millions of Australian dollars, in names that end in _million, and shares of the tax that should be paid, in names that end in _share: 0.05 is 5 per cent. The gross gap is before the ATO's compliance work and the net gap is after it.
-
-**Example**
-
-```r
-op <- options(ato.cache_dir = tempdir())
-try({
-  gaps <- ato_tax_gaps()
-  newest <- gaps[ave(gaps$year, gaps$population, FUN = max) == gaps$year, ]
-  newest[, c("population", "year", "net_gap_million", "net_gap_share")]
-})
-options(op)
-```
-
----
-
-## `ato_to_taxstats()`
-
-**Use the variable names of the ATO's sample files**
-
-The ATO also releases samples of individual tax returns without names, one row per person. Hugh Parsonage's package taxstats has them. These functions rename the columns of a table by group to match, or the other way round, so that the same code can run on both.
-
-**Usage**
-
-```r
-ato_to_taxstats(df, direction = c("to_taxstats", "from_taxstats"))
-
-ato_schema_map()
-```
-
-**Arguments**
-
-- `df`: A data frame.
-- `direction`: `"to_taxstats"` (the default), or `"from_taxstats"` to turn the sample file's names into this package's.
-
-**Returns**
-
-For `ato_to_taxstats()`, `df` with the new names. Other columns keep theirs. For `ato_schema_map()`, a data frame with the pairs of names: `ato_aggregate` and `taxstats_microdata`.
-
-**Example**
-
-```r
-ato_to_taxstats(data.frame(postcode = "2000", salary_or_wages = 1e6, total_deductions = 5e4))
+# The net tax of all people in 2023-24, for each resident
+ato_per_capita(329513865188, "2023-24")
 ```
 
 ---
@@ -1386,24 +359,17 @@ The ATO's yearly report of the total income, taxable income and tax payable of e
 **Usage**
 
 ```r
-ato_top_taxpayers(
-  year = "latest",
-  sheet = c("income_tax", "prrt"),
-  late = FALSE,
-  entity_type = NULL
-)
+ato_top_taxpayers(year = "latest", sheet = c("income_tax", "prrt"))
 ```
 
 **Arguments**
 
-- `year`: Income year, such as `"2023-24"`, or `"latest"`. The first is 2013-14. Give several for a panel. A number is the year it starts in.
+- `year`: Income year, such as `"2023-24"`, or `"latest"`. The first is `"2013-14"`. A number is the year it starts in. Give several to put the years on top of each other.
 - `sheet`: `"income_tax"` (the default) or `"prrt"` for the companies with petroleum resource rent tax to pay.
-- `late`: `TRUE` to add companies that lodged late.
-- `entity_type`: No longer used. The ATO's files have never had the type of company, so this never worked.
 
 **Returns**
 
-A data frame with one row per company. For income tax: `name`, `abn` (text of 11 digits), `total_income`, `taxable_income`, `tax_payable` (Australian dollars of the year) and `year`. For petroleum resource rent tax: `name`, `abn`, `prrt_payable` and `year`.
+A data frame with one row per company. For income tax: `name`, `abn` (the Australian Business Number, text of 11 digits, `NA` for the few without one), `total_income`, `taxable_income`, `tax_payable` (Australian dollars of the year) and `year`. For petroleum resource rent tax: `name`, `abn`, `prrt_payable` and `year`.
 
 **Example**
 
@@ -1415,36 +381,6 @@ try({
   # The share of large companies with no tax to pay
   mean(is.na(x$tax_payable))
 })
-options(op)
-```
-
----
-
-## `ato_vttc()`
-
-**Companies' own tax reports under the voluntary code**
-
-A list of the reports that companies have published under the Voluntary Tax Transparency Code, with links. It has no tax figures: those are in the reports. For figures see `ato_top_taxpayers()`.
-
-**Usage**
-
-```r
-ato_vttc(year = "latest")
-```
-
-**Arguments**
-
-- `year`: Income year in which the company's year ends, such as `"2023-24"`: any date from 1 July 2023 to 30 June 2024. `"latest"` (the default) gives the whole list. Give several years for more.
-
-**Returns**
-
-A data frame with one row per company and year: `name`, `abn`, `business_size`, `year_ending` (a date), `parent_origin` (Australia or foreign), `disclosure` (which parts of the code the report covers), `last_updated`, `first_notified` and `report` (the text the company gave: usually an address, sometimes only the name of a file).
-
-**Example**
-
-```r
-op <- options(ato.cache_dir = tempdir())
-try(head(ato_vttc("2023-24")[, c("name", "year_ending", "report")]))
 options(op)
 ```
 

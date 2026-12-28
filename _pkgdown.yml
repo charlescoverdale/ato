@@ -7,3 +7,43 @@ navbar:
   structure:
     left:  [intro, reference, articles, news]
     right: [search, github]
+
+articles:
+  - title: "Guides"
+    navbar: ~
+    contents:
+      - several-years
+
+reference:
+  - title: "People"
+    desc: "Totals of individual tax returns"
+    contents:
+      - ato_individuals
+      - ato_individuals_postcode
+      - ato_individuals_occupation
+
+  - title: "Companies"
+    desc: "Totals of company tax returns, and large companies by name"
+    contents:
+      - ato_companies
+      - ato_top_taxpayers
+
+  - title: "Any other table"
+    desc: "The rest of the ATO's files on data.gov.au"
+    contents:
+      - ato_catalog
+      - ato_download
+
+  - title: "Real terms and per head"
+    desc: "These need no internet"
+    contents:
+      - ato_deflate
+      - ato_per_capita
+
+  - title: "Saved files"
+    contents:
+      - ato_clear_cache
+
+  - title: "Package"
+    contents:
+      - ato-package
