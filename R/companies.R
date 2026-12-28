@@ -46,15 +46,9 @@
 #'   Standard Industrial Classification (ANZSIC) 2006.
 #' @family companies
 #' @export
-#' @examples
-#' \donttest{
-#' op <- options(ato.cache_dir = tempdir())
-#' try({
-#'   mining <- ato_companies("2023-24", industry = "mining")
-#'   mining[, c("fine_industry", "companies_no", "total_income", "net_tax")]
-#' })
-#' options(op)
-#' }
+#' @examplesIf interactive()
+#' mining <- ato_companies("2023-24", industry = "mining")
+#' mining[, c("fine_industry", "companies_no", "total_income", "net_tax")]
 ato_companies <- function(year = "latest",
                           table = c("industry", "sub_industry", "snapshot", "industry_by_year", "net_tax",
                                     "entity_type", "taxable_status", "size", "ratios", "international"),
@@ -113,17 +107,11 @@ ato_companies <- function(year = "latest",
 #'   [data.gov.au](https://data.gov.au/data/dataset/corporate-transparency).
 #' @family companies
 #' @export
-#' @examples
-#' \donttest{
-#' op <- options(ato.cache_dir = tempdir())
-#' try({
-#'   x <- ato_top_taxpayers("2023-24")
-#'   head(x[order(-x$tax_payable), c("name", "total_income", "tax_payable")])
-#'   # The share of large companies with no tax to pay
-#'   mean(is.na(x$tax_payable))
-#' })
-#' options(op)
-#' }
+#' @examplesIf interactive()
+#' x <- ato_top_taxpayers("2023-24")
+#' head(x[order(-x$tax_payable), c("name", "total_income", "tax_payable")])
+#' # The share of large companies with no tax to pay
+#' mean(is.na(x$tax_payable))
 ato_top_taxpayers <- function(year = "latest", sheet = c("income_tax", "prrt")) {
   year <- unique(check_year(year))
   sheet <- check_choice(sheet, c("income_tax", "prrt"), "sheet")

@@ -48,15 +48,11 @@ Not every sheet has one of these layouts: look at the result before you use
 it, and use \code{parse = "raw"} if it is not right.
 }
 \examples{
-\donttest{
-op <- options(ato.cache_dir = tempdir())
-try({
-  # How many self-managed superannuation funds lodged a return?
-  funds <- ato_download("taxation-statistics-2023-24", "fund02", sheet = "2A")
-  tail(funds[funds$item == "Self managed super funds", c("year", "value")])
-})
-options(op)
-}
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+# How many self-managed superannuation funds lodged a return?
+funds <- ato_download("taxation-statistics-2023-24", "fund02", sheet = "2A")
+tail(funds[funds$item == "Self managed super funds", c("year", "value")])
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 Other downloads:

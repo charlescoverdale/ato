@@ -46,15 +46,9 @@
 #'   [data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice).
 #' @family individuals
 #' @export
-#' @examples
-#' \donttest{
-#' op <- options(ato.cache_dir = tempdir())
-#' try({
-#'   x <- ato_individuals("2023-24")
-#'   x[x$item == "Net tax", ]
-#' })
-#' options(op)
-#' }
+#' @examplesIf interactive()
+#' x <- ato_individuals("2023-24")
+#' x[x$item == "Net tax", ]
 ato_individuals <- function(year = "latest", history = FALSE) {
   taxstats(year, "individuals", history)
 }
@@ -98,15 +92,9 @@ STATES <- c("ACT" = "australian capital territory", "NSW" = "new south wales", "
 #'   [data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice).
 #' @family individuals
 #' @export
-#' @examples
-#' \donttest{
-#' op <- options(ato.cache_dir = tempdir())
-#' try({
-#'   x <- ato_individuals_postcode("2023-24", state = "ACT")
-#'   x[1:5, c("postcode", "individuals_no", "taxable_income_or_loss")]
-#' })
-#' options(op)
-#' }
+#' @examplesIf interactive()
+#' x <- ato_individuals_postcode("2023-24", state = "ACT")
+#' x[1:5, c("postcode", "individuals_no", "taxable_income_or_loss")]
 ato_individuals_postcode <- function(year = "latest", state = NULL, postcode = NULL, detail = FALSE) {
   check_flag(detail, "detail")
   if (!is.null(state)) {
@@ -171,15 +159,9 @@ ato_individuals_postcode <- function(year = "latest", state = NULL, postcode = N
 #'   [data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice).
 #' @family individuals
 #' @export
-#' @examples
-#' \donttest{
-#' op <- options(ato.cache_dir = tempdir())
-#' try({
-#'   x <- ato_individuals_occupation("2023-24", occupation = "economist")
-#'   x[, 2:5]
-#' })
-#' options(op)
-#' }
+#' @examplesIf interactive()
+#' x <- ato_individuals_occupation("2023-24", occupation = "economist")
+#' x[, 2:5]
 ato_individuals_occupation <- function(year = "latest", occupation = NULL, sex = c("all", "male", "female")) {
   if (is.character(sex)) sex <- tolower(sex)
   sex <- check_choice(sex, c("all", "male", "female"), "sex")

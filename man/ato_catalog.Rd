@@ -29,12 +29,10 @@ file's own name), \code{modified} and \code{url}. Times are in UTC.
 Finds the names that \code{\link[=ato_download]{ato_download()}} needs.
 }
 \examples{
-\donttest{
-op <- options(ato.cache_dir = tempdir())
-try(ato_catalog("superannuation")[, c("id", "title")])
-try(head(ato_catalog(dataset = "taxation-statistics-2023-24")[, c("name", "file")]))
-options(op)
-}
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+ato_catalog("superannuation")[, c("id", "title")]
+head(ato_catalog(dataset = "taxation-statistics-2023-24")[, c("name", "file")])
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 Other downloads:

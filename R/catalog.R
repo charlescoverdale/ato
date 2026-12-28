@@ -115,13 +115,9 @@ dataset_file <- function(file, what, is_right = is_workbook) {
 #'   Internet Archive, but the list of datasets cannot.
 #' @family downloads
 #' @export
-#' @examples
-#' \donttest{
-#' op <- options(ato.cache_dir = tempdir())
-#' try(ato_catalog("superannuation")[, c("id", "title")])
-#' try(head(ato_catalog(dataset = "taxation-statistics-2023-24")[, c("name", "file")]))
-#' options(op)
-#' }
+#' @examplesIf interactive()
+#' ato_catalog("superannuation")[, c("id", "title")]
+#' head(ato_catalog(dataset = "taxation-statistics-2023-24")[, c("name", "file")])
 ato_catalog <- function(q = NULL, dataset = NULL) {
   if (!is.null(dataset)) {
     if (!is.null(q)) cli::cli_abort("Give {.arg q} or {.arg dataset}, not both.", call = NULL)
@@ -187,16 +183,10 @@ ato_catalog <- function(q = NULL, dataset = NULL) {
 #' @source [data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice).
 #' @family downloads
 #' @export
-#' @examples
-#' \donttest{
-#' op <- options(ato.cache_dir = tempdir())
-#' try({
-#'   # How many self-managed superannuation funds lodged a return?
-#'   funds <- ato_download("taxation-statistics-2023-24", "fund02", sheet = "2A")
-#'   tail(funds[funds$item == "Self managed super funds", c("year", "value")])
-#' })
-#' options(op)
-#' }
+#' @examplesIf interactive()
+#' # How many self-managed superannuation funds lodged a return?
+#' funds <- ato_download("taxation-statistics-2023-24", "fund02", sheet = "2A")
+#' tail(funds[funds$item == "Self managed super funds", c("year", "value")])
 ato_download <- function(id, pattern = NULL, parse = c("auto", "raw", "none"), sheet = NULL) {
   id <- check_dataset(id, "id")
   parse <- check_choice(parse, c("auto", "raw", "none"), "parse")

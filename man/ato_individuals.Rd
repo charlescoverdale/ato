@@ -59,14 +59,10 @@ Averages and medians are in Table 1B, which
 reads.
 }
 \examples{
-\donttest{
-op <- options(ato.cache_dir = tempdir())
-try({
-  x <- ato_individuals("2023-24")
-  x[x$item == "Net tax", ]
-})
-options(op)
-}
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+x <- ato_individuals("2023-24")
+x[x$item == "Net tax", ]
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 Other individuals:

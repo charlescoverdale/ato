@@ -52,14 +52,10 @@ For an average, divide an amount by its count: \code{salary_or_wages / salary_or
 lodged.
 }
 \examples{
-\donttest{
-op <- options(ato.cache_dir = tempdir())
-try({
-  x <- ato_individuals_postcode("2023-24", state = "ACT")
-  x[1:5, c("postcode", "individuals_no", "taxable_income_or_loss")]
-})
-options(op)
-}
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+x <- ato_individuals_postcode("2023-24", state = "ACT")
+x[1:5, c("postcode", "individuals_no", "taxable_income_or_loss")]
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 Other individuals:

@@ -67,14 +67,10 @@ by the name of its file. A release that does not have a table gives an error.
 Size is the ATO's grouping by total business income.
 }
 \examples{
-\donttest{
-op <- options(ato.cache_dir = tempdir())
-try({
-  mining <- ato_companies("2023-24", industry = "mining")
-  mining[, c("fine_industry", "companies_no", "total_income", "net_tax")]
-})
-options(op)
-}
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+mining <- ato_companies("2023-24", industry = "mining")
+mining[, c("fine_industry", "companies_no", "total_income", "net_tax")]
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 Other companies:

@@ -46,14 +46,10 @@ under \code{"0000 Occupation blank"} (\code{"* Blank"} up to 2015-16). The rows 
 the ATO's total, except that in 2011-12 the ATO rounded the numbers of people.
 }
 \examples{
-\donttest{
-op <- options(ato.cache_dir = tempdir())
-try({
-  x <- ato_individuals_occupation("2023-24", occupation = "economist")
-  x[, 2:5]
-})
-options(op)
-}
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+x <- ato_individuals_occupation("2023-24", occupation = "economist")
+x[, 2:5]
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 Other individuals:

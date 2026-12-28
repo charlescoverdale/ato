@@ -48,16 +48,12 @@ goes by the entity that lodges a return, which for a consolidated group is
 its head company, and takes no account of groups beyond that.
 }
 \examples{
-\donttest{
-op <- options(ato.cache_dir = tempdir())
-try({
-  x <- ato_top_taxpayers("2023-24")
-  head(x[order(-x$tax_payable), c("name", "total_income", "tax_payable")])
-  # The share of large companies with no tax to pay
-  mean(is.na(x$tax_payable))
-})
-options(op)
-}
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+x <- ato_top_taxpayers("2023-24")
+head(x[order(-x$tax_payable), c("name", "total_income", "tax_payable")])
+# The share of large companies with no tax to pay
+mean(is.na(x$tax_payable))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 Other companies:
