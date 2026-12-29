@@ -8,8 +8,10 @@ output:
 <!-- README.md is made from README.Rmd by vignettes/precompute.R. Edit README.Rmd. -->
 
 ```{r, include = FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, fig.path = "man/figures/README-",
-                      dev.args = list(type = "cairo"))
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, fig.path = "man/figures/README-")
+# The style of the charts. Their code is in the chunks with echo = FALSE
+source(".github/chart-style.R")
+knitr::opts_chunk$set(dev = "ragg_png", dpi = 200, fig.width = 8, fig.height = 4.6)
 options(width = 95)
 library(ato)
 fmt <- function(x, d = 0) formatC(x, format = "f", digits = d, big.mark = ",")
@@ -18,10 +20,8 @@ fmt <- function(x, d = 0) formatC(x, format = "f", digits = d, big.mark = ",")
 # ato
 
 <!-- badges: start -->
-[![CRAN status](https://www.r-pkg.org/badges/version/ato)](https://CRAN.R-project.org/package=ato) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/ato)](https://CRAN.R-project.org/package=ato) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/ato)](https://CRAN.R-project.org/package=ato) [![R-CMD-check](https://github.com/charlescoverdale/ato/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/charlescoverdale/ato/actions/workflows/R-CMD-check.yaml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/license/MIT)
+[![CRAN status](https://www.r-pkg.org/badges/version/ato)](https://CRAN.R-project.org/package=ato) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/ato)](https://CRAN.R-project.org/package=ato) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/ato)](https://CRAN.R-project.org/package=ato) [![R-CMD-check](https://github.com/charlescoverdale/ato/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/charlescoverdale/ato/actions/workflows/R-CMD-check.yaml) [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/license/MIT)
 <!-- badges: end -->
-
-Read the Australian Taxation Office's statistics on people and companies into R.
 
 ```{r, include = FALSE}
 headline <- ato_individuals("2023-24")
@@ -42,18 +42,18 @@ right <- sum(ato_companies("2013-14")$net_tax)
 stopifnot(as_published / right > 2.9)
 ```
 
-## The ATO counts 16 million tax returns, then renumbers the tables
+**This package is experimental.** It reads files whose addresses and layouts change, so a function can stop working until the package is updated.
 
-Every year the Australian Taxation Office (ATO) adds up the tax returns of `r fmt(people / 1e6, 1)` million people and `r fmt(sum(firms$companies_no) / 1e6, 1)` million companies, and publishes the result. You can look up the average income in your postcode, what surgeons earn, how much tax mining pays, and the tax bill of every large company by name. All of it is free.
+Read the Australian Taxation Office's statistics on people and companies into R.
 
-The catch is that each year is a new set of about a hundred workbooks on [data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice), and they do not stay still:
+## About the data
 
-- **The addresses change.** They contain random codes, so last year's link does not lead to this year's file
-- **The numbers of the tables change.** Occupations were Table 13 of the Individuals tables up to 2012-13 and have been Table 14 since. Table 5 of the Companies tables held financial ratios in 2015-16 and has industries by year now
-- **The headings change.** They pick up footnote numbers, new wording and the odd spelling mistake
-- **Some tables count things three times.** Older ones have rows of totals among the industries. Add up the company tax in the 2013-14 table and you get AUD `r fmt(as_published / 1e9, 1)` billion. Companies paid AUD `r fmt(right / 1e9, 1)` billion
+Every year the Australian Taxation Office (ATO) publishes statistics from the tax returns of about `r fmt(people / 1e6, 1)` million people and `r fmt(sum(firms$companies_no) / 1e6, 1)` million companies. They show income and tax by postcode, occupation and industry, and the tax paid by each large company. They are free, and come as about a hundred workbooks a year on [data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice).
 
-`ato` finds the right file by what it holds, reads the right sheet, leaves out the totals, and gives you a data frame with the same names every year.
+`ato` finds the right workbook, reads the right sheet, and returns a data frame with the same column names for every year. It handles these steps:
+
+- The addresses of the files, the numbers of the tables and the headings change between years
+- Some older tables have rows of totals among the industries. The package leaves them out, so that adding up a column gives the right answer
 
 ## How is this different from what already exists?
 
@@ -95,7 +95,7 @@ Who pays tax in Australia? Each example adds a piece to the answer.
 
 `ato_individuals()` has the headline figures. With `history = TRUE` it gives every year since 1978-79. `ato_deflate()` takes out inflation and `ato_per_capita()` divides by the population. Their tables start in 1994-95.
 
-```{r per-head, fig.width = 8, fig.height = 4, dpi = 150, fig.cap = "", fig.alt = "Line chart of the net income tax of people in Australia for each resident, in 2023-24 prices, from 1994-95 to 2023-24."}
+```{r}
 library(ato)
 
 x <- ato_individuals("2023-24", history = TRUE)
@@ -104,12 +104,27 @@ tax$real <- ato_deflate(tax$value, tax$year, base = "2023-24")
 tax$per_head <- ato_per_capita(tax$real, tax$year)
 
 start <- as.integer(substr(tax$year, 1, 4))
-par(mar = c(2.5, 4.5, 2.5, 1), las = 1, bty = "l")
-plot(start, tax$per_head / 1000, type = "l", lwd = 2, col = "#1f4e79", ylim = c(0, 14), yaxs = "i",
-     xlab = "", ylab = "AUD thousand", xaxt = "n")
-axis(1, start[start %% 5 == 3], tax$year[start %% 5 == 3])
-title("Net income tax for each resident, in 2023-24 prices", adj = 0, font.main = 1)
 ```
+
+```{r per-head, echo = FALSE, fig.cap = "", fig.alt = "Line chart of the net income tax of people in Australia for each resident, in 2023-24 prices, from 1994-95 to 2023-24."}
+local({
+  d <- data.frame(start = start, aud = tax$per_head / 1000)
+  ends <- d[c(1, nrow(d)), ]
+  ggplot(d, aes(start, aud)) +
+    geom_hline(yintercept = 0, colour = ink, linewidth = 0.4) +
+    geom_line(colour = blue, linewidth = 1.2) +
+    geom_point(data = ends, colour = blue, size = 2.6) +
+    tag(ends$start, ends$aud + c(-0.9, 0.85), paste("AUD", format(round(1000 * ends$aud, -1), big.mark = ",")), blue, hjust = c(0.1, 0.9)) +
+    scale_y_continuous(breaks = seq(0, 12, 3), limits = c(0, 14), expand = c(0, 0)) +
+    scale_x_continuous(breaks = start[start %% 5 == 3], labels = tax$year[start %% 5 == 3]) +
+    words("Income tax for each Australian has almost doubled since 1994-95",
+          "Net tax of individuals for each resident, AUD thousand, in 2023-24 prices",
+          "Australian Taxation Office, Taxation Statistics 2023-24") +
+    theme_readme(right = 24)
+})
+```
+
+<sub>The code for the charts on this page is in [README.Rmd](https://github.com/charlescoverdale/ato/blob/main/README.Rmd).</sub>
 
 ```{r, include = FALSE}
 stopifnot(!anyDuplicated(tax$year), nrow(tax) == 30, !anyNA(tax$per_head), max(tax$per_head) < 14000)
@@ -180,16 +195,26 @@ Among people with tax to pay, the top 1 per cent had `r fmt(100 * share[1])` per
 
 ### 5. And companies?
 
-```{r industries, fig.width = 8, fig.height = 4, dpi = 150, fig.cap = "", fig.alt = "Bar chart of the net tax of companies in 2023-24 for the six industries that paid most."}
+```{r}
 firms <- ato_companies("2023-24")
 tax <- aggregate(net_tax ~ broad_industry, firms, sum)
 tax <- tax[order(tax$net_tax), ]
 most <- tail(tax, 6)
+```
 
-par(mar = c(4, 20, 2.5, 1.5), las = 1)
-barplot(most$net_tax / 1e9, names.arg = sub("^[A-Z]\\. ", "", most$broad_industry), horiz = TRUE,
-        border = NA, col = "#1f4e79", xlim = c(0, 60), xlab = "AUD billion")
-title("Net tax of companies by industry, 2023-24", adj = 0, font.main = 1)
+```{r industries, echo = FALSE, fig.cap = "", fig.alt = "Bar chart of the net tax of companies in 2023-24 for the six industries that paid most."}
+local({
+  bars <- data.frame(industry = factor(sub("^[A-Z]\\. ", "", most$broad_industry), sub("^[A-Z]\\. ", "", most$broad_industry)), bn = most$net_tax / 1e9)
+  ggplot(bars, aes(bn, industry, fill = as.integer(industry) > 4)) +
+    geom_col(width = 0.7) +
+    geom_text(aes(label = sprintf("%.1f", bn)), hjust = -0.25, family = face, fontface = "bold", colour = ink, size = 4.1) +
+    scale_fill_manual(values = c(`FALSE` = "#9db8d2", `TRUE` = blue)) +
+    scale_x_continuous(limits = c(0, max(bars$bn) * 1.12), expand = c(0, 0)) +
+    words(sprintf("Mining and finance pay %.0f%% of Australia's company tax", 100 * sum(tail(bars$bn, 2)) / (sum(tax$net_tax) / 1e9)),
+          "Net tax of companies, AUD billion, 2023-24. The six industries that paid the most",
+          "Australian Taxation Office, Taxation Statistics 2023-24") +
+    theme_readme("none") + theme(axis.text.x = element_blank(), axis.text.y = element_text(colour = ink, size = 12))
+})
 ```
 
 ```{r, include = FALSE}

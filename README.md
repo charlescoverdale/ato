@@ -5,25 +5,23 @@
 # ato
 
 <!-- badges: start -->
-[![CRAN status](https://www.r-pkg.org/badges/version/ato)](https://CRAN.R-project.org/package=ato) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/ato)](https://CRAN.R-project.org/package=ato) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/ato)](https://CRAN.R-project.org/package=ato) [![R-CMD-check](https://github.com/charlescoverdale/ato/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/charlescoverdale/ato/actions/workflows/R-CMD-check.yaml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/license/MIT)
+[![CRAN status](https://www.r-pkg.org/badges/version/ato)](https://CRAN.R-project.org/package=ato) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/ato)](https://CRAN.R-project.org/package=ato) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/ato)](https://CRAN.R-project.org/package=ato) [![R-CMD-check](https://github.com/charlescoverdale/ato/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/charlescoverdale/ato/actions/workflows/R-CMD-check.yaml) [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/license/MIT)
 <!-- badges: end -->
+
+
+
+**This package is experimental.** It reads files whose addresses and layouts change, so a function can stop working until the package is updated.
 
 Read the Australian Taxation Office's statistics on people and companies into R.
 
+## About the data
 
+Every year the Australian Taxation Office (ATO) publishes statistics from the tax returns of about 16.6 million people and 1.3 million companies. They show income and tax by postcode, occupation and industry, and the tax paid by each large company. They are free, and come as about a hundred workbooks a year on [data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice).
 
-## The ATO counts 16 million tax returns, then renumbers the tables
+`ato` finds the right workbook, reads the right sheet, and returns a data frame with the same column names for every year. It handles these steps:
 
-Every year the Australian Taxation Office (ATO) adds up the tax returns of 16.6 million people and 1.3 million companies, and publishes the result. You can look up the average income in your postcode, what surgeons earn, how much tax mining pays, and the tax bill of every large company by name. All of it is free.
-
-The catch is that each year is a new set of about a hundred workbooks on [data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice), and they do not stay still:
-
-- **The addresses change.** They contain random codes, so last year's link does not lead to this year's file
-- **The numbers of the tables change.** Occupations were Table 13 of the Individuals tables up to 2012-13 and have been Table 14 since. Table 5 of the Companies tables held financial ratios in 2015-16 and has industries by year now
-- **The headings change.** They pick up footnote numbers, new wording and the odd spelling mistake
-- **Some tables count things three times.** Older ones have rows of totals among the industries. Add up the company tax in the 2013-14 table and you get AUD 200.7 billion. Companies paid AUD 66.9 billion
-
-`ato` finds the right file by what it holds, reads the right sheet, leaves out the totals, and gives you a data frame with the same names every year.
+- The addresses of the files, the numbers of the tables and the headings change between years
+- Some older tables have rows of totals among the industries. The package leaves them out, so that adding up a column gives the right answer
 
 ## How is this different from what already exists?
 
@@ -76,14 +74,11 @@ tax$real <- ato_deflate(tax$value, tax$year, base = "2023-24")
 tax$per_head <- ato_per_capita(tax$real, tax$year)
 
 start <- as.integer(substr(tax$year, 1, 4))
-par(mar = c(2.5, 4.5, 2.5, 1), las = 1, bty = "l")
-plot(start, tax$per_head / 1000, type = "l", lwd = 2, col = "#1f4e79", ylim = c(0, 14), yaxs = "i",
-     xlab = "", ylab = "AUD thousand", xaxt = "n")
-axis(1, start[start %% 5 == 3], tax$year[start %% 5 == 3])
-title("Net income tax for each resident, in 2023-24 prices", adj = 0, font.main = 1)
 ```
 
 <img src="man/figures/README-per-head-1.png" alt="Line chart of the net income tax of people in Australia for each resident, in 2023-24 prices, from 1994-95 to 2023-24."  />
+
+<sub>The code for the charts on this page is in [README.Rmd](https://github.com/charlescoverdale/ato/blob/main/README.Rmd).</sub>
 
 
 
@@ -129,6 +124,8 @@ head(jobs[order(-jobs$mean_income), ], 5)
 #> 120                 2534 Psychiatrist           3335      305282
 ```
 
+
+
 This is income of every kind, not only pay: salaries were 43 per cent of the total for surgeons. People write their occupation in the return themselves. `ato_individuals_occupation("2023-24", "nurse", sex = "female")` narrows the table down.
 
 ### 4. How much of the tax comes from the top 1 per cent?
@@ -158,11 +155,6 @@ firms <- ato_companies("2023-24")
 tax <- aggregate(net_tax ~ broad_industry, firms, sum)
 tax <- tax[order(tax$net_tax), ]
 most <- tail(tax, 6)
-
-par(mar = c(4, 20, 2.5, 1.5), las = 1)
-barplot(most$net_tax / 1e9, names.arg = sub("^[A-Z]\\. ", "", most$broad_industry), horiz = TRUE,
-        border = NA, col = "#1f4e79", xlim = c(0, 60), xlab = "AUD billion")
-title("Net tax of companies by industry, 2023-24", adj = 0, font.main = 1)
 ```
 
 <img src="man/figures/README-industries-1.png" alt="Bar chart of the net tax of companies in 2023-24 for the six industries that paid most."  />
