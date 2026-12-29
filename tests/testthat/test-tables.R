@@ -60,6 +60,25 @@ test_that("postcodes keep their zeros, and the two tables of them agree", {
   expect_equal(quiet(ato_individuals_postcode("2011-12", postcode = "0800"))$state, "NT")
 })
 
+test_that("sheets are found where the ATO names them in words", {
+  # Only the workbook for 2012-13 does.
+  local_ato_files()
+  x <- quiet(ato_individuals_postcode("2012-13", postcode = "0800"))
+  expect_equal(x$individuals_no, 4785)
+  expect_equal(x$net_tax, 59605022)
+  parts <- quiet(ato_individuals_postcode("2012-13", postcode = "0800", detail = TRUE))
+  expect_equal(sort(parts$taxable_status), c("Non-taxable", "Taxable"))
+  # The ATO rounded the counts in this release to the nearest 5.
+  expect_equal(sum(parts$individuals_no), x$individuals_no, tolerance = 0.002)
+  expect_equal(sum(parts$net_tax), x$net_tax, tolerance = 1e-6)
+})
+
+test_that("a second table under an unknown name is not said to be missing", {
+  local_ato_files()
+  local_mocked_bindings(pick_sheet = function(...) NA_character_)
+  expect_error(quiet(ato_individuals_postcode("2023-24")), "sheets whose names this package does not know", class = "ato_layout")
+})
+
 test_that("people abroad are counted once", {
   # The ATO's sheet for 2014-15 has them twice, as "NA" and by name.
   local_ato_files()

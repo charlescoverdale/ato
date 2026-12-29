@@ -63,8 +63,8 @@ STATES <- c("ACT" = "australian capital territory", "NSW" = "new south wales", "
 #' number and total amount for every kind of income, deduction, offset and tax
 #' (Taxation Statistics, Individuals Table 6B).
 #'
-#' The rows add up to the ATO's total for all people (in 2011-12 the ATO rounded
-#' the numbers of people to the nearest 5). Postcodes with few people have no row
+#' The rows add up to the ATO's total for all people (in 2011-12 and 2012-13 the
+#' ATO rounded the numbers of people to the nearest 5). Postcodes with few people have no row
 #' of their own: the ATO adds them up in rows such as `"NSW other"`. People with
 #' an address abroad or none are in rows such as `"Overseas"`.
 #'
@@ -139,7 +139,8 @@ ato_individuals_postcode <- function(year = "latest", state = NULL, postcode = N
 #' Australian Bureau of Statistics, with four-digit codes. The occupation is
 #' what people enter in their return. Many leave it blank, and they are counted
 #' under `"0000 Occupation blank"` (`"* Blank"` up to 2015-16). The rows add up to
-#' the ATO's total, except that in 2011-12 the ATO rounded the numbers of people.
+#' the ATO's total, except that in 2011-12 and 2012-13 the ATO rounded the numbers of
+#' people.
 #' The ATO counts a person whose sex it does not know as male.
 #'
 #' @param year Income year, such as `"2023-24"`, or `"latest"`. The first is

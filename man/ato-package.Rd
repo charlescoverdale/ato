@@ -42,8 +42,8 @@ figures for 2021-22 than the release for 2021-22 does.
 Each file is downloaded once and saved. In every session the package asks
 data.gov.au whether the ATO has changed the file since, and if so
 downloads it again. If data.gov.au does not answer, you get the saved
-copy, or else the Internet Archive's copy, with a warning that gives its
-date. If there is neither, you get an error.
+copy, or else the Internet Archive's newest good copy, with a warning that
+gives its date. If there is neither, you get an error.
 
 Files are saved in \code{tools::R_user_dir("ato", "cache")}. For another folder
 use \code{options(ato.cache_dir = "data/ato")}. \code{\link[=ato_clear_cache]{ato_clear_cache()}} deletes them.

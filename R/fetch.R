@@ -44,7 +44,7 @@ get_file <- function(url, what, is_right, stale = FALSE, archived = url) {
   }
   second <- "The Internet Archive cannot stand in for this."
   if (!is.null(archived)) {
-    copy <- request(paste0(ARCHIVE, "/web/", format(Sys.Date(), "%Y%m%d"), "id_/", archived), is_right)
+    copy <- archived_copy(archived, is_right)
     if (copy$status == "ok") {
       # The address that the Archive answers from has the time of its copy. The
       # saved file gets that time, so that a newer one replaces it.
@@ -56,10 +56,33 @@ get_file <- function(url, what, is_right, stale = FALSE, archived = url) {
                       "x" = "{got$reason}"), class = "ato_old_copy")
       return(path)
     }
-    second <- if (copy$status == "missing") "The Internet Archive has no copy of it." else copy$reason
+    second <- if (copy$status == "missing") "The Internet Archive has no good copy of it." else copy$reason
   }
   cli::cli_abort(c("Could not get {what}.", "x" = "{got$reason}", "x" = "{second}", "i" = "Please try again later."),
                  class = c("ato_unavailable", "ato_download_error"), call = NULL)
+}
+
+# The newest good copy in the Internet Archive. Its copy nearest to today comes
+# first. That can be an error page, because data.gov.au has at times turned the
+# Archive away, so the Archive's index is then asked for the newest copies that
+# are not errors.
+archived_copy <- function(url, is_right) {
+  copy_of <- function(time) request(paste0(ARCHIVE, "/web/", time, "id_/", url), is_right)
+  copy <- copy_of(format(Sys.Date(), "%Y%m%d"))
+  if (copy$status == "ok" || isTRUE(copy$busy)) return(copy)
+  index <- request(paste0(ARCHIVE, "/cdx/search/cdx?url=", utils::URLencode(url, reserved = TRUE),
+                          "&filter=statuscode:200&fl=timestamp&limit=-3"), function(path) file_kind(path) == "text")
+  if (isTRUE(index$busy)) return(index)
+  times <- character()
+  if (index$status == "ok") {
+    times <- grep("^[0-9]{14}$", trimws(readLines(index$file, warn = FALSE)), value = TRUE)
+    unlink(index$file)
+  }
+  for (time in sort(times, decreasing = TRUE)) {
+    copy <- copy_of(time)
+    if (copy$status == "ok" || isTRUE(copy$busy)) return(copy)
+  }
+  list(status = "missing")
 }
 
 day <- function(time) trimws(format(time, "%e %B %Y"))
@@ -78,14 +101,15 @@ keep <- function(file, path) {
 #   "ok"       the reply is in `file`, and came from `url`
 #   "missing"  there is nothing at this address
 #   "failed"   no connection, an error, or something else than expected
-# `reason` says why. A site that is down is not asked again for five minutes.
+# `reason` says why, and `busy` is TRUE if asking for something else would not
+# help. A site that is down is not asked again for five minutes.
 request <- function(url, is_right) {
   host <- sub("^https?://([^/]+).*$", "\\1", url)
   known <- .ato_env$down[[host]]
-  if (!is.null(known) && Sys.time() < known$until) return(list(status = "failed", reason = known$reason))
-  failed <- function(reason, down = FALSE) {
+  if (!is.null(known) && Sys.time() < known$until) return(list(status = "failed", reason = known$reason, busy = TRUE))
+  failed <- function(reason, down = FALSE, busy = down) {
     if (down) .ato_env$down[[host]] <- list(until = Sys.time() + 300, reason = reason)
-    list(status = "failed", reason = reason)
+    list(status = "failed", reason = reason, busy = busy)
   }
 
   req <- httr2::request(url)
@@ -98,6 +122,9 @@ request <- function(url, is_right) {
   req <- httr2::req_throttle(req, capacity = if (slow) 1 else 5, fill_time_s = 10, realm = host)
   req <- httr2::req_retry(
     req, max_tries = 3L, max_seconds = 60, retry_on_failure = TRUE,
+    # The Internet Archive asks for few requests. The limit above does not
+    # count repeats.
+    backoff = if (slow) function(i) 10,
     # httr2 sleeps for as long as the server asks, whatever `max_seconds` says.
     # Report a long wait and let the user choose.
     is_transient = function(resp) {
@@ -114,7 +141,7 @@ request <- function(url, is_right) {
   }
   code <- httr2::resp_status(resp)
   if (code %in% c(404L, 410L)) return(list(status = "missing", reason = paste0("There is nothing at ", url)))
-  if (code >= 400L) return(failed(sprintf("%s answered with an error (HTTP %d).", host, code), down = code >= 500L))
+  if (code >= 400L) return(failed(sprintf("%s answered with an error (HTTP %d).", host, code), down = code >= 500L, busy = code >= 500L || code == 429L))
   if (!httr2::resp_has_body(resp)) return(failed(paste(host, "sent an empty reply.")))
 
   body <- httr2::resp_body_raw(resp)
@@ -125,7 +152,8 @@ request <- function(url, is_right) {
   if (!is_right(file)) {
     kind <- file_kind(file)
     unlink(file)
-    if (kind == "page") return(failed(paste(host, "sent a web page that is not what was asked for."), down = TRUE))
+    # From the Archive, that is an old page of the site and not its own.
+    if (kind == "page") return(failed(paste(host, "sent a web page that is not what was asked for."), down = !slow))
     return(failed(paste(host, "sent a file that is damaged or not what was asked for.")))
   }
   list(status = "ok", file = file, url = httr2::resp_url(resp))

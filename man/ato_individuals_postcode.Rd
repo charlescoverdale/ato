@@ -42,8 +42,8 @@ number and total amount for every kind of income, deduction, offset and tax
 (Taxation Statistics, Individuals Table 6B).
 }
 \details{
-The rows add up to the ATO's total for all people (in 2011-12 the ATO rounded
-the numbers of people to the nearest 5). Postcodes with few people have no row
+The rows add up to the ATO's total for all people (in 2011-12 and 2012-13 the
+ATO rounded the numbers of people to the nearest 5). Postcodes with few people have no row
 of their own: the ATO adds them up in rows such as \code{"NSW other"}. People with
 an address abroad or none are in rows such as \code{"Overseas"}.
 

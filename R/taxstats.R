@@ -7,13 +7,17 @@
 # its file's name says it holds, never by its number alone. A test checks each
 # pattern against the file list of every release.
 #   sheet   the letter at the end of the sheet's name, in a file with several
+#   named   what the sheet is called in the one release that has words there
 #   years   TRUE for a table that covers many years
-table_of <- function(pattern, what, sheet = NULL, years = FALSE) list(pattern = pattern, what = what, sheet = sheet, years = years)
+table_of <- function(pattern, what, sheet = NULL, years = FALSE, named = NULL) {
+  list(pattern = pattern, what = what, sheet = sheet, years = years, named = named)
+}
 
 TABLES <- list(
   individuals = table_of("^individual.*(selecteditems|01)byyear$", "individuals: selected items by year", years = TRUE),
-  postcode = table_of("^individual.*taxablestatus.*postcode", "individuals by postcode", "B"),
-  postcode_status = table_of("^individual.*taxablestatus.*postcode", "individuals by postcode and taxable status", "A"),
+  postcode = table_of("^individual.*taxablestatus.*postcode", "individuals by postcode", "B", named = "postcode only"),
+  postcode_status = table_of("^individual.*taxablestatus.*postcode", "individuals by postcode and taxable status", "A",
+                             named = "postcode & taxable status"),
   # 2011-12 only: a file of its own.
   postcode_alone = table_of("^individual06aselecteditemsbystateandpostcode", "individuals by postcode"),
   occupation = table_of("^individual.*occupation.*(gender|sex).*taxableincome", "individuals by occupation, sex and taxable income"),
@@ -104,7 +108,10 @@ taxstats_table <- function(release, table, history = FALSE) {
   if (length(hit) > 1L) stop_layout(what, "more than one file with this table", release$files$file[hit])
   file <- release$files[hit, ]
   path <- dataset_file(file, what)
-  sheet <- pick_sheet(path, spec$sheet)
+  sheet <- pick_sheet(path, spec$sheet, spec$named)
+  # A file with one table does not have a second. With several, it may be there
+  # under a name that this package does not know.
+  if (is.na(sheet) && length(data_sheets(path)) > 1L) stop_layout(what, "sheets whose names this package does not know", data_sheets(path))
   if (is.na(sheet)) none("The {release$year} release has no separate table of {spec$what}.")
 
   cells <- sheet_text(path, sheet)

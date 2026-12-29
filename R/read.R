@@ -42,13 +42,16 @@ data_sheets <- function(path) {
 # The name of the sheet with table `letter`, NA if there is none, or the first
 # table for NULL. A file with two tables has sheets such as "Table 4A" and
 # "Company Table 4B ". The number is not always that of the file (company table
-# 7 of 2015-16 is in sheet 8), so only the letter counts.
-pick_sheet <- function(path, letter = NULL) {
+# 7 of 2015-16 is in sheet 8), so only the letter counts. The postcodes of
+# 2012-13 are in sheets with words and no letter: `named` is the name to look for.
+pick_sheet <- function(path, letter = NULL, named = NULL) {
   data <- data_sheets(path)
   if (is.null(letter)) return(data[1L])
   sheets <- readxl::excel_sheets(path)
   hit <- grep(paste0("[0-9]", letter, "\\s*$"), sheets, ignore.case = TRUE, perl = TRUE)
   if (length(hit) > 0L) return(sheets[hit[1L]])
+  hit <- match(named, tolower(squish(sheets)))
+  if (length(hit) == 1L && !is.na(hit)) return(sheets[hit])
   # Older workbooks have one table, called "table 1" or anything else, where
   # newer ones have 1A and 1B.
   if (letter == "A" && length(data) == 1L) data else NA_character_

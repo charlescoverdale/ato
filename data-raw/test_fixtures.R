@@ -69,6 +69,8 @@ cut_book("taxation-statistics-2013-14", "company4", rows = "Total$", cols = "^Ne
 # The one release with a workbook of its own for postcodes, and the one that has
 # addresses abroad twice.
 cut_book("taxation-statistics-2011-12", "individual06aselected", rows = "^(0800|800)$", cols = "^Net tax", left = 6L)
+# The one whose sheets are named in words.
+cut_book("taxation-statistics-2012-13", "individual06", rows = "^NT$", most = 100L, cols = "^Net tax", left = 6L, top = 6L)
 cut_book("taxation-statistics-2014-15", "individual06.*xlsx", rows = "^(NA|Overseas or unknown)$", cols = "^Net tax", left = 6L, top = 6L)
 # Tables whose headings the ATO has worded in more than one way.
 cut_book("taxation-statistics-2014-15", "company06.*xlsx", left = 7L, top = 8L)

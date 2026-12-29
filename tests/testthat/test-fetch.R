@@ -93,13 +93,44 @@ test_that("with the site down and nothing saved, the Internet Archive's copies a
   expect_error(ato_catalog(), "cannot stand in", class = "ato_unavailable")
 })
 
+test_that("an error page in the Internet Archive does not hide a good copy", {
+  # Its newest copy of the page for 2022-23 is a "403" from data.gov.au.
+  local_empty_cache()
+  times <- "20260419124127\n20260420012500\n20260521205222\n"
+  asked <- character()
+  httr2::local_mocked_responses(function(req) {
+    asked <<- c(asked, req$url)
+    if (!archived(req)) return(httr2::response(503L))
+    if (grepl("/cdx/", req$url)) return(httr2::response(200L, body = charToRaw(times)))
+    if (!grepl("20260521205222", req$url)) return(httr2::response(403L))
+    file_reply(test_path("fixtures", "page.html"), req$url)
+  })
+  expect_warning(x <- ato_catalog(dataset = "taxation-statistics-2023-24"), "copy of 21 May 2026", class = "ato_old_copy")
+  expect_gt(nrow(x), 0L)
+  expect_match(asked[3L], "url=https%3A%2F%2Fdata.gov.au%2F.*filter=statuscode:200")
+  # The newest good one first, and no more than needed.
+  expect_length(asked, 4L)
+
+  # Nothing good there, and an Archive that is itself down.
+  times <- "\n"
+  expect_error(ato_catalog(dataset = "a-set"), "no good copy", class = "ato_unavailable")
+  new_session()
+  asked <- character()
+  httr2::local_mocked_responses(function(req) {
+    asked <<- c(asked, req$url)
+    httr2::response(429L, headers = "Retry-After: 600")
+  })
+  expect_error(ato_catalog(dataset = "a-set"), "web.archive.org answered with an error", class = "ato_unavailable")
+  expect_false(any(grepl("/cdx/", asked)))
+})
+
 test_that("a file that is missing and a site that is down are different errors", {
   local_empty_cache()
   code <- 404L
   httr2::local_mocked_responses(function(req) if (archived(req)) httr2::response(404L) else httr2::response(code))
   expect_error(ato_catalog(dataset = "a-set"), "no dataset \"a-set\"", class = "ato_not_found")
   code <- 503L
-  expect_error(ato_catalog(dataset = "a-set"), "HTTP 503.*Archive has no copy.*try again later", class = "ato_unavailable")
+  expect_error(ato_catalog(dataset = "a-set"), "HTTP 503.*Archive has no good copy.*try again later", class = "ato_unavailable")
   new_session()
   httr2::local_mocked_responses(function(req) stop("Could not resolve host"))
   expect_error(ato_catalog(dataset = "a-set"), "connection to data.gov.au failed", class = "ato_download_error")

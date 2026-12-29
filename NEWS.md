@@ -86,7 +86,7 @@ ATO's own files.
 ## Downloads
 
 * While data.gov.au is down you get your saved copy, or else the Internet Archive's
-  copy, with a warning that gives its date.
+  newest good copy, with a warning that gives its date.
 * A site that does not answer is no longer reported as a file that does not exist.
   The errors have the classes `ato_unavailable` and `ato_not_found`.
 * A web page, an empty reply or a download that was cut short is never saved as
