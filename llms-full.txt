@@ -37,10 +37,8 @@ For the datasets, a data frame with one row for each: `id` (the name to use), `t
 **Example**
 
 ```r
-if (interactive()) withAutoprint({ # examplesIf
 ato_catalog("superannuation")[, c("id", "title")]
 head(ato_catalog(dataset = "taxation-statistics-2023-24")[, c("name", "file")])
-}) # examplesIf
 ```
 
 ---
@@ -114,10 +112,8 @@ A data frame. For most tables there is one row per group, and for each item the 
 **Example**
 
 ```r
-if (interactive()) withAutoprint({ # examplesIf
 mining <- ato_companies("2023-24", industry = "mining")
 mining[, c("fine_industry", "companies_no", "total_income", "net_tax")]
-}) # examplesIf
 ```
 
 ---
@@ -185,11 +181,9 @@ A data frame, or a path for `parse = "none"`.
 **Example**
 
 ```r
-if (interactive()) withAutoprint({ # examplesIf
 # How many self-managed superannuation funds lodged a return?
 funds <- ato_download("taxation-statistics-2023-24", "fund02", sheet = "2A")
 tail(funds[funds$item == "Self managed super funds", c("year", "value")])
-}) # examplesIf
 ```
 
 ---
@@ -225,10 +219,8 @@ A data frame with one row per item, unit and year:
 **Example**
 
 ```r
-if (interactive()) withAutoprint({ # examplesIf
 x <- ato_individuals("2023-24")
 x[x$item == "Net tax", ]
-}) # examplesIf
 ```
 
 ---
@@ -262,10 +254,8 @@ A data frame with one row per occupation, sex and tax bracket: `year`, `occupati
 **Example**
 
 ```r
-if (interactive()) withAutoprint({ # examplesIf
 x <- ato_individuals_occupation("2023-24", occupation = "economist")
 x[, 2:5]
-}) # examplesIf
 ```
 
 ---
@@ -301,10 +291,8 @@ A data frame with one row per postcode: `year`, `state`, `postcode` (text) and, 
 **Example**
 
 ```r
-if (interactive()) withAutoprint({ # examplesIf
 x <- ato_individuals_postcode("2023-24", state = "ACT")
 x[1:5, c("postcode", "individuals_no", "taxable_income_or_loss")]
-}) # examplesIf
 ```
 
 ---
@@ -364,12 +352,10 @@ A data frame with one row per company. For income tax: `name`, `abn` (the Austra
 **Example**
 
 ```r
-if (interactive()) withAutoprint({ # examplesIf
 x <- ato_top_taxpayers("2023-24")
 head(x[order(-x$tax_payable), c("name", "total_income", "tax_payable")])
 # The share of large companies with no tax to pay
 mean(is.na(x$tax_payable))
-}) # examplesIf
 ```
 
 ---
