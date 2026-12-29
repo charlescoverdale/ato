@@ -52,11 +52,11 @@ total amounts in Australian dollars of the year.
 
 ## Details
 
-The rows add up to the ATO's total for all people (in 2011-12 the ATO
-rounded the numbers of people to the nearest 5). Postcodes with few
-people have no row of their own: the ATO adds them up in rows such as
-`"NSW other"`. People with an address abroad or none are in rows such as
-`"Overseas"`.
+The rows add up to the ATO's total for all people (in 2011-12 and
+2012-13 the ATO rounded the numbers of people to the nearest 5).
+Postcodes with few people have no row of their own: the ATO adds them up
+in rows such as `"NSW other"`. People with an address abroad or none are
+in rows such as `"Overseas"`.
 
 For an average, divide an amount by its count:
 `salary_or_wages / salary_or_wages_no` is the average among people with

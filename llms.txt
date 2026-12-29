@@ -137,7 +137,7 @@ The mean taxable income in the first of these is 3.6 times that of the
 whole country, AUD 78,127. A mean is pulled up by a few very high
 incomes.
 
-### 3. Which jobs pay the most?
+### 3. Which jobs have the highest incomes?
 
 ``` r
 
@@ -155,7 +155,9 @@ head(jobs[order(-jobs$mean_income), ], 5)
 #> 120                 2534 Psychiatrist           3335      305282
 ```
 
-People write their occupation in the return themselves.
+This is income of every kind, not only pay: salaries were 43 per cent of
+the total for surgeons. People write their occupation in the return
+themselves.
 `ato_individuals_occupation("2023-24", "nurse", sex = "female")` narrows
 the table down.
 
@@ -263,8 +265,10 @@ earlier years.
 ### Good to know
 
 - **Years.** Tables start with 2011-12, the first release with a file
-  for each table. `"2023-24"` is July 2023 to June 2024. The report on
-  large companies starts with 2013-14
+  for each table. `"2023-24"` is July 2023 to June 2024. As a number, a
+  year is the one it starts in: `2023` is 2023-24. (In the
+  [cer](https://github.com/charlescoverdale/cer) package it is the one
+  it ends in.) The report on large companies starts with 2013-14
 - **Late returns.** A release counts the returns that came in over about
   16 months. The next two releases add later ones, so the last two years
   are always a little low
@@ -276,8 +280,9 @@ earlier years.
   changes it. They are in `tools::R_user_dir("ato", "cache")`, and
   `options(ato.cache_dir = "path")` saves them elsewhere
 - **When data.gov.au is down.** You get your saved copy, or else the
-  Internet Archive’s, with a warning that gives its date. This happened
-  in late December 2026
+  Internet Archive’s newest good one, with a warning that gives its
+  date. The Archive does not have every file. This happened in late
+  December 2026
 
 [Several years at
 once](https://charlescoverdale.github.io/ato/articles/several-years.html)

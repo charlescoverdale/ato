@@ -147,7 +147,7 @@
 <p>The mean taxable income in the first of these is 3.6 times that of the whole country, AUD 78,127. A mean is pulled up by a few very high incomes.</p>
 </div>
 <div class="section level3">
-<h3 id="id_3-which-jobs-pay-the-most">3. Which jobs pay the most?<a class="anchor" aria-label="anchor" href="#id_3-which-jobs-pay-the-most"></a>
+<h3 id="id_3-which-jobs-have-the-highest-incomes">3. Which jobs have the highest incomes?<a class="anchor" aria-label="anchor" href="#id_3-which-jobs-have-the-highest-incomes"></a>
 </h3>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">jobs</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ato_individuals_occupation.html">ato_individuals_occupation</a></span><span class="op">(</span><span class="st">"2023-24"</span><span class="op">)</span></span>
@@ -162,7 +162,7 @@
 <span><span class="co">#&gt; 119 2533 Internal medicine specialist          10896      362120</span></span>
 <span><span class="co">#&gt; 52              2222 Financial dealer           5148      347375</span></span>
 <span><span class="co">#&gt; 120                 2534 Psychiatrist           3335      305282</span></span></code></pre></div>
-<p>People write their occupation in the return themselves. <code>ato_individuals_occupation("2023-24", "nurse", sex = "female")</code> narrows the table down.</p>
+<p>This is income of every kind, not only pay: salaries were 43 per cent of the total for surgeons. People write their occupation in the return themselves. <code>ato_individuals_occupation("2023-24", "nurse", sex = "female")</code> narrows the table down.</p>
 </div>
 <div class="section level3">
 <h3 id="id_4-how-much-of-the-tax-comes-from-the-top-1-per-cent">4. How much of the tax comes from the top 1 per cent?<a class="anchor" aria-label="anchor" href="#id_4-how-much-of-the-tax-comes-from-the-top-1-per-cent"></a>
@@ -331,7 +331,7 @@
 </h3>
 <ul>
 <li>
-<strong>Years.</strong> Tables start with 2011-12, the first release with a file for each table. <code>"2023-24"</code> is July 2023 to June 2024. The report on large companies starts with 2013-14</li>
+<strong>Years.</strong> Tables start with 2011-12, the first release with a file for each table. <code>"2023-24"</code> is July 2023 to June 2024. As a number, a year is the one it starts in: <code>2023</code> is 2023-24. (In the <a href="https://github.com/charlescoverdale/cer" class="external-link">cer</a> package it is the one it ends in.) The report on large companies starts with 2013-14</li>
 <li>
 <strong>Late returns.</strong> A release counts the returns that came in over about 16 months. The next two releases add later ones, so the last two years are always a little low</li>
 <li>
@@ -342,7 +342,7 @@
 <li>
 <strong>Saved files.</strong> Each file is downloaded once, and again if the ATO changes it. They are in <code>tools::R_user_dir("ato", "cache")</code>, and <code>options(ato.cache_dir = "path")</code> saves them elsewhere</li>
 <li>
-<strong>When data.gov.au is down.</strong> You get your saved copy, or else the Internet Archive’s, with a warning that gives its date. This happened in late December 2026</li>
+<strong>When data.gov.au is down.</strong> You get your saved copy, or else the Internet Archive’s newest good one, with a warning that gives its date. The Archive does not have every file. This happened in late December 2026</li>
 </ul>
 <p><a href="https://charlescoverdale.github.io/ato/articles/several-years.html">Several years at once</a> is a short guide to comparing years.</p>
 </div>

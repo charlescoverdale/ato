@@ -48,8 +48,8 @@ data.gov.au into data frames.
 Each file is downloaded once and saved. In every session the package
 asks data.gov.au whether the ATO has changed the file since, and if so
 downloads it again. If data.gov.au does not answer, you get the saved
-copy, or else the Internet Archive's copy, with a warning that gives its
-date. If there is neither, you get an error.
+copy, or else the Internet Archive's newest good copy, with a warning
+that gives its date. If there is neither, you get an error.
 
 Files are saved in `tools::R_user_dir("ato", "cache")`. For another
 folder use `options(ato.cache_dir = "data/ato")`.
