@@ -42,7 +42,9 @@ x <- readxl::read_excel("postcodes.xlsx", sheet = 3, skip = 1)
 x <- ato_individuals_postcode("2023-24")
 ```
 
-Hugh Parsonage's packages do a different job. [grattan](https://CRAN.R-project.org/package=grattan) calculates income tax and works out what a change in policy would cost. [taxstats](https://github.com/HughParsonage/taxstats) has the ATO's samples of single tax returns, and was last updated in 2019. Use those to model a policy, and `ato` for the published totals. [publicdataau](https://CRAN.R-project.org/package=publicdataau) is general: it finds and downloads the Australian government data that publicdata.au republishes.
+Other packages cover other parts of this. [grattan](https://CRAN.R-project.org/package=grattan) by Hugh Parsonage calculates income tax and works out what a change in policy would cost. His [taxstats](https://github.com/HughParsonage/taxstats) has the ATO's samples of single tax returns, and was last updated in 2019. [publicdataau](https://CRAN.R-project.org/package=publicdataau) finds and downloads the Australian government data that publicdata.au republishes.
+
+We built `ato` for the published totals. You name a table and a year, and get a data frame with the same column names every time. It can also take out inflation and divide by the population, so that you can compare years.
 
 ## Installation
 
