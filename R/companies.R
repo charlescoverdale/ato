@@ -9,7 +9,8 @@
 #'     releases have few items, and net tax is in it from 2018-19.}
 #'   \item{`"snapshot"`}{All items for all companies.}
 #'   \item{`"industry_by_year"`}{A few main items by industry group, for every
-#'     year from 2009-10. In releases from 2017-18.}
+#'     year from 2009-10. In releases from 2017-18, and with net tax from
+#'     2022-23.}
 #'   \item{`"net_tax"`}{All items, by type of company and range of net tax.}
 #'   \item{`"entity_type"`}{All items, by type of company (private, public,
 #'     strata title, other), taxable status and range of taxable income.}
@@ -24,7 +25,8 @@
 #'
 #' The ATO renumbers these tables from year to year, so the package finds each
 #' by the name of its file. A release that does not have a table gives an error.
-#' Size is the ATO's grouping by total business income.
+#' Size is the ATO's grouping by total income: micro companies have under AUD 2
+#' million, and very large ones AUD 250 million or more.
 #'
 #' @param year Income year, such as `"2023-24"`, or `"latest"`. The first is
 #'   `"2011-12"`. A number is the year it starts in. Give several to put the

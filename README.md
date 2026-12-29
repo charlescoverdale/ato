@@ -87,7 +87,7 @@ title("Net income tax for each resident, in 2023-24 prices", adj = 0, font.main 
 
 
 
-After inflation, income tax comes to AUD 12,117 for each resident in 2023-24, against AUD 6,109 in 1994-95. Everybody counts as a resident here, children too.
+After inflation, income tax comes to AUD 12,117 for each resident in 2023-24, against AUD 6,109 in 1994-95. That includes the Medicare levy. Everybody counts as a resident here, children too.
 
 ### 2. Which postcodes have the highest incomes?
 
@@ -258,7 +258,7 @@ A blank in this report means zero, because the law does not let the ATO publish 
 
 The package is under the MIT licence. It is not made or endorsed by the ATO.
 
-The data are © Commonwealth of Australia (Australian Taxation Office), published on data.gov.au under Creative Commons Attribution licences: [2.5 Australia](https://creativecommons.org/licenses/by/2.5/au/) for Taxation Statistics and [3.0 Australia](https://creativecommons.org/licenses/by/3.0/au/) for the report on large companies. If you use them, name the ATO as the source. `attr(x, "source")` has the address of the file behind any table. Prices and population are from the Australian Bureau of Statistics, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The data are © Commonwealth of Australia (Australian Taxation Office), published on data.gov.au under Creative Commons Attribution licences: [2.5 Australia](https://creativecommons.org/licenses/by/2.5/au/) for Taxation Statistics since 2014-15, and [3.0 Australia](https://creativecommons.org/licenses/by/3.0/au/) for earlier releases and the report on large companies. If you use them, name the ATO as the source. `attr(x, "source")` has the address of the file behind any table. Prices and population are from the Australian Bureau of Statistics, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 Please report problems at [GitHub Issues](https://github.com/charlescoverdale/ato/issues).
 

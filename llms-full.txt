@@ -80,7 +80,7 @@ The Companies tables of Taxation Statistics:
 - `"industry"`: All items of the company tax return, by industry group (three digits of the ANZSIC industry classification).
 - `"sub_industry"`: The same by business activity (five digits), from 2015-16. Activities with few companies are put together. The first three releases have few items, and net tax is in it from 2018-19.
 - `"snapshot"`: All items for all companies.
-- `"industry_by_year"`: A few main items by industry group, for every year from 2009-10. In releases from 2017-18.
+- `"industry_by_year"`: A few main items by industry group, for every year from 2009-10. In releases from 2017-18, and with net tax from 2022-23.
 - `"net_tax"`: All items, by type of company and range of net tax.
 - `"entity_type"`: All items, by type of company (private, public, strata title, other), taxable status and range of taxable income.
 - `"taxable_status"`: All items, by taxable status, type and size.
@@ -296,7 +296,7 @@ ato_individuals_postcode(
 
 **Returns**
 
-A data frame with one row per postcode: `year`, `state`, `postcode` (text) and, from 2021-22, `sa4`, the region of the Australian Bureau of Statistics that the postcode is in. Then there is a column for each item. Names that end in _no are numbers of people. The others are total amounts in Australian dollars of the year.
+A data frame with one row per postcode: `year`, `state`, `postcode` (text) and, from 2021-22, `sa4`, the region of the Australian Bureau of Statistics that has most of the postcode. Then there is a column for each item. Names that end in _no are numbers of people. The others are total amounts in Australian dollars of the year.
 
 **Example**
 

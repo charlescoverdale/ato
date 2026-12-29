@@ -48,7 +48,8 @@ group (three digits of the ANZSIC industry classification).}
 releases have few items, and net tax is in it from 2018-19.}
 \item{\code{"snapshot"}}{All items for all companies.}
 \item{\code{"industry_by_year"}}{A few main items by industry group, for every
-year from 2009-10. In releases from 2017-18.}
+year from 2009-10. In releases from 2017-18, and with net tax from
+2022-23.}
 \item{\code{"net_tax"}}{All items, by type of company and range of net tax.}
 \item{\code{"entity_type"}}{All items, by type of company (private, public,
 strata title, other), taxable status and range of taxable income.}
@@ -64,7 +65,8 @@ year from 2012-13. In releases from 2013-14.}
 \details{
 The ATO renumbers these tables from year to year, so the package finds each
 by the name of its file. A release that does not have a table gives an error.
-Size is the ATO's grouping by total business income.
+Size is the ATO's grouping by total income: micro companies have under AUD 2
+million, and very large ones AUD 250 million or more.
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}

@@ -44,6 +44,7 @@ Australian Bureau of Statistics, with four-digit codes. The occupation is
 what people enter in their return. Many leave it blank, and they are counted
 under \code{"0000 Occupation blank"} (\code{"* Blank"} up to 2015-16). The rows add up to
 the ATO's total, except that in 2011-12 the ATO rounded the numbers of people.
+The ATO counts a person whose sex it does not know as male.
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}

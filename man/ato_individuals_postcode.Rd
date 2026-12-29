@@ -32,7 +32,7 @@ two, people who paid tax and people who did not, in \code{taxable_status}
 \value{
 A data frame with one row per postcode: \code{year}, \code{state}, \code{postcode}
 (text) and, from 2021-22, \code{sa4}, the region of the Australian Bureau of
-Statistics that the postcode is in. Then there is a column for each item.
+Statistics that has most of the postcode. Then there is a column for each item.
 Names that end in \verb{_no} are numbers of people. The others are total amounts
 in Australian dollars of the year.
 }

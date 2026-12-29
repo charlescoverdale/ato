@@ -44,7 +44,8 @@ warn_missing <- function(year, value, what) {
 #' The index comes with the package, so this needs no internet. It is the
 #' consumer price index of the Australian Bureau of Statistics (all groups,
 #' eight capital cities), as the mean of the four quarters of each financial year,
-#' with 2011-12 as 100, from 1994-95 to 2025-26. It measures what households
+#' with 2011-12 as 100, from 1994-95 to 2025-26. It has one decimal, so a
+#' converted amount can be out by about 0.1 per cent. It measures what households
 #' buy. For another index, such as the GDP deflator or wages, give your own as
 #' `cpi`. To see the index:
 #' `read.csv(system.file("extdata", "abs_cpi_annual.csv", package = "ato"))`.

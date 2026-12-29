@@ -57,6 +57,14 @@ test_that("every business activity is placed in its industry", {
   expect_equal(x$broad_industry, c("B. Mining", "B. Mining", "Z. Other"))
   expect_equal(x$fine_industry, c("080 Metal Ore Mining", "080 Metal Ore Mining", "Other"))
   expect_equal(x$business_description[3], "Other")
+  # Two rail groups in one row (2018-19), and "Other" without its letter (2021-22)
+  rail <- "Rail Freight and Passenger Transport"
+  x <- read_wide(cells(c("Table 4B: Companies", NA, NA, NA), c("Industry code", "Fine industry", "Business description", "Companies no."),
+                       c(NA, rail, rail, "55")), "1", "a table")
+  expect_equal(x$broad_industry, "I. Transport, Postal and Warehousing")
+  x <- read_wide(cells(c("Table 4B: Companies", NA, NA, NA), c("Industry code", "Broad industry", "Fine industry", "Companies no."),
+                       c(NA, "Other", "Other", "7")), "1", "a table")
+  expect_equal(x$broad_industry, "Z. Other")
 })
 
 test_that("a sheet is picked by its letter, whatever its number", {

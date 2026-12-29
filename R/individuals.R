@@ -85,7 +85,7 @@ STATES <- c("ACT" = "australian capital territory", "NSW" = "new south wales", "
 #'
 #' @return A data frame with one row per postcode: `year`, `state`, `postcode`
 #'   (text) and, from 2021-22, `sa4`, the region of the Australian Bureau of
-#'   Statistics that the postcode is in. Then there is a column for each item.
+#'   Statistics that has most of the postcode. Then there is a column for each item.
 #'   Names that end in `_no` are numbers of people. The others are total amounts
 #'   in Australian dollars of the year.
 #' @source Australian Taxation Office, Taxation Statistics, on
@@ -140,6 +140,7 @@ ato_individuals_postcode <- function(year = "latest", state = NULL, postcode = N
 #' what people enter in their return. Many leave it blank, and they are counted
 #' under `"0000 Occupation blank"` (`"* Blank"` up to 2015-16). The rows add up to
 #' the ATO's total, except that in 2011-12 the ATO rounded the numbers of people.
+#' The ATO counts a person whose sex it does not know as male.
 #'
 #' @param year Income year, such as `"2023-24"`, or `"latest"`. The first is
 #'   `"2011-12"`. A number is the year it starts in. Give several to put the

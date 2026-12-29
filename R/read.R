@@ -344,8 +344,12 @@ place_activities <- function(body) {
   at <- match(ifelse(is.na(body$industry_code), substr(given, 1L, 3L), substr(body$industry_code, 1L, 3L)), groups$group)
   fine <- ifelse(is.na(at), given, paste(groups$group, groups$group_name)[at])
   letter <- groups$division[at]
+  # In 2018-19 the ATO joins groups 471 and 472 in a row without a number.
+  letter[is.na(letter) & grepl("^Rail (Freight|Passenger)", fine)] <- "I"
   broad <- ifelse(is.na(letter), ifelse(fine %in% "Other", "Z. Other", NA), paste0(letter, ". ", ANZSIC_DIVISIONS[letter]))
   if ("broad_industry" %in% names(body)) broad <- ifelse(is.na(body$broad_industry), broad, body$broad_industry)
+  # The one for 2021-22 leaves out the letter.
+  broad[broad %in% "Other"] <- "Z. Other"
   body$broad_industry <- unname(broad)
   body$fine_industry <- fine
   first <- c("industry_code", "broad_industry", "fine_industry", "business_description")
