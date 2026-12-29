@@ -1,35 +1,30 @@
 # ato
 
+**This package is experimental.** It reads files whose addresses and
+layouts change, so a function can stop working until the package is
+updated.
+
 Read the Australian Taxation Office’s statistics on people and companies
 into R.
 
-## The ATO counts 16 million tax returns, then renumbers the tables
+## About the data
 
-Every year the Australian Taxation Office (ATO) adds up the tax returns
-of 16.6 million people and 1.3 million companies, and publishes the
-result. You can look up the average income in your postcode, what
-surgeons earn, how much tax mining pays, and the tax bill of every large
-company by name. All of it is free.
+Every year the Australian Taxation Office (ATO) publishes statistics
+from the tax returns of about 16.6 million people and 1.3 million
+companies. They show income and tax by postcode, occupation and
+industry, and the tax paid by each large company. They are free, and
+come as about a hundred workbooks a year on
+[data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice).
 
-The catch is that each year is a new set of about a hundred workbooks on
-[data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice),
-and they do not stay still:
+`ato` finds the right workbook, reads the right sheet, and returns a
+data frame with the same column names for every year. It handles these
+steps:
 
-- **The addresses change.** They contain random codes, so last year’s
-  link does not lead to this year’s file
-- **The numbers of the tables change.** Occupations were Table 13 of the
-  Individuals tables up to 2012-13 and have been Table 14 since. Table 5
-  of the Companies tables held financial ratios in 2015-16 and has
-  industries by year now
-- **The headings change.** They pick up footnote numbers, new wording
-  and the odd spelling mistake
-- **Some tables count things three times.** Older ones have rows of
-  totals among the industries. Add up the company tax in the 2013-14
-  table and you get AUD 200.7 billion. Companies paid AUD 66.9 billion
-
-`ato` finds the right file by what it holds, reads the right sheet,
-leaves out the totals, and gives you a data frame with the same names
-every year.
+- The addresses of the files, the numbers of the tables and the headings
+  change between years
+- Some older tables have rows of totals among the industries. The
+  package leaves them out, so that adding up a column gives the right
+  answer
 
 ## How is this different from what already exists?
 
@@ -51,15 +46,19 @@ x <- readxl::read_excel("postcodes.xlsx", sheet = 3, skip = 1)
 x <- ato_individuals_postcode("2023-24")
 ```
 
-Hugh Parsonage’s packages do a different job.
-[grattan](https://CRAN.R-project.org/package=grattan) calculates income
-tax and works out what a change in policy would cost.
-[taxstats](https://github.com/HughParsonage/taxstats) has the ATO’s
-samples of single tax returns, and was last updated in 2019. Use those
-to model a policy, and `ato` for the published totals.
-[publicdataau](https://CRAN.R-project.org/package=publicdataau) is
-general: it finds and downloads the Australian government data that
-publicdata.au republishes.
+Other packages cover other parts of this.
+[grattan](https://CRAN.R-project.org/package=grattan) by Hugh Parsonage
+calculates income tax and works out what a change in policy would cost.
+His [taxstats](https://github.com/HughParsonage/taxstats) has the ATO’s
+samples of single tax returns, and was last updated in 2019.
+[publicdataau](https://CRAN.R-project.org/package=publicdataau) finds
+and downloads the Australian government data that publicdata.au
+republishes.
+
+We built `ato` for the published totals. You name a table and a year,
+and get a data frame with the same column names every time. It can also
+take out inflation and divide by the population, so that you can compare
+years.
 
 ## Installation
 
@@ -100,16 +99,13 @@ tax$real <- ato_deflate(tax$value, tax$year, base = "2023-24")
 tax$per_head <- ato_per_capita(tax$real, tax$year)
 
 start <- as.integer(substr(tax$year, 1, 4))
-par(mar = c(2.5, 4.5, 2.5, 1), las = 1, bty = "l")
-plot(start, tax$per_head / 1000, type = "l", lwd = 2, col = "#1f4e79", ylim = c(0, 14), yaxs = "i",
-     xlab = "", ylab = "AUD thousand", xaxt = "n")
-axis(1, start[start %% 5 == 3], tax$year[start %% 5 == 3])
-title("Net income tax for each resident, in 2023-24 prices", adj = 0, font.main = 1)
 ```
 
 ![Line chart of the net income tax of people in Australia for each
 resident, in 2023-24 prices, from 1994-95 to
 2023-24.](reference/figures/README-per-head-1.png)
+
+_(The code for the charts on this page is in [README.Rmd](https://github.com/charlescoverdale/ato/blob/main/README.Rmd).)
 
 After inflation, income tax comes to AUD 12,117 for each resident in
 2023-24, against AUD 6,109 in 1994-95. That includes the Medicare levy.
@@ -191,11 +187,6 @@ firms <- ato_companies("2023-24")
 tax <- aggregate(net_tax ~ broad_industry, firms, sum)
 tax <- tax[order(tax$net_tax), ]
 most <- tail(tax, 6)
-
-par(mar = c(4, 20, 2.5, 1.5), las = 1)
-barplot(most$net_tax / 1e9, names.arg = sub("^[A-Z]\\. ", "", most$broad_industry), horiz = TRUE,
-        border = NA, col = "#1f4e79", xlim = c(0, 60), xlab = "AUD billion")
-title("Net tax of companies by industry, 2023-24", adj = 0, font.main = 1)
 ```
 
 ![Bar chart of the net tax of companies in 2023-24 for the six
