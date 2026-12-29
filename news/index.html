@@ -18,11 +18,7 @@
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/canonical-replications.html">Three questions the data can answer</a></li>
-    <li><a class="dropdown-item" href="../articles/interop-grattan-taxstats.html">Working with samples of individual returns</a></li>
-    <li><a class="dropdown-item" href="../articles/methodology.html">How the package reads the ATO's files</a></li>
-    <li><a class="dropdown-item" href="../articles/panel-and-reconcile.html">Several years at once</a></li>
-    <li><a class="dropdown-item" href="../articles/reproducibility.html">Saying exactly what you used</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/several-years.html">Several years at once</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -42,80 +38,113 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ato-development-version">ato (development version)<a class="anchor" aria-label="anchor" href="#ato-development-version"></a></h2>
-<p>Every function was compared with the ATO’s own files, and most were rewritten. <strong>Results and column names change.</strong> Read the first two sections before updating code that uses the package.</p>
+<div class="section level3">
+<h3 id="cut-to-ten-functions-development-version">Cut to ten functions<a class="anchor" aria-label="anchor" href="#cut-to-ten-functions-development-version"></a></h3>
+<p>The package had 50 functions. It now does one job: read the ATO’s statistics on people and companies. Many of the others read a single file that the ATO moves, renames or stops publishing, and broke when it did. <code><a href="../reference/ato_download.html">ato_download()</a></code> reads any of those files. Fewer functions can be checked more thoroughly.</p>
+<table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Removed</th>
+<th>Use instead</th>
+</tr></thead><tbody><tr><td>
+<code>ato_individuals_age()</code>, <code>ato_individuals_sex()</code>, <code>ato_individuals_state()</code>, <code>ato_medicare_levy()</code>
+</td>
+<td>
+<code><a href="../reference/ato_individuals.html">ato_individuals()</a></code> for sex, state, age and Medicare levy; <code>ato_download("taxation-statistics-2023-24", "individual02")</code> and the files after it for cross-tables</td>
+</tr><tr><td><code>ato_industry()</code></td>
+<td>
+<code><a href="../reference/ato_companies.html">ato_companies()</a></code>; <code>ato_download("taxation-statistics-2023-24", "individual05")</code> for people</td>
+</tr><tr><td>
+<code>ato_super_funds()</code>, <code>ato_gst()</code>, <code>ato_fbt()</code>, <code>ato_payg()</code>, <code>ato_prrt()</code>, <code>ato_charities()</code>
+</td>
+<td>
+<code>ato_download("taxation-statistics-2023-24", "fund02")</code>, and the same with <code>gst</code>, <code>fbt</code>, <code>payg</code> or <code>charities</code> and the number of the table</td>
+</tr><tr><td><code>ato_irpd()</code></td>
+<td><code>ato_companies(table = "international")</code></td>
+</tr><tr><td>
+<code>ato_excise()</code>, <code>ato_fuel_tax_credits()</code>, <code>ato_help()</code>, <code>ato_rdti()</code>, <code>ato_sme_benchmarks()</code>, <code>ato_tax_gaps()</code>, <code>ato_vttc()</code>
+</td>
+<td>
+<code><a href="../reference/ato_catalog.html">ato_catalog()</a></code> to find the dataset, then <code><a href="../reference/ato_download.html">ato_download()</a></code>
+</td>
+</tr><tr><td><code>ato_tax_expenditures()</code></td>
+<td>The Treasury’s Tax Expenditures and Insights Statement</td>
+</tr><tr><td><code>ato_meta()</code></td>
+<td><code>ato_catalog(dataset = )</code></td>
+</tr><tr><td><code>ato_reconcile()</code></td>
+<td>The Final Budget Outcome, on budget.gov.au</td>
+</tr><tr><td><code>ato_crosswalk()</code></td>
+<td>The classifications on the Australian Bureau of Statistics’ website. <code><a href="../reference/ato_deflate.html">?ato_deflate</a></code> and <code><a href="../reference/ato_per_capita.html">?ato_per_capita</a></code> say where the prices and population are</td>
+</tr><tr><td>
+<code>ato_harmonise()</code>, <code>ato_to_taxstats()</code>, <code>ato_schema_map()</code>
+</td>
+<td>Nothing: columns have the same names in every year</td>
+</tr><tr><td>
+<code>ato_cite()</code>, <code>ato_manifest()</code>, <code>ato_manifest_write()</code>, <code>ato_manifest_clear()</code>, <code>ato_snapshot()</code>, <code>ato_sha256()</code>, <code>ato_deposit_zenodo()</code>
+</td>
+<td>
+<code>attr(x, "source")</code> has the address of the file behind a table</td>
+</tr><tr><td><code>ato_cache_info()</code></td>
+<td><code>list.files(tools::R_user_dir("ato", "cache"))</code></td>
+</tr><tr><td>
+<code>ato_state_tax()</code>, <code>ato_international()</code>, <code>ato_rba()</code>, <code>ato_compliance()</code>, <code>ato_division293()</code>, <code>ato_whm()</code>
+</td>
+<td>Nothing: they never returned what they were for</td>
+</tr></tbody></table></div>
 <div class="section level3">
 <h3 id="results-that-were-wrong-development-version">Results that were wrong<a class="anchor" aria-label="anchor" href="#results-that-were-wrong-development-version"></a></h3>
-<ul><li><p>Five of the nine tables of <code><a href="../reference/ato_companies.html">ato_companies()</a></code> were not what their names said. <code>"source"</code> gave companies by size, <code>"expenses"</code> dealings with related parties abroad, <code>"sub_industry"</code> financial ratios, <code>"industry_by_size"</code> industries by year and <code>"key_items_by_size"</code> net tax by type. The package went by the number of a table, and the ATO renumbers them. Every table is now found by what its file says it holds. <code>"sub_industry"</code> gives five-digit business activities, and the other four names are errors that say what to use.</p></li>
-<li><p><code>ato_gst("2023-24", "industry")</code> gave the figures of 2024-25, because the ATO puts a newer table in that release. The industry and size tables of <code><a href="../reference/ato_fbt.html">ato_fbt()</a></code> and the activity statement ratios had the same fault. The year is now read from the table’s own title.</p></li>
-<li><p><code>ato_gst("2015-16", "industry")</code> gave petroleum resource rent tax, and <code>table = "state"</code> refunds and payments by size. The ATO has no table of GST by state.</p></li>
-<li><p>Older tables have rows of totals among the industries, and these were kept. The net tax of companies by industry added up to AUD 200.7 billion for 2013-14. The ATO’s total is AUD 66.9 billion. Totals are now left out of tables by industry.</p></li>
-<li><p><code>ato_super_funds(type = "smsf")</code> gave the same file whatever the year: a count of funds and members from a quarterly report. It now gives the yearly table of self-managed funds. <code>"all"</code> had only the larger, APRA-regulated funds, and now has both.</p></li>
-<li><p>Several years at once lost columns whose heading had a footnote number in one year and not in another. Companies by industry for 2013-14 and 2023-24 came back without the number of companies. Footnote numbers are now removed, and a column that some years lack is kept.</p></li>
-<li><p><code>ato_industry(entity = "all")</code> put a table by industry group on top of one by sex and state, and called every row <code>"all"</code>. It now adds both up to broad industries and says which rows are companies and which are people.</p></li>
-<li><p><code>ato_individuals_occupation("2011-12")</code> looked for the table of percentiles.</p></li>
-<li><p><code><a href="../reference/ato_medicare_levy.html">ato_medicare_levy()</a></code> returned the same table whatever <code>component</code> was.</p></li>
-<li><p><code>ato_excise("beer")</code> and <code>ato_excise("spirits")</code> returned descriptions of tariff items. They now return the litres cleared each week.</p></li>
+<p>These faults are in version 0.1.2. Every function that stays was compared with the ATO’s own files.</p>
+<ul><li><p>Five of the nine tables of <code><a href="../reference/ato_companies.html">ato_companies()</a></code> were not what their names said. <code>"source"</code> gave companies by size, <code>"expenses"</code> dealings with related parties abroad, <code>"sub_industry"</code> financial ratios, <code>"industry_by_size"</code> industries by year and <code>"key_items_by_size"</code> net tax by type. The package went by the number of a table, and the ATO renumbers them. Every table is now found by what its file says it holds. <code>"sub_industry"</code> gives five-digit business activities. The other four names are gone. Use <code>"size"</code>, <code>"international"</code>, <code>"industry_by_year"</code> and <code>"net_tax"</code>.</p></li>
+<li><p>Older tables have rows of totals among the industries, and these were kept. The net tax of companies by industry added up to AUD 200.7 billion for 2013-14. The ATO’s total is AUD 66.9 billion. Totals are now left out.</p></li>
+<li><p><code><a href="../reference/ato_individuals_postcode.html">ato_individuals_postcode()</a></code> had two rows for each postcode, one for people who paid tax and one for people who did not, and the help did not say so. It now has one row. <code>detail = TRUE</code> gives the two.</p></li>
 <li><p><code>ato_individuals_postcode(postcode = "0800")</code> found nothing, because postcodes in the Northern Territory lost their first zero.</p></li>
-<li><p><code><a href="../reference/ato_to_taxstats.html">ato_schema_map()</a></code> paired 14 of its 24 names with variables that the ATO’s sample files do not have, and <code>net_tax</code> with the tax-free threshold. Each pair now comes from the ATO’s description of the variable.</p></li>
-<li><p><code><a href="../reference/ato_top_taxpayers.html">ato_top_taxpayers()</a></code> said that a blank amount was held back. The law does not let the ATO publish an amount of zero or less, so a blank means no tax to pay. The help says so now. <code>late = TRUE</code> adds companies that lodged after an earlier report.</p></li>
-<li><p><code><a href="../reference/ato_reconcile.html">ato_reconcile()</a></code> said that gaps of 1 to 3 per cent from the budget are normal. From 2019-20 to 2023-24 they ran from 6 per cent below to 10 per cent above for people and companies. The default <code>tolerance</code> is now 10 per cent.</p></li>
-<li><p>The guide to the arithmetic used a price index that the package had replaced. The other guides had never been run. All are new, and built from the ATO’s files.</p></li>
+<li><p><code>ato_individuals_occupation("2011-12")</code> looked for the table of percentiles.</p></li>
+<li><p><code>ato_top_taxpayers("2013-14")</code> had 1,563 of the 1,859 companies. <code>sheet = "prrt"</code> gave income tax and not petroleum resource rent tax for 2013-14 to 2015-16.</p></li>
+<li><p><code><a href="../reference/ato_top_taxpayers.html">ato_top_taxpayers()</a></code> said that a blank amount was held back. The law does not let the ATO publish an amount of zero or less, so a blank means no tax to pay.</p></li>
+<li><p>Several years at once lost columns whose heading had a footnote number in one year and not in another. Companies by industry for 2013-14 and 2023-24 came back without the number of companies. A column that some years lack is now kept.</p></li>
 </ul></div>
 <div class="section level3">
-<h3 id="new-shape-of-results-development-version">New shape of results<a class="anchor" aria-label="anchor" href="#new-shape-of-results-development-version"></a></h3>
-<ul><li>Tables with one column for each year, such as <code><a href="../reference/ato_individuals.html">ato_individuals()</a></code>, <code><a href="../reference/ato_super_funds.html">ato_super_funds()</a></code>, <code><a href="../reference/ato_gst.html">ato_gst()</a></code>, <code><a href="../reference/ato_fbt.html">ato_fbt()</a></code>, <code><a href="../reference/ato_prrt.html">ato_prrt()</a></code> and <code><a href="../reference/ato_irpd.html">ato_irpd()</a></code>, now have one row for each item, with <code>year</code>, <code>section</code>, <code>item</code>, <code>unit</code> and <code>value</code>. They give the year you ask for, or with <code>history = TRUE</code> every year in the file.</li>
+<h3 id="what-changed-in-how-you-use-it-development-version">What changed in how you use it<a class="anchor" aria-label="anchor" href="#what-changed-in-how-you-use-it-development-version"></a></h3>
+<ul><li>Results are plain data frames, with the address of the file in <code>attr(x, "source")</code>.</li>
 <li>
-<code><a href="../reference/ato_individuals_age.html">ato_individuals_age()</a></code>, <code><a href="../reference/ato_individuals_age.html">ato_individuals_sex()</a></code> and <code><a href="../reference/ato_individuals_age.html">ato_individuals_state()</a></code> add the ATO’s cross-table up to one row for each age, sex or state. <code><a href="../reference/ato_individuals_postcode.html">ato_individuals_postcode()</a></code> has one row for each postcode, and <code>detail = TRUE</code> splits them by taxable status.</li>
-<li>The same thing has the same name in every year and table: <code>year</code>, <code>sex</code>, <code>state</code>, <code>postcode</code>, <code>age_range</code>, <code>broad_industry</code>, <code>fine_industry</code>, <code>taxable_income_or_loss</code>. Industries have the names and numbers of the standard classification, which older releases leave out. Headings that the ATO worded differently or misspelt in some years (“Returns no.” for companies, “Value of claims”, “Busiess status”) are brought into line.</li>
+<code><a href="../reference/ato_individuals.html">ato_individuals()</a></code> has one row for each item, with <code>year</code>, <code>section</code>, <code>item</code>, <code>unit</code> and <code>value</code>. It had a column for each year. You get the year you ask for, or with <code>history = TRUE</code> every year since 1978-79.</li>
+<li>The same thing has the same name in every year and table: <code>year</code>, <code>sex</code>, <code>state</code>, <code>postcode</code>, <code>broad_industry</code>, <code>fine_industry</code>, <code>net_tax</code>. Footnote numbers are gone from the names.</li>
 <li>
-<code><a href="../reference/ato_sme_benchmarks.html">ato_sme_benchmarks()</a></code>, <code><a href="../reference/ato_excise.html">ato_excise()</a></code> and <code><a href="../reference/ato_help.html">ato_help()</a></code> have one row for each figure where they had a column for each range, date or year. <code><a href="../reference/ato_tax_gaps.html">ato_tax_gaps()</a></code> gives the latest estimates. <code>published = "all"</code> gives those of earlier years too.</li>
+<code>year</code> can be left out for the newest release.</li>
 <li>
-<code>ato_crosswalk("anzsic")</code> has all 562 business industry codes and <code>ato_crosswalk("postcode")</code> 2,618 postcodes. They had 19 and 8 rows.</li>
+<code><a href="../reference/ato_top_taxpayers.html">ato_top_taxpayers()</a></code> has no <code>entity_type</code>. The report does not say which companies are public, private or foreign, and every company came back whatever you chose, with a warning.</li>
+<li>
+<code><a href="../reference/ato_download.html">ato_download()</a></code> has <code>parse = "raw"</code> for the cells of a sheet as they are, and picks the first sheet that is not notes. <code>pattern</code> must match one file, or you get an error that lists the matches. It used to take one of them. <code>"csv"</code> and <code>"xlsx"</code> are gone, since the package can tell.</li>
+<li>
+<code><a href="../reference/ato_companies.html">ato_companies()</a></code> has new tables: <code>"net_tax"</code>, <code>"size"</code>, <code>"industry_by_year"</code>, <code>"ratios"</code> and <code>"international"</code>.</li>
+<li>The option <code>ato.check_staleness</code> has no effect. The package always asks whether a file has changed.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="functions-that-are-gone-development-version">Functions that are gone<a class="anchor" aria-label="anchor" href="#functions-that-are-gone-development-version"></a></h3>
-<p>These never returned what they were for, and now say so with an error of class <code>ato_removed</code>: <code><a href="../reference/ato-defunct.html">ato_state_tax()</a></code> (always empty), <code><a href="../reference/ato-defunct.html">ato_international()</a></code> (five numbers typed into the package), <code><a href="../reference/ato-defunct.html">ato_rba()</a></code> (a table without tax in it), and <code><a href="../reference/ato-defunct.html">ato_compliance()</a></code>, <code><a href="../reference/ato-defunct.html">ato_division293()</a></code> and <code><a href="../reference/ato-defunct.html">ato_whm()</a></code> (no such data).</p>
-</div>
-<div class="section level3">
-<h3 id="new-development-version">New<a class="anchor" aria-label="anchor" href="#new-development-version"></a></h3>
-<ul><li>
-<code><a href="../reference/ato_tax_expenditures.html">ato_tax_expenditures()</a></code> works. It reads the Treasury’s Tax Expenditures and Insights Statements from 2023-24.</li>
-<li>
-<code>options(ato.base_url = )</code> reads the Internet Archive’s copies while data.gov.au is down. Files already used still work without it.</li>
-<li>
-<code><a href="../reference/ato_deposit_zenodo.html">ato_deposit_zenodo()</a></code> deposits the files themselves. It used to send only the list of them.</li>
-<li>
-<code><a href="../reference/ato_companies.html">ato_companies()</a></code> has tables by net tax, type, taxable status and size, and dealings with related parties. <code><a href="../reference/ato_payg.html">ato_payg()</a></code>, <code><a href="../reference/ato_fbt.html">ato_fbt()</a></code> and <code><a href="../reference/ato_charities.html">ato_charities()</a></code> have more tables too.</li>
-</ul></div>
-<div class="section level3">
-<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<ul><li>
-<code><a href="../reference/ato_clear_cache.html">ato_clear_cache()</a></code> deletes only files that ato downloaded. If you had pointed <code>options(ato.cache_dir = )</code> at a folder that held your own work, it deleted everything in it, including subfolders. The default cache folder was never affected.</li>
-<li>A site that does not answer is no longer reported as a dataset that does not exist. The errors have the classes <code>ato_unavailable</code> and <code>ato_not_found</code>.</li>
-<li>A long wait asked for by the site is reported, not slept through. One call to <code><a href="../reference/ato_rdti.html">ato_rdti()</a></code> ran for over 30 minutes.</li>
+<h3 id="downloads-development-version">Downloads<a class="anchor" aria-label="anchor" href="#downloads-development-version"></a></h3>
+<ul><li>While data.gov.au is down you get your saved copy, or else the Internet Archive’s copy, with a warning that gives its date.</li>
+<li>A site that does not answer is no longer reported as a file that does not exist. The errors have the classes <code>ato_unavailable</code> and <code>ato_not_found</code>.</li>
 <li>A web page, an empty reply or a download that was cut short is never saved as data, and never replaces a good copy. A file that the ATO has changed is downloaded again.</li>
 <li>Text in a column of figures is an error. It used to turn into missing values, or make the whole column text.</li>
 <li>
-<code>"2022-24"</code> is not accepted as a year.</li>
-<li>
-<code><a href="../reference/ato_deflate.html">ato_deflate()</a></code> gives a clear error for a base year without a price index.</li>
-<li>
-<code><a href="../reference/ato_sha256.html">ato_sha256()</a></code> always gives a SHA-256 digest. Without the digest package it gave an MD5 sum.</li>
-<li>
-<code>ato_crosswalk("erp")</code> includes 30 June 2026.</li>
+<code><a href="../reference/ato_clear_cache.html">ato_clear_cache()</a></code> deletes only files that ato downloaded. If you had pointed <code>options(ato.cache_dir = )</code> at a folder that held your own work, it deleted everything in it, including subfolders. The default cache folder was never affected.</li>
+<li>Arguments are checked before anything is downloaded. <code>"2022-24"</code> is not accepted as a year.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="corrected-references-development-version">Corrected references<a class="anchor" aria-label="anchor" href="#corrected-references-development-version"></a></h3>
-<p>Every reference in the help pages was looked up. These were wrong:</p>
-<ul><li>The corporate tax transparency data are published under section 3C of the Taxation Administration Act 1953. The help and README said “Part 5-25”.</li>
+<h3 id="if-you-used-a-removed-function-development-version">If you used a removed function<a class="anchor" aria-label="anchor" href="#if-you-used-a-removed-function-development-version"></a></h3>
+<p>These faults are in version 0.1.2 too:</p>
+<ul><li>
+<code>ato_gst("2023-24", "industry")</code> gave the figures of 2024-25, because the ATO puts a newer table in that release. The industry and size tables of <code>ato_fbt()</code> had the same fault. <code>ato_gst("2015-16", "industry")</code> gave petroleum resource rent tax.</li>
 <li>
-<code><a href="../reference/ato_fuel_tax_credits.html">ato_fuel_tax_credits()</a></code> gave the wrong authors for “Fossil fuel subsidies in Australia”. It is by Campbell, Littleton and Armistead.</li>
+<code>ato_super_funds(type = "smsf")</code> gave the same file whatever the year.</li>
 <li>
-<code><a href="../reference/ato-defunct.html">ato_whm()</a></code> cited a “Working Holiday Maker Reform Act 2016”, which is not the name of any Act.</li>
+<code>ato_industry(entity = "all")</code> put a table by industry group on top of one by sex and state, and called every row <code>"all"</code>.</li>
 <li>
-<code><a href="../reference/ato_top_taxpayers.html">ato_top_taxpayers()</a></code> called the Treasury’s 2013 discussion paper an exposure draft.</li>
-<li>Reports that say nothing about the function citing them are gone, among them Productivity Commission inquiries on migration and health.</li>
-<li>ANZSIC, the industry classification, has no 2020 edition. <code><a href="../reference/ato_companies.html">ato_companies()</a></code> warned that releases from 2022-23 use one, and <code>ato_crosswalk("anzsic")</code> had it.</li>
+<code>ato_medicare_levy()</code> returned the same table whatever <code>component</code> was.</li>
+<li>
+<code>ato_excise("beer")</code> and <code>ato_excise("spirits")</code> returned descriptions of tariff items, not amounts.</li>
+<li>
+<code>ato_schema_map()</code> paired 14 of its 24 names with variables that the ATO’s sample files do not have, and <code>net_tax</code> with the tax-free threshold.</li>
+<li>
+<code>ato_reconcile()</code> said that gaps of 1 to 3 per cent from the budget are normal. From 2019-20 to 2023-24 they ran from 6 per cent below to 10 per cent above for people and companies.</li>
+<li>
+<code>ato_international()</code> returned five numbers typed into the package, and <code>ato_state_tax()</code> was always empty.</li>
 </ul></div>
 </div>
     <div class="section level2">
@@ -123,14 +152,14 @@
 <p>Data-correctness release. The three reference tables bundled for deflating, per-capita conversion and reconciliation did not match the sources they cited. Each is now built by a script in <code>data-raw/</code> from the published source, and covers more years.</p>
 <ul><li><p><strong>CPI</strong> (<code><a href="../reference/ato_deflate.html">ato_deflate()</a></code>): the bundled financial-year CPI was not the ABS series. 2011-12, the stated base, read 99.2 rather than 100, and 2022-23 read 132.9 against the ABS’s 131.4, so real-terms conversions were off by up to about 1.5 per cent (more before 2000). It is now the mean of the four quarterly All groups CPI index numbers (weighted average of eight capital cities) from the ABS Data API, referenced to 2011-12 = 100, and runs to 2025-26 (previously 2023-24).</p></li>
 <li><p><strong>Population</strong> (<code><a href="../reference/ato_per_capita.html">ato_per_capita()</a></code>): estimated resident population is now the ABS’s current series, which includes the revisions after the 2021 Census; several years moved by 30,000 to 70,000 people. It runs to June 2025 (previously June 2024).</p></li>
-<li><p><strong>Budget reference totals</strong> (<code><a href="../reference/ato_reconcile.html">ato_reconcile()</a></code>): the bundled values did not match the Final Budget Outcome tables they cited (company tax 2023-24: 129.2 against the FBO’s 141.2 billion; individuals 2022-23: 316.4 against 296.7 billion). They are now read from each FBO’s cash receipts table, 2019-20 to 2025-26, with the edition and table number in the <code>source</code> column. Measures: <code>individuals_income_tax_net</code>, <code>company_tax_net</code>, <code>gst_net</code>, <code>fringe_benefits_tax</code>, <code>superannuation_fund_taxes</code>, <code>fuel_excise_and_customs</code>, <code>excise_and_customs_duty</code> and <code>taxation_receipts</code>. <code>fuel_excise_net</code> (net of fuel tax credits) is replaced by <code>fuel_excise_and_customs</code>: the FBO reports fuel excise gross, and fuel tax credits are payments, not receipts. The <code>superannuation_guarantee_contribution</code> row, an unsourced indicative figure, is removed.</p></li>
+<li><p><strong>Budget reference totals</strong> (<code>ato_reconcile()</code>): the bundled values did not match the Final Budget Outcome tables they cited (company tax 2023-24: 129.2 against the FBO’s 141.2 billion; individuals 2022-23: 316.4 against 296.7 billion). They are now read from each FBO’s cash receipts table, 2019-20 to 2025-26, with the edition and table number in the <code>source</code> column. Measures: <code>individuals_income_tax_net</code>, <code>company_tax_net</code>, <code>gst_net</code>, <code>fringe_benefits_tax</code>, <code>superannuation_fund_taxes</code>, <code>fuel_excise_and_customs</code>, <code>excise_and_customs_duty</code> and <code>taxation_receipts</code>. <code>fuel_excise_net</code> (net of fuel tax credits) is replaced by <code>fuel_excise_and_customs</code>: the FBO reports fuel excise gross, and fuel tax credits are payments, not receipts. The <code>superannuation_guarantee_contribution</code> row, an unsourced indicative figure, is removed.</p></li>
 </ul><div class="section level3">
 <h3 id="wide-tables-are-usable-without-cleanup-0-1-2">Wide tables are usable without cleanup<a class="anchor" aria-label="anchor" href="#wide-tables-are-usable-without-cleanup-0-1-2"></a></h3>
-<p>The year-by-year tables (for example <code><a href="../reference/ato_gst.html">ato_gst()</a></code> and <code><a href="../reference/ato_individuals.html">ato_individuals()</a></code>) came back with problems carried over from the spreadsheets:</p>
+<p>The year-by-year tables (for example <code>ato_gst()</code> and <code><a href="../reference/ato_individuals.html">ato_individuals()</a></code>) came back with problems carried over from the spreadsheets:</p>
 <ul><li>Footnote markers stuck to year headers, so “2000-01” with note 2 became the column <code>2000_012</code>. They are now stripped.</li>
 <li>The label and unit columns had empty names, which tibbles and dplyr reject. They are now <code>x1</code>, <code>x2</code> and so on, by position.</li>
 <li>Year columns were text, because the ATO’s lowercase <code>"na"</code> (not available) was not among the suppression tokens converted to <code>NA</code>. It now is, and year columns whose entries are all numbers are numeric. Identifier columns such as postcodes are left as text, keeping their leading zeros.</li>
-</ul><p><strong>Results change</strong> for <code><a href="../reference/ato_deflate.html">ato_deflate()</a></code>, <code><a href="../reference/ato_per_capita.html">ato_per_capita()</a></code> and <code><a href="../reference/ato_reconcile.html">ato_reconcile()</a></code>; the old values were wrong.</p>
+</ul><p><strong>Results change</strong> for <code><a href="../reference/ato_deflate.html">ato_deflate()</a></code>, <code><a href="../reference/ato_per_capita.html">ato_per_capita()</a></code> and <code>ato_reconcile()</code>; the old values were wrong.</p>
 </div>
 </div>
     <div class="section level2">
@@ -148,7 +177,7 @@
 <div class="section level3">
 <h3 id="resolution-fixes-0-1-1">Resolution fixes<a class="anchor" aria-label="anchor" href="#resolution-fixes-0-1-1"></a></h3>
 <ul><li><p><code>ato_ckan_search()</code> joined the organisation filter and the query terms with a <code>+</code>, which <code>URLencode(reserved = TRUE)</code> escaped to <code>%2B</code>. Solr read that as a literal character, so every filtered catalogue search returned zero results. This broke <code>year = "latest"</code>, the default argument on 27 exported functions, for every one of them. The terms are now joined with a space.</p></li>
-<li><p><code>ato_fetch_xlsx()</code> read sheet 1 of each workbook. Nearly every ATO workbook opens with a “Notes” or “Information” sheet and puts the table on the second, so most functions returned front matter rather than data. Front-matter sheets are now detected by name and skipped. <code><a href="../reference/ato_individuals.html">ato_individuals()</a></code> returns 846 rows instead of 17; <code><a href="../reference/ato_individuals_occupation.html">ato_individuals_occupation()</a></code> 3,771 instead of 16; <code><a href="../reference/ato_tax_gaps.html">ato_tax_gaps()</a></code> 1,187 instead of 16.</p></li>
+<li><p><code>ato_fetch_xlsx()</code> read sheet 1 of each workbook. Nearly every ATO workbook opens with a “Notes” or “Information” sheet and puts the table on the second, so most functions returned front matter rather than data. Front-matter sheets are now detected by name and skipped. <code><a href="../reference/ato_individuals.html">ato_individuals()</a></code> returns 846 rows instead of 17; <code><a href="../reference/ato_individuals_occupation.html">ato_individuals_occupation()</a></code> 3,771 instead of 16; <code>ato_tax_gaps()</code> 1,187 instead of 16.</p></li>
 <li>
 <p><code>ato_ckan_resolve()</code> returned the first resource matching a single regex, in package order. The Snapshot workbooks sit at positions 2 to 8 of a Taxation Statistics package and their filenames contain “postcode” and “occupation”, so they shadowed the detailed Individuals tables at positions 20 to 47. It now accepts a priority vector of patterns plus an <code>exclude</code> regex. Affected functions and the tables they were returning:</p>
 <table class="table"><colgroup><col width="33%"><col width="33%"><col width="33%"></colgroup><thead><tr><th>Function</th>
@@ -163,13 +192,13 @@
 </tr><tr><td><code><a href="../reference/ato_individuals_occupation.html">ato_individuals_occupation()</a></code></td>
 <td>Snapshot 7</td>
 <td>Individuals 14</td>
-</tr><tr><td><code><a href="../reference/ato_individuals_age.html">ato_individuals_sex()</a></code></td>
+</tr><tr><td><code>ato_individuals_sex()</code></td>
 <td>Individuals 2 (matched “…method<strong>sex</strong>…”)</td>
 <td>Individuals 3</td>
-</tr><tr><td><code><a href="../reference/ato_individuals_age.html">ato_individuals_state()</a></code></td>
+</tr><tr><td><code>ato_individuals_state()</code></td>
 <td>Snapshot 7</td>
 <td>Individuals 4</td>
-</tr><tr><td><code><a href="../reference/ato_medicare_levy.html">ato_medicare_levy()</a></code></td>
+</tr><tr><td><code>ato_medicare_levy()</code></td>
 <td>Individuals 1 (no Medicare columns)</td>
 <td>Individuals 3</td>
 </tr></tbody></table></li>
@@ -181,24 +210,24 @@
 </ul></div>
 <div class="section level3">
 <h3 id="datasets-that-moved-0-1-1">Datasets that moved<a class="anchor" aria-label="anchor" href="#datasets-that-moved-0-1-1"></a></h3>
-<ul><li><p><code><a href="../reference/ato_fbt.html">ato_fbt()</a></code>, <code><a href="../reference/ato_payg.html">ato_payg()</a></code> and <code><a href="../reference/ato_charities.html">ato_charities()</a></code> searched for standalone packages that have never existed on data.gov.au. All three are table families inside Taxation Statistics and now resolve there.</p></li>
+<ul><li><p><code>ato_fbt()</code>, <code>ato_payg()</code> and <code>ato_charities()</code> searched for standalone packages that have never existed on data.gov.au. All three are table families inside Taxation Statistics and now resolve there.</p></li>
 <li><p><code>ato_fuel_tax_credits(by = "industry")</code> looked in the Excise Data package, which has never carried the industry table. It now reads Excise Table 4 of Taxation Statistics. <code>by = "fuel"</code> and <code>by = "period"</code> read the historical FTC rate schedule from Excise Data.</p></li>
-<li><p><code><a href="../reference/ato_vttc.html">ato_vttc()</a></code> looked for a resource named after the year. The ATO has replaced the per-year workbooks with a single dated notifications register covering all signatories and years, which is now returned, with a message when a requested year cannot be honoured.</p></li>
+<li><p><code>ato_vttc()</code> looked for a resource named after the year. The ATO has replaced the per-year workbooks with a single dated notifications register covering all signatories and years, which is now returned, with a message when a requested year cannot be honoured.</p></li>
 </ul></div>
 <div class="section level3">
 <h3 id="functions-that-never-had-a-data-source-0-1-1">Functions that never had a data source<a class="anchor" aria-label="anchor" href="#functions-that-never-had-a-data-source-0-1-1"></a></h3>
 <p>These aborted or returned an unrelated table. They now abort with an accurate explanation and a pointer to the real source, and are candidates for removal in a later release.</p>
 <ul><li>
-<code><a href="../reference/ato-defunct.html">ato_whm()</a></code>: no Working Holiday Maker resource exists in any ATO package on data.gov.au, current or archived.</li>
+<code>ato_whm()</code>: no Working Holiday Maker resource exists in any ATO package on data.gov.au, current or archived.</li>
 <li>
-<code><a href="../reference/ato-defunct.html">ato_division293()</a></code>: Division 293 is not published as a labelled series. 0.1.0 fell back to Individuals Table 3 and titled the result “ATO Division 293”.</li>
+<code>ato_division293()</code>: Division 293 is not published as a labelled series. 0.1.0 fell back to Individuals Table 3 and titled the result “ATO Division 293”.</li>
 <li>
-<code><a href="../reference/ato-defunct.html">ato_compliance()</a></code>: the ATO annual report is a PDF on ato.gov.au, not open data.</li>
+<code>ato_compliance()</code>: the ATO annual report is a PDF on ato.gov.au, not open data.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="back-catalogue-0-1-1">Back catalogue<a class="anchor" aria-label="anchor" href="#back-catalogue-0-1-1"></a></h3>
 <ul><li><p>The front-matter sheet test matched the whole sheet name, so it caught “Notes” (28 workbooks) but not “Title &amp; notes” (6) or “Individuals Tax Title &amp; Notes” (2). Every release up to 2015-16 was therefore still parsing its title page instead of the data. Now matched as whole words anywhere in the name, which leaves genuine data sheets alone (the pre-2010 GST workbooks open on a sheet named for the income year, e.g. “2000-01”). <code>ato_individuals_postcode(year = "2011-12")</code> returns 5,067 rows instead of 14.</p></li>
-<li><p><code><a href="../reference/ato_super_funds.html">ato_super_funds()</a></code> matched <code>fund0[1-4]</code> only. Releases up to 2012-13 used a single unpadded digit (<code>taxstats2012fund1apraselecteditemsbyyear.xls</code>), so those two years errored. Both now return ~200 rows.</p></li>
+<li><p><code>ato_super_funds()</code> matched <code>fund0[1-4]</code> only. Releases up to 2012-13 used a single unpadded digit (<code>taxstats2012fund1apraselecteditemsbyyear.xls</code>), so those two years errored. Both now return ~200 rows.</p></li>
 <li><p>Net effect: all six core series now resolve across every release from 2011-12 to 2023-24, verified year by year.</p></li>
 </ul></div>
 <div class="section level3">
@@ -213,7 +242,7 @@
 <div class="section level3">
 <h3 id="metadata-and-links-0-1-1">Metadata and links<a class="anchor" aria-label="anchor" href="#metadata-and-links-0-1-1"></a></h3>
 <ul><li><p><code>Language</code> in DESCRIPTION was <code>en-US</code> while the prose is British English throughout. Set to <code>en-GB</code>, which clears 53 spurious spell-check hits (behaviour, catalogue, harmonisation, licence, modelling, organisation and similar). <code>inst/WORDLIST</code> refreshed against the remaining acronyms, surnames and package names; <code>spelling::spell_check_package()</code> is now clean.</p></li>
-<li><p><code><a href="../reference/ato-defunct.html">ato_international()</a></code> cited <code>oecd.org/tax/tax-policy/revenue-statistics.htm</code>, which OECD has since deleted (HTTP 410). Repointed at Revenue Statistics 2025. The 410 was invisible to automated URL checking because oecd.org returns 403 to every request from a non-browser client, valid path or not.</p></li>
+<li><p><code>ato_international()</code> cited <code>oecd.org/tax/tax-policy/revenue-statistics.htm</code>, which OECD has since deleted (HTTP 410). Repointed at Revenue Statistics 2025. The 410 was invisible to automated URL checking because oecd.org returns 403 to every request from a non-browser client, valid path or not.</p></li>
 </ul></div>
 <div class="section level3">
 <h3 id="readme-0-1-1">README<a class="anchor" aria-label="anchor" href="#readme-0-1-1"></a></h3>
@@ -247,90 +276,90 @@
 <li>
 <code><a href="../reference/ato_individuals_occupation.html">ato_individuals_occupation()</a></code>: individual tax return items by occupation (ANZSCO), sex, and income range.</li>
 <li>
-<code><a href="../reference/ato_individuals_age.html">ato_individuals_age()</a></code>, <code><a href="../reference/ato_individuals_age.html">ato_individuals_sex()</a></code>, <code><a href="../reference/ato_individuals_age.html">ato_individuals_state()</a></code>: demographic cuts.</li>
+<code>ato_individuals_age()</code>, <code>ato_individuals_sex()</code>, <code>ato_individuals_state()</code>: demographic cuts.</li>
 </ul></div>
 <div class="section level4">
 <h4 id="companies-and-superannuation-0-1-0">Companies and superannuation<a class="anchor" aria-label="anchor" href="#companies-and-superannuation-0-1-0"></a></h4>
 <ul><li>
 <code><a href="../reference/ato_companies.html">ato_companies()</a></code>: Company Taxation Statistics across all nine Company Tables via <code>table = ...</code>: snapshot, key_items_by_size, entity_type, industry (default), industry_by_size, sub_industry, taxable_status, source, expenses.</li>
 <li>
-<code><a href="../reference/ato_super_funds.html">ato_super_funds()</a></code>: APRA-regulated superannuation fund and Self-Managed Superannuation Fund (SMSF) aggregates.</li>
+<code>ato_super_funds()</code>: APRA-regulated superannuation fund and Self-Managed Superannuation Fund (SMSF) aggregates.</li>
 </ul></div>
 <div class="section level4">
 <h4 id="other-entities-transparency-and-aggregates-0-1-0">Other entities, transparency, and aggregates<a class="anchor" aria-label="anchor" href="#other-entities-transparency-and-aggregates-0-1-0"></a></h4>
 <ul><li>
 <code><a href="../reference/ato_top_taxpayers.html">ato_top_taxpayers()</a></code>: Corporate Tax Transparency release with sheet switch between <code>income_tax</code> and <code>prrt</code> (Petroleum Resource Rent Tax filers).</li>
 <li>
-<code><a href="../reference/ato_gst.html">ato_gst()</a></code>: Goods and Services Tax tables and Activity Statement Ratios.</li>
+<code>ato_gst()</code>: Goods and Services Tax tables and Activity Statement Ratios.</li>
 <li>
-<code><a href="../reference/ato_industry.html">ato_industry()</a></code>: industry-level aggregates derived from Individual and Company tables.</li>
+<code>ato_industry()</code>: industry-level aggregates derived from Individual and Company tables.</li>
 </ul></div>
 <div class="section level4">
 <h4 id="integrity-incentives-and-international-0-1-0">Integrity, incentives, and international<a class="anchor" aria-label="anchor" href="#integrity-incentives-and-international-0-1-0"></a></h4>
 <ul><li>
-<code><a href="../reference/ato_tax_gaps.html">ato_tax_gaps()</a></code>: annual Tax Gap estimates across tax heads (individuals, small business, large corporate, GST, excise, PRRT, superannuation guarantee). Treasury cites this series in every MYEFO.</li>
+<code>ato_tax_gaps()</code>: annual Tax Gap estimates across tax heads (individuals, small business, large corporate, GST, excise, PRRT, superannuation guarantee). Treasury cites this series in every MYEFO.</li>
 <li>
-<code><a href="../reference/ato_rdti.html">ato_rdti()</a></code>: Research and Development Tax Incentive claimants, expenditure, and offset data.</li>
+<code>ato_rdti()</code>: Research and Development Tax Incentive claimants, expenditure, and offset data.</li>
 <li>
-<code><a href="../reference/ato_irpd.html">ato_irpd()</a></code>: International Related Party Dealings across annual packages from 2019-20 (Table 1 totals, Table 2 by jurisdiction, Table 3 chart-data index). Core BEPS and transfer-pricing dataset.</li>
+<code>ato_irpd()</code>: International Related Party Dealings across annual packages from 2019-20 (Table 1 totals, Table 2 by jurisdiction, Table 3 chart-data index). Core BEPS and transfer-pricing dataset.</li>
 </ul></div>
 <div class="section level4">
 <h4 id="excise-small-business-and-education-loans-0-1-0">Excise, small business, and education loans<a class="anchor" aria-label="anchor" href="#excise-small-business-and-education-loans-0-1-0"></a></h4>
 <ul><li>
-<code><a href="../reference/ato_excise.html">ato_excise()</a></code>: excise rate schedule, Fuel Tax Credit rates, beer clearances, and spirits and other excisable beverages.</li>
+<code>ato_excise()</code>: excise rate schedule, Fuel Tax Credit rates, beer clearances, and spirits and other excisable beverages.</li>
 <li>
-<code><a href="../reference/ato_sme_benchmarks.html">ato_sme_benchmarks()</a></code>: Small Business Benchmarks (industry-specific cost-to-turnover and related ratios).</li>
+<code>ato_sme_benchmarks()</code>: Small Business Benchmarks (industry-specific cost-to-turnover and related ratios).</li>
 <li>
-<code><a href="../reference/ato_help.html">ato_help()</a></code>: Study and Training Support Loan statistics covering HELP, AASL (Australian Apprenticeship Support Loans), and VSL (VET Student Loans).</li>
+<code>ato_help()</code>: Study and Training Support Loan statistics covering HELP, AASL (Australian Apprenticeship Support Loans), and VSL (VET Student Loans).</li>
 </ul></div>
 <div class="section level4">
 <h4 id="extended-coverage-0-1-0">Extended coverage<a class="anchor" aria-label="anchor" href="#extended-coverage-0-1-0"></a></h4>
 <ul><li>
-<code><a href="../reference/ato_tax_expenditures.html">ato_tax_expenditures()</a></code>: Treasury Tax Expenditures and Insights Statement (TEIS).</li>
+<code>ato_tax_expenditures()</code>: Treasury Tax Expenditures and Insights Statement (TEIS).</li>
 <li>
-<code><a href="../reference/ato_fuel_tax_credits.html">ato_fuel_tax_credits()</a></code>: FTC claims and rates.</li>
+<code>ato_fuel_tax_credits()</code>: FTC claims and rates.</li>
 <li>
-<code><a href="../reference/ato-defunct.html">ato_division293()</a></code>: Division 293 additional contributions tax data.</li>
+<code>ato_division293()</code>: Division 293 additional contributions tax data.</li>
 <li>
-<code><a href="../reference/ato_prrt.html">ato_prrt()</a></code>: Petroleum Resource Rent Tax aggregates.</li>
+<code>ato_prrt()</code>: Petroleum Resource Rent Tax aggregates.</li>
 <li>
-<code><a href="../reference/ato-defunct.html">ato_compliance()</a></code>: ATO compliance activity statistics.</li>
+<code>ato_compliance()</code>: ATO compliance activity statistics.</li>
 <li>
-<code><a href="../reference/ato_medicare_levy.html">ato_medicare_levy()</a></code>: Medicare Levy Surcharge aggregates.</li>
+<code>ato_medicare_levy()</code>: Medicare Levy Surcharge aggregates.</li>
 <li>
-<code><a href="../reference/ato-defunct.html">ato_whm()</a></code>: Working Holiday Maker tax filings.</li>
+<code>ato_whm()</code>: Working Holiday Maker tax filings.</li>
 </ul></div>
 <div class="section level4">
 <h4 id="sibling-helpers-0-1-0">Sibling helpers<a class="anchor" aria-label="anchor" href="#sibling-helpers-0-1-0"></a></h4>
 <ul><li>
-<code><a href="../reference/ato-defunct.html">ato_state_tax()</a></code>: ABS 5506.0 state and territory taxation.</li>
+<code>ato_state_tax()</code>: ABS 5506.0 state and territory taxation.</li>
 <li>
-<code><a href="../reference/ato-defunct.html">ato_international()</a></code>: OECD Revenue Statistics.</li>
+<code>ato_international()</code>: OECD Revenue Statistics.</li>
 <li>
-<code><a href="../reference/ato-defunct.html">ato_rba()</a></code>: RBA H1 Commonwealth Government Receipts.</li>
+<code>ato_rba()</code>: RBA H1 Commonwealth Government Receipts.</li>
 </ul></div>
 </div>
 <div class="section level3">
 <h3 id="reproducibility-spine-0-1-0">Reproducibility spine<a class="anchor" aria-label="anchor" href="#reproducibility-spine-0-1-0"></a></h3>
 <ul><li>
-<code><a href="../reference/ato_snapshot.html">ato_snapshot()</a></code>: pin a session snapshot date, recorded in every <code>ato_tbl</code> provenance header, manifest entry, and citation.</li>
+<code>ato_snapshot()</code>: pin a session snapshot date, recorded in every <code>ato_tbl</code> provenance header, manifest entry, and citation.</li>
 <li>
-<code><a href="../reference/ato_sha256.html">ato_sha256()</a></code>: SHA-256 digest of a file or in-memory object. Cached downloads carry a sidecar hash verified on every cache hit; drift warns with both hash prefixes.</li>
+<code>ato_sha256()</code>: SHA-256 digest of a file or in-memory object. Cached downloads carry a sidecar hash verified on every cache hit; drift warns with both hash prefixes.</li>
 <li>
-<code><a href="../reference/ato_manifest.html">ato_manifest()</a></code>, <code><a href="../reference/ato_manifest_clear.html">ato_manifest_clear()</a></code>, <code><a href="../reference/ato_manifest_write.html">ato_manifest_write()</a></code>: session registry of every fetch (URL, CKAN IDs, SHA-256, size, timestamp, snapshot pin, R and ato versions). Output as data frame, YAML, JSON, or CSV for paper appendices.</li>
+<code>ato_manifest()</code>, <code>ato_manifest_clear()</code>, <code>ato_manifest_write()</code>: session registry of every fetch (URL, CKAN IDs, SHA-256, size, timestamp, snapshot pin, R and ato versions). Output as data frame, YAML, JSON, or CSV for paper appendices.</li>
 <li>
-<code><a href="../reference/ato_deposit_zenodo.html">ato_deposit_zenodo()</a></code>: stage a Zenodo deposit payload for the session manifest. Dry run by default; call with <code>upload = TRUE</code> and a <code>ZENODO_TOKEN</code> to mint a DOI.</li>
+<code>ato_deposit_zenodo()</code>: stage a Zenodo deposit payload for the session manifest. Dry run by default; call with <code>upload = TRUE</code> and a <code>ZENODO_TOKEN</code> to mint a DOI.</li>
 <li>
-<code><a href="../reference/ato_cite.html">ato_cite()</a></code>: citation helper producing plain text, BibTeX, or APA output from an <code>ato_tbl</code> or URL, with optional SHA-256 digest, snapshot date, and <code>doi =</code> argument.</li>
+<code>ato_cite()</code>: citation helper producing plain text, BibTeX, or APA output from an <code>ato_tbl</code> or URL, with optional SHA-256 digest, snapshot date, and <code>doi =</code> argument.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="harmonisation-and-reconciliation-0-1-0">Harmonisation and reconciliation<a class="anchor" aria-label="anchor" href="#harmonisation-and-reconciliation-0-1-0"></a></h3>
 <ul><li>
-<code><a href="../reference/ato_crosswalk.html">ato_crosswalk()</a></code>: bundled classification and reference tables (ANZSIC 2006 to 2020, ANZSCO 2013 to 2021, postcode-state anchors, ABS CPI annual, ABS ERP annual, Final Budget Outcome reference totals).</li>
+<code>ato_crosswalk()</code>: bundled classification and reference tables (ANZSIC 2006 to 2020, ANZSCO 2013 to 2021, postcode-state anchors, ABS CPI annual, ABS ERP annual, Final Budget Outcome reference totals).</li>
 <li>
-<code><a href="../reference/ato_harmonise.html">ato_harmonise()</a></code>: rename columns to canonical names across multi-year panels using <code>ATO_COL_VARIANTS</code>.</li>
+<code>ato_harmonise()</code>: rename columns to canonical names across multi-year panels using <code>ATO_COL_VARIANTS</code>.</li>
 <li>
-<code><a href="../reference/ato_reconcile.html">ato_reconcile()</a></code>: compare an aggregate against the published Final Budget Outcome figure for the same year and measure; warns on gaps above 5 per cent.</li>
+<code>ato_reconcile()</code>: compare an aggregate against the published Final Budget Outcome figure for the same year and measure; warns on gaps above 5 per cent.</li>
 <li>
 <code><a href="../reference/ato_deflate.html">ato_deflate()</a></code>: nominal AUD to real AUD in a base year using bundled ABS CPI.</li>
 <li>
@@ -339,20 +368,20 @@
 <div class="section level3">
 <h3 id="microdata-bridge-0-1-0">Microdata bridge<a class="anchor" aria-label="anchor" href="#microdata-bridge-0-1-0"></a></h3>
 <ul><li>
-<code><a href="../reference/ato_to_taxstats.html">ato_to_taxstats()</a></code>: rename columns between ATO aggregate schema and the <code>taxstats</code> 2 per cent microdata sample schema, in either direction.</li>
+<code>ato_to_taxstats()</code>: rename columns between ATO aggregate schema and the <code>taxstats</code> 2 per cent microdata sample schema, in either direction.</li>
 <li>
-<code><a href="../reference/ato_to_taxstats.html">ato_schema_map()</a></code>: return the full column-name mapping.</li>
+<code>ato_schema_map()</code>: return the full column-name mapping.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="utilities-0-1-0">Utilities<a class="anchor" aria-label="anchor" href="#utilities-0-1-0"></a></h3>
 <ul><li>
-<code><a href="../reference/ato_cache_info.html">ato_cache_info()</a></code>, <code><a href="../reference/ato_clear_cache.html">ato_clear_cache()</a></code>: cache management.</li>
+<code>ato_cache_info()</code>, <code><a href="../reference/ato_clear_cache.html">ato_clear_cache()</a></code>: cache management.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="data-handling-0-1-0">Data handling<a class="anchor" aria-label="anchor" href="#data-handling-0-1-0"></a></h3>
 <ul><li>ATO confidentiality-suppression tokens (<code>np</code>, <code>n.p.</code>, <code>*</code>, and others) are coerced to <code>NA</code> by <code>ato_fetch_csv()</code> and <code>ato_fetch_xlsx()</code> so numeric columns stay numeric.</li>
 <li>XLSX header auto-detection: scans up to 15 rows to find the column-header row, handling ATO workbooks that lead with a title, narrative, or Notes sheet.</li>
-<li>Every returned <code>ato_tbl</code> carries provenance attributes (source URL, CC licence, retrieval time, title) exposed via <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="../reference/ato_cite.html">ato_cite()</a></code>.</li>
+<li>Every returned <code>ato_tbl</code> carries provenance attributes (source URL, CC licence, retrieval time, title) exposed via <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code>ato_cite()</code>.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="vignettes-0-1-0">Vignettes<a class="anchor" aria-label="anchor" href="#vignettes-0-1-0"></a></h3>

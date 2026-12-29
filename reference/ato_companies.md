@@ -4,13 +4,14 @@ The Companies tables of Taxation Statistics:
 
 - `"industry"`:
 
-  All items of the company tax return, by industry (ANZSIC group, three
-  digits).
+  All items of the company tax return, by industry group (three digits
+  of the ANZSIC industry classification).
 
 - `"sub_industry"`:
 
-  The same by business activity (five digits). Activities with few
-  companies are put together.
+  The same by business activity (five digits), from 2015-16. Activities
+  with few companies are put together. The first three releases have few
+  items, and net tax is in it from 2018-19.
 
 - `"snapshot"`:
 
@@ -18,8 +19,8 @@ The Companies tables of Taxation Statistics:
 
 - `"industry_by_year"`:
 
-  A few main items by industry, for every year from 2009-10. In releases
-  since 2017-18.
+  A few main items by industry group, for every year from 2009-10. In
+  releases from 2017-18, and with net tax from 2022-23.
 
 - `"net_tax"`:
 
@@ -36,7 +37,7 @@ The Companies tables of Taxation Statistics:
 
 - `"size"`:
 
-  All items, by size and range of taxable income. In releases since
+  All items, by size and range of taxable income. In releases from
   2022-23.
 
 - `"ratios"`:
@@ -46,7 +47,8 @@ The Companies tables of Taxation Statistics:
 
 - `"international"`:
 
-  Dealings with related parties abroad, by year.
+  Dealings with related parties abroad, for every year from 2012-13. In
+  releases from 2013-14.
 
 ## Usage
 
@@ -64,13 +66,16 @@ ato_companies(
 
 Australian Taxation Office, Taxation Statistics, on
 [data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice).
+Industries: Australian Bureau of Statistics, Australian and New Zealand
+Standard Industrial Classification (ANZSIC) 2006.
 
 ## Arguments
 
 - year:
 
-  Income year, such as `"2023-24"`, or `"latest"`. A number is the year
-  it starts in. Give several for a panel.
+  Income year, such as `"2023-24"`, or `"latest"`. The first is
+  `"2011-12"`. A number is the year it starts in. Give several to put
+  the years on top of each other.
 
 - table:
 
@@ -78,7 +83,7 @@ Australian Taxation Office, Taxation Statistics, on
 
 - industry:
 
-  Text to look for in the names of industries, such as `"mining"`, for
+  Keep industries whose name contains this text, such as `"mining"`, for
   the tables by industry.
 
 - history:
@@ -88,57 +93,30 @@ Australian Taxation Office, Taxation Statistics, on
 
 ## Value
 
-A data frame. For tables of all items there is one row per group, and
-for each item the number of companies with it, in a column that ends in
-`_no`, and its amount in Australian dollars of the year. `"snapshot"`
-and `"international"` have one row per item instead: see
-[`ato_individuals()`](https://charlescoverdale.github.io/ato/reference/ato_individuals.md)
-for the columns.
+A data frame. For most tables there is one row per group, and for each
+item the number of companies with it, in a column that ends in `_no`,
+and its amount in Australian dollars of the year. `"snapshot"` and
+`"international"` have one row per item instead, with the columns of
+[`ato_individuals()`](https://charlescoverdale.github.io/ato/reference/ato_individuals.md).
+Their `unit` is `NA` where the ATO gives none.
 
 ## Details
 
 The ATO renumbers these tables from year to year, so the package finds
-each by the name of its file. Size is the ATO's grouping by total
-business income.
-
-Up to version 0.1.2 five of these labels gave a table other than the one
-they named. `"key_items_by_size"`, `"industry_by_size"`, `"source"` and
-`"expenses"` stand for tables the ATO does not publish and are gone.
-
-## References
-
-Australian Taxation Office (annual). *Taxation Statistics*.
-<https://www.ato.gov.au/about-ato/research-and-statistics/in-detail/taxation-statistics/>
-
-Australian Bureau of Statistics (2013). *Australian and New Zealand
-Standard Industrial Classification (ANZSIC), 2006 (Revision 2.0)*.
-Catalogue 1292.0.
+each by the name of its file. A release that does not have a table gives
+an error. Size is the ATO's grouping by total income: micro companies
+have under AUD 2 million, and very large ones AUD 250 million or more.
 
 ## See also
 
 Other companies:
-[`ato_industry()`](https://charlescoverdale.github.io/ato/reference/ato_industry.md),
-[`ato_irpd()`](https://charlescoverdale.github.io/ato/reference/ato_irpd.md),
-[`ato_rdti()`](https://charlescoverdale.github.io/ato/reference/ato_rdti.md),
-[`ato_sme_benchmarks()`](https://charlescoverdale.github.io/ato/reference/ato_sme_benchmarks.md),
-[`ato_top_taxpayers()`](https://charlescoverdale.github.io/ato/reference/ato_top_taxpayers.md),
-[`ato_vttc()`](https://charlescoverdale.github.io/ato/reference/ato_vttc.md)
+[`ato_top_taxpayers()`](https://charlescoverdale.github.io/ato/reference/ato_top_taxpayers.md)
 
 ## Examples
 
 ``` r
-# \donttest{
-op <- options(ato.cache_dir = tempdir())
-try({
-  mining <- ato_companies("2023-24", industry = "mining")
-  mining[, c("fine_industry", "companies_no", "total_income", "net_tax")]
-})
-#> Waiting 2s for retry backoff ■■■■■■■■■■■■■■■                 
-#> Waiting 2s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Error : Could not look up the dataset "taxation-statistics-2023-24".
-#> ✖ data.gov.au answered with an error (HTTP 503).
-#> ℹ If data.gov.au is down for long, see `?ato` for how to read the Internet
-#>   Archive's copies.
-options(op)
-# }
+if (FALSE) { # interactive()
+mining <- ato_companies("2023-24", industry = "mining")
+mining[, c("fine_industry", "companies_no", "total_income", "net_tax")]
+}
 ```

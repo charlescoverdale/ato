@@ -2,11 +2,36 @@
 
 ## ato (development version)
 
-Every function was compared with the ATO’s own files, and most were
-rewritten. **Results and column names change.** Read the first two
-sections before updating code that uses the package.
+### Cut to ten functions
+
+The package had 50 functions. It now does one job: read the ATO’s
+statistics on people and companies. Many of the others read a single
+file that the ATO moves, renames or stops publishing, and broke when it
+did.
+[`ato_download()`](https://charlescoverdale.github.io/ato/reference/ato_download.md)
+reads any of those files. Fewer functions can be checked more
+thoroughly.
+
+| Removed | Use instead |
+|----|----|
+| `ato_individuals_age()`, `ato_individuals_sex()`, `ato_individuals_state()`, `ato_medicare_levy()` | [`ato_individuals()`](https://charlescoverdale.github.io/ato/reference/ato_individuals.md) for sex, state, age and Medicare levy; `ato_download("taxation-statistics-2023-24", "individual02")` and the files after it for cross-tables |
+| `ato_industry()` | [`ato_companies()`](https://charlescoverdale.github.io/ato/reference/ato_companies.md); `ato_download("taxation-statistics-2023-24", "individual05")` for people |
+| `ato_super_funds()`, `ato_gst()`, `ato_fbt()`, `ato_payg()`, `ato_prrt()`, `ato_charities()` | `ato_download("taxation-statistics-2023-24", "fund02")`, and the same with `gst`, `fbt`, `payg` or `charities` and the number of the table |
+| `ato_irpd()` | `ato_companies(table = "international")` |
+| `ato_excise()`, `ato_fuel_tax_credits()`, `ato_help()`, `ato_rdti()`, `ato_sme_benchmarks()`, `ato_tax_gaps()`, `ato_vttc()` | [`ato_catalog()`](https://charlescoverdale.github.io/ato/reference/ato_catalog.md) to find the dataset, then [`ato_download()`](https://charlescoverdale.github.io/ato/reference/ato_download.md) |
+| `ato_tax_expenditures()` | The Treasury’s Tax Expenditures and Insights Statement |
+| `ato_meta()` | `ato_catalog(dataset = )` |
+| `ato_reconcile()` | The Final Budget Outcome, on budget.gov.au |
+| `ato_crosswalk()` | The classifications on the Australian Bureau of Statistics’ website. [`?ato_deflate`](https://charlescoverdale.github.io/ato/reference/ato_deflate.md) and [`?ato_per_capita`](https://charlescoverdale.github.io/ato/reference/ato_per_capita.md) say where the prices and population are |
+| `ato_harmonise()`, `ato_to_taxstats()`, `ato_schema_map()` | Nothing: columns have the same names in every year |
+| `ato_cite()`, `ato_manifest()`, `ato_manifest_write()`, `ato_manifest_clear()`, `ato_snapshot()`, `ato_sha256()`, `ato_deposit_zenodo()` | `attr(x, "source")` has the address of the file behind a table |
+| `ato_cache_info()` | `list.files(tools::R_user_dir("ato", "cache"))` |
+| `ato_state_tax()`, `ato_international()`, `ato_rba()`, `ato_compliance()`, `ato_division293()`, `ato_whm()` | Nothing: they never returned what they were for |
 
 ### Results that were wrong
+
+These faults are in version 0.1.2. Every function that stays was
+compared with the ATO’s own files.
 
 - Five of the nine tables of
   [`ato_companies()`](https://charlescoverdale.github.io/ato/reference/ato_companies.md)
@@ -16,194 +41,108 @@ sections before updating code that uses the package.
   `"key_items_by_size"` net tax by type. The package went by the number
   of a table, and the ATO renumbers them. Every table is now found by
   what its file says it holds. `"sub_industry"` gives five-digit
-  business activities, and the other four names are errors that say what
-  to use.
-
-- `ato_gst("2023-24", "industry")` gave the figures of 2024-25, because
-  the ATO puts a newer table in that release. The industry and size
-  tables of
-  [`ato_fbt()`](https://charlescoverdale.github.io/ato/reference/ato_fbt.md)
-  and the activity statement ratios had the same fault. The year is now
-  read from the table’s own title.
-
-- `ato_gst("2015-16", "industry")` gave petroleum resource rent tax, and
-  `table = "state"` refunds and payments by size. The ATO has no table
-  of GST by state.
+  business activities. The other four names are gone. Use `"size"`,
+  `"international"`, `"industry_by_year"` and `"net_tax"`.
 
 - Older tables have rows of totals among the industries, and these were
   kept. The net tax of companies by industry added up to AUD 200.7
   billion for 2013-14. The ATO’s total is AUD 66.9 billion. Totals are
-  now left out of tables by industry.
+  now left out.
 
-- `ato_super_funds(type = "smsf")` gave the same file whatever the year:
-  a count of funds and members from a quarterly report. It now gives the
-  yearly table of self-managed funds. `"all"` had only the larger,
-  APRA-regulated funds, and now has both.
-
-- Several years at once lost columns whose heading had a footnote number
-  in one year and not in another. Companies by industry for 2013-14 and
-  2023-24 came back without the number of companies. Footnote numbers
-  are now removed, and a column that some years lack is kept.
-
-- `ato_industry(entity = "all")` put a table by industry group on top of
-  one by sex and state, and called every row `"all"`. It now adds both
-  up to broad industries and says which rows are companies and which are
-  people.
-
-- `ato_individuals_occupation("2011-12")` looked for the table of
-  percentiles.
-
-- [`ato_medicare_levy()`](https://charlescoverdale.github.io/ato/reference/ato_medicare_levy.md)
-  returned the same table whatever `component` was.
-
-- `ato_excise("beer")` and `ato_excise("spirits")` returned descriptions
-  of tariff items. They now return the litres cleared each week.
+- [`ato_individuals_postcode()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_postcode.md)
+  had two rows for each postcode, one for people who paid tax and one
+  for people who did not, and the help did not say so. It now has one
+  row. `detail = TRUE` gives the two.
 
 - `ato_individuals_postcode(postcode = "0800")` found nothing, because
   postcodes in the Northern Territory lost their first zero.
 
-- [`ato_schema_map()`](https://charlescoverdale.github.io/ato/reference/ato_to_taxstats.md)
-  paired 14 of its 24 names with variables that the ATO’s sample files
-  do not have, and `net_tax` with the tax-free threshold. Each pair now
-  comes from the ATO’s description of the variable.
+- `ato_individuals_occupation("2011-12")` looked for the table of
+  percentiles.
+
+- `ato_top_taxpayers("2013-14")` had 1,563 of the 1,859 companies.
+  `sheet = "prrt"` gave income tax and not petroleum resource rent tax
+  for 2013-14 to 2015-16.
 
 - [`ato_top_taxpayers()`](https://charlescoverdale.github.io/ato/reference/ato_top_taxpayers.md)
   said that a blank amount was held back. The law does not let the ATO
-  publish an amount of zero or less, so a blank means no tax to pay. The
-  help says so now. `late = TRUE` adds companies that lodged after an
-  earlier report.
+  publish an amount of zero or less, so a blank means no tax to pay.
 
-- [`ato_reconcile()`](https://charlescoverdale.github.io/ato/reference/ato_reconcile.md)
-  said that gaps of 1 to 3 per cent from the budget are normal. From
-  2019-20 to 2023-24 they ran from 6 per cent below to 10 per cent above
-  for people and companies. The default `tolerance` is now 10 per cent.
+- Several years at once lost columns whose heading had a footnote number
+  in one year and not in another. Companies by industry for 2013-14 and
+  2023-24 came back without the number of companies. A column that some
+  years lack is now kept.
 
-- The guide to the arithmetic used a price index that the package had
-  replaced. The other guides had never been run. All are new, and built
-  from the ATO’s files.
+### What changed in how you use it
 
-### New shape of results
-
-- Tables with one column for each year, such as
-  [`ato_individuals()`](https://charlescoverdale.github.io/ato/reference/ato_individuals.md),
-  [`ato_super_funds()`](https://charlescoverdale.github.io/ato/reference/ato_super_funds.md),
-  [`ato_gst()`](https://charlescoverdale.github.io/ato/reference/ato_gst.md),
-  [`ato_fbt()`](https://charlescoverdale.github.io/ato/reference/ato_fbt.md),
-  [`ato_prrt()`](https://charlescoverdale.github.io/ato/reference/ato_prrt.md)
-  and
-  [`ato_irpd()`](https://charlescoverdale.github.io/ato/reference/ato_irpd.md),
-  now have one row for each item, with `year`, `section`, `item`, `unit`
-  and `value`. They give the year you ask for, or with `history = TRUE`
-  every year in the file.
-- [`ato_individuals_age()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_age.md),
-  [`ato_individuals_sex()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_age.md)
-  and
-  [`ato_individuals_state()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_age.md)
-  add the ATO’s cross-table up to one row for each age, sex or state.
-  [`ato_individuals_postcode()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_postcode.md)
-  has one row for each postcode, and `detail = TRUE` splits them by
-  taxable status.
+- Results are plain data frames, with the address of the file in
+  `attr(x, "source")`.
+- [`ato_individuals()`](https://charlescoverdale.github.io/ato/reference/ato_individuals.md)
+  has one row for each item, with `year`, `section`, `item`, `unit` and
+  `value`. It had a column for each year. You get the year you ask for,
+  or with `history = TRUE` every year since 1978-79.
 - The same thing has the same name in every year and table: `year`,
-  `sex`, `state`, `postcode`, `age_range`, `broad_industry`,
-  `fine_industry`, `taxable_income_or_loss`. Industries have the names
-  and numbers of the standard classification, which older releases leave
-  out. Headings that the ATO worded differently or misspelt in some
-  years (“Returns no.” for companies, “Value of claims”, “Busiess
-  status”) are brought into line.
-- [`ato_sme_benchmarks()`](https://charlescoverdale.github.io/ato/reference/ato_sme_benchmarks.md),
-  [`ato_excise()`](https://charlescoverdale.github.io/ato/reference/ato_excise.md)
-  and
-  [`ato_help()`](https://charlescoverdale.github.io/ato/reference/ato_help.md)
-  have one row for each figure where they had a column for each range,
-  date or year.
-  [`ato_tax_gaps()`](https://charlescoverdale.github.io/ato/reference/ato_tax_gaps.md)
-  gives the latest estimates. `published = "all"` gives those of earlier
-  years too.
-- `ato_crosswalk("anzsic")` has all 562 business industry codes and
-  `ato_crosswalk("postcode")` 2,618 postcodes. They had 19 and 8 rows.
-
-### Functions that are gone
-
-These never returned what they were for, and now say so with an error of
-class `ato_removed`:
-[`ato_state_tax()`](https://charlescoverdale.github.io/ato/reference/ato-defunct.md)
-(always empty),
-[`ato_international()`](https://charlescoverdale.github.io/ato/reference/ato-defunct.md)
-(five numbers typed into the package),
-[`ato_rba()`](https://charlescoverdale.github.io/ato/reference/ato-defunct.md)
-(a table without tax in it), and
-[`ato_compliance()`](https://charlescoverdale.github.io/ato/reference/ato-defunct.md),
-[`ato_division293()`](https://charlescoverdale.github.io/ato/reference/ato-defunct.md)
-and
-[`ato_whm()`](https://charlescoverdale.github.io/ato/reference/ato-defunct.md)
-(no such data).
-
-### New
-
-- [`ato_tax_expenditures()`](https://charlescoverdale.github.io/ato/reference/ato_tax_expenditures.md)
-  works. It reads the Treasury’s Tax Expenditures and Insights
-  Statements from 2023-24.
-- `options(ato.base_url = )` reads the Internet Archive’s copies while
-  data.gov.au is down. Files already used still work without it.
-- [`ato_deposit_zenodo()`](https://charlescoverdale.github.io/ato/reference/ato_deposit_zenodo.md)
-  deposits the files themselves. It used to send only the list of them.
+  `sex`, `state`, `postcode`, `broad_industry`, `fine_industry`,
+  `net_tax`. Footnote numbers are gone from the names.
+- `year` can be left out for the newest release.
+- [`ato_top_taxpayers()`](https://charlescoverdale.github.io/ato/reference/ato_top_taxpayers.md)
+  has no `entity_type`. The report does not say which companies are
+  public, private or foreign, and every company came back whatever you
+  chose, with a warning.
+- [`ato_download()`](https://charlescoverdale.github.io/ato/reference/ato_download.md)
+  has `parse = "raw"` for the cells of a sheet as they are, and picks
+  the first sheet that is not notes. `pattern` must match one file, or
+  you get an error that lists the matches. It used to take one of them.
+  `"csv"` and `"xlsx"` are gone, since the package can tell.
 - [`ato_companies()`](https://charlescoverdale.github.io/ato/reference/ato_companies.md)
-  has tables by net tax, type, taxable status and size, and dealings
-  with related parties.
-  [`ato_payg()`](https://charlescoverdale.github.io/ato/reference/ato_payg.md),
-  [`ato_fbt()`](https://charlescoverdale.github.io/ato/reference/ato_fbt.md)
-  and
-  [`ato_charities()`](https://charlescoverdale.github.io/ato/reference/ato_charities.md)
-  have more tables too.
+  has new tables: `"net_tax"`, `"size"`, `"industry_by_year"`,
+  `"ratios"` and `"international"`.
+- The option `ato.check_staleness` has no effect. The package always
+  asks whether a file has changed.
 
-### Bug fixes
+### Downloads
 
-- [`ato_clear_cache()`](https://charlescoverdale.github.io/ato/reference/ato_clear_cache.md)
-  deletes only files that ato downloaded. If you had pointed
-  `options(ato.cache_dir = )` at a folder that held your own work, it
-  deleted everything in it, including subfolders. The default cache
-  folder was never affected.
-- A site that does not answer is no longer reported as a dataset that
-  does not exist. The errors have the classes `ato_unavailable` and
+- While data.gov.au is down you get your saved copy, or else the
+  Internet Archive’s copy, with a warning that gives its date.
+- A site that does not answer is no longer reported as a file that does
+  not exist. The errors have the classes `ato_unavailable` and
   `ato_not_found`.
-- A long wait asked for by the site is reported, not slept through. One
-  call to
-  [`ato_rdti()`](https://charlescoverdale.github.io/ato/reference/ato_rdti.md)
-  ran for over 30 minutes.
 - A web page, an empty reply or a download that was cut short is never
   saved as data, and never replaces a good copy. A file that the ATO has
   changed is downloaded again.
 - Text in a column of figures is an error. It used to turn into missing
   values, or make the whole column text.
-- `"2022-24"` is not accepted as a year.
-- [`ato_deflate()`](https://charlescoverdale.github.io/ato/reference/ato_deflate.md)
-  gives a clear error for a base year without a price index.
-- [`ato_sha256()`](https://charlescoverdale.github.io/ato/reference/ato_sha256.md)
-  always gives a SHA-256 digest. Without the digest package it gave an
-  MD5 sum.
-- `ato_crosswalk("erp")` includes 30 June 2026.
+- [`ato_clear_cache()`](https://charlescoverdale.github.io/ato/reference/ato_clear_cache.md)
+  deletes only files that ato downloaded. If you had pointed
+  `options(ato.cache_dir = )` at a folder that held your own work, it
+  deleted everything in it, including subfolders. The default cache
+  folder was never affected.
+- Arguments are checked before anything is downloaded. `"2022-24"` is
+  not accepted as a year.
 
-### Corrected references
+### If you used a removed function
 
-Every reference in the help pages was looked up. These were wrong:
+These faults are in version 0.1.2 too:
 
-- The corporate tax transparency data are published under section 3C of
-  the Taxation Administration Act 1953. The help and README said “Part
-  5-25”.
-- [`ato_fuel_tax_credits()`](https://charlescoverdale.github.io/ato/reference/ato_fuel_tax_credits.md)
-  gave the wrong authors for “Fossil fuel subsidies in Australia”. It is
-  by Campbell, Littleton and Armistead.
-- [`ato_whm()`](https://charlescoverdale.github.io/ato/reference/ato-defunct.md)
-  cited a “Working Holiday Maker Reform Act 2016”, which is not the name
-  of any Act.
-- [`ato_top_taxpayers()`](https://charlescoverdale.github.io/ato/reference/ato_top_taxpayers.md)
-  called the Treasury’s 2013 discussion paper an exposure draft.
-- Reports that say nothing about the function citing them are gone,
-  among them Productivity Commission inquiries on migration and health.
-- ANZSIC, the industry classification, has no 2020 edition.
-  [`ato_companies()`](https://charlescoverdale.github.io/ato/reference/ato_companies.md)
-  warned that releases from 2022-23 use one, and
-  `ato_crosswalk("anzsic")` had it.
+- `ato_gst("2023-24", "industry")` gave the figures of 2024-25, because
+  the ATO puts a newer table in that release. The industry and size
+  tables of `ato_fbt()` had the same fault.
+  `ato_gst("2015-16", "industry")` gave petroleum resource rent tax.
+- `ato_super_funds(type = "smsf")` gave the same file whatever the year.
+- `ato_industry(entity = "all")` put a table by industry group on top of
+  one by sex and state, and called every row `"all"`.
+- `ato_medicare_levy()` returned the same table whatever `component`
+  was.
+- `ato_excise("beer")` and `ato_excise("spirits")` returned descriptions
+  of tariff items, not amounts.
+- `ato_schema_map()` paired 14 of its 24 names with variables that the
+  ATO’s sample files do not have, and `net_tax` with the tax-free
+  threshold.
+- `ato_reconcile()` said that gaps of 1 to 3 per cent from the budget
+  are normal. From 2019-20 to 2023-24 they ran from 6 per cent below to
+  10 per cent above for people and companies.
+- `ato_international()` returned five numbers typed into the package,
+  and `ato_state_tax()` was always empty.
 
 ## ato 0.1.2
 
@@ -230,27 +169,23 @@ the published source, and covers more years.
   includes the revisions after the 2021 Census; several years moved by
   30,000 to 70,000 people. It runs to June 2025 (previously June 2024).
 
-- **Budget reference totals**
-  ([`ato_reconcile()`](https://charlescoverdale.github.io/ato/reference/ato_reconcile.md)):
-  the bundled values did not match the Final Budget Outcome tables they
-  cited (company tax 2023-24: 129.2 against the FBO’s 141.2 billion;
-  individuals 2022-23: 316.4 against 296.7 billion). They are now read
-  from each FBO’s cash receipts table, 2019-20 to 2025-26, with the
-  edition and table number in the `source` column. Measures:
-  `individuals_income_tax_net`, `company_tax_net`, `gst_net`,
-  `fringe_benefits_tax`, `superannuation_fund_taxes`,
-  `fuel_excise_and_customs`, `excise_and_customs_duty` and
-  `taxation_receipts`. `fuel_excise_net` (net of fuel tax credits) is
-  replaced by `fuel_excise_and_customs`: the FBO reports fuel excise
-  gross, and fuel tax credits are payments, not receipts. The
-  `superannuation_guarantee_contribution` row, an unsourced indicative
-  figure, is removed.
+- **Budget reference totals** (`ato_reconcile()`): the bundled values
+  did not match the Final Budget Outcome tables they cited (company tax
+  2023-24: 129.2 against the FBO’s 141.2 billion; individuals 2022-23:
+  316.4 against 296.7 billion). They are now read from each FBO’s cash
+  receipts table, 2019-20 to 2025-26, with the edition and table number
+  in the `source` column. Measures: `individuals_income_tax_net`,
+  `company_tax_net`, `gst_net`, `fringe_benefits_tax`,
+  `superannuation_fund_taxes`, `fuel_excise_and_customs`,
+  `excise_and_customs_duty` and `taxation_receipts`. `fuel_excise_net`
+  (net of fuel tax credits) is replaced by `fuel_excise_and_customs`:
+  the FBO reports fuel excise gross, and fuel tax credits are payments,
+  not receipts. The `superannuation_guarantee_contribution` row, an
+  unsourced indicative figure, is removed.
 
 ### Wide tables are usable without cleanup
 
-The year-by-year tables (for example
-[`ato_gst()`](https://charlescoverdale.github.io/ato/reference/ato_gst.md)
-and
+The year-by-year tables (for example `ato_gst()` and
 [`ato_individuals()`](https://charlescoverdale.github.io/ato/reference/ato_individuals.md))
 came back with problems carried over from the spreadsheets:
 
@@ -267,9 +202,7 @@ came back with problems carried over from the spreadsheets:
 **Results change** for
 [`ato_deflate()`](https://charlescoverdale.github.io/ato/reference/ato_deflate.md),
 [`ato_per_capita()`](https://charlescoverdale.github.io/ato/reference/ato_per_capita.md)
-and
-[`ato_reconcile()`](https://charlescoverdale.github.io/ato/reference/ato_reconcile.md);
-the old values were wrong.
+and `ato_reconcile()`; the old values were wrong.
 
 ## ato 0.1.1
 
@@ -317,9 +250,7 @@ is the rule obr was archived under on 2026-08-22.
   [`ato_individuals()`](https://charlescoverdale.github.io/ato/reference/ato_individuals.md)
   returns 846 rows instead of 17;
   [`ato_individuals_occupation()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_occupation.md)
-  3,771 instead of 16;
-  [`ato_tax_gaps()`](https://charlescoverdale.github.io/ato/reference/ato_tax_gaps.md)
-  1,187 instead of 16.
+  3,771 instead of 16; `ato_tax_gaps()` 1,187 instead of 16.
 
 - `ato_ckan_resolve()` returned the first resource matching a single
   regex, in package order. The Snapshot workbooks sit at positions 2 to
@@ -334,9 +265,9 @@ is the rule obr was archived under on 2026-08-22.
   | [`ato_individuals()`](https://charlescoverdale.github.io/ato/reference/ato_individuals.md) | Snapshot 1 (historical tax rates) | Individuals 1 |
   | [`ato_individuals_postcode()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_postcode.md) | Snapshot 7 (49 rows) | Individuals 6 (5,254 rows) |
   | [`ato_individuals_occupation()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_occupation.md) | Snapshot 7 | Individuals 14 |
-  | [`ato_individuals_sex()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_age.md) | Individuals 2 (matched “…method**sex**…”) | Individuals 3 |
-  | [`ato_individuals_state()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_age.md) | Snapshot 7 | Individuals 4 |
-  | [`ato_medicare_levy()`](https://charlescoverdale.github.io/ato/reference/ato_medicare_levy.md) | Individuals 1 (no Medicare columns) | Individuals 3 |
+  | `ato_individuals_sex()` | Individuals 2 (matched “…method**sex**…”) | Individuals 3 |
+  | `ato_individuals_state()` | Snapshot 7 | Individuals 4 |
+  | `ato_medicare_levy()` | Individuals 1 (no Medicare columns) | Individuals 3 |
 
 ### Column matching
 
@@ -356,13 +287,9 @@ is the rule obr was archived under on 2026-08-22.
 
 ### Datasets that moved
 
-- [`ato_fbt()`](https://charlescoverdale.github.io/ato/reference/ato_fbt.md),
-  [`ato_payg()`](https://charlescoverdale.github.io/ato/reference/ato_payg.md)
-  and
-  [`ato_charities()`](https://charlescoverdale.github.io/ato/reference/ato_charities.md)
-  searched for standalone packages that have never existed on
-  data.gov.au. All three are table families inside Taxation Statistics
-  and now resolve there.
+- `ato_fbt()`, `ato_payg()` and `ato_charities()` searched for
+  standalone packages that have never existed on data.gov.au. All three
+  are table families inside Taxation Statistics and now resolve there.
 
 - `ato_fuel_tax_credits(by = "industry")` looked in the Excise Data
   package, which has never carried the industry table. It now reads
@@ -370,11 +297,10 @@ is the rule obr was archived under on 2026-08-22.
   `by = "period"` read the historical FTC rate schedule from Excise
   Data.
 
-- [`ato_vttc()`](https://charlescoverdale.github.io/ato/reference/ato_vttc.md)
-  looked for a resource named after the year. The ATO has replaced the
-  per-year workbooks with a single dated notifications register covering
-  all signatories and years, which is now returned, with a message when
-  a requested year cannot be honoured.
+- `ato_vttc()` looked for a resource named after the year. The ATO has
+  replaced the per-year workbooks with a single dated notifications
+  register covering all signatories and years, which is now returned,
+  with a message when a requested year cannot be honoured.
 
 ### Functions that never had a data source
 
@@ -382,14 +308,13 @@ These aborted or returned an unrelated table. They now abort with an
 accurate explanation and a pointer to the real source, and are
 candidates for removal in a later release.
 
-- [`ato_whm()`](https://charlescoverdale.github.io/ato/reference/ato-defunct.md):
-  no Working Holiday Maker resource exists in any ATO package on
-  data.gov.au, current or archived.
-- [`ato_division293()`](https://charlescoverdale.github.io/ato/reference/ato-defunct.md):
-  Division 293 is not published as a labelled series. 0.1.0 fell back to
-  Individuals Table 3 and titled the result “ATO Division 293”.
-- [`ato_compliance()`](https://charlescoverdale.github.io/ato/reference/ato-defunct.md):
-  the ATO annual report is a PDF on ato.gov.au, not open data.
+- `ato_whm()`: no Working Holiday Maker resource exists in any ATO
+  package on data.gov.au, current or archived.
+- `ato_division293()`: Division 293 is not published as a labelled
+  series. 0.1.0 fell back to Individuals Table 3 and titled the result
+  “ATO Division 293”.
+- `ato_compliance()`: the ATO annual report is a PDF on ato.gov.au, not
+  open data.
 
 ### Back catalogue
 
@@ -402,10 +327,10 @@ candidates for removal in a later release.
   e.g. “2000-01”). `ato_individuals_postcode(year = "2011-12")` returns
   5,067 rows instead of 14.
 
-- [`ato_super_funds()`](https://charlescoverdale.github.io/ato/reference/ato_super_funds.md)
-  matched `fund0[1-4]` only. Releases up to 2012-13 used a single
-  unpadded digit (`taxstats2012fund1apraselecteditemsbyyear.xls`), so
-  those two years errored. Both now return ~200 rows.
+- `ato_super_funds()` matched `fund0[1-4]` only. Releases up to 2012-13
+  used a single unpadded digit
+  (`taxstats2012fund1apraselecteditemsbyyear.xls`), so those two years
+  errored. Both now return ~200 rows.
 
 - Net effect: all six core series now resolve across every release from
   2011-12 to 2023-24, verified year by year.
@@ -436,11 +361,11 @@ candidates for removal in a later release.
   against the remaining acronyms, surnames and package names;
   `spelling::spell_check_package()` is now clean.
 
-- [`ato_international()`](https://charlescoverdale.github.io/ato/reference/ato-defunct.md)
-  cited `oecd.org/tax/tax-policy/revenue-statistics.htm`, which OECD has
-  since deleted (HTTP 410). Repointed at Revenue Statistics 2025. The
-  410 was invisible to automated URL checking because oecd.org returns
-  403 to every request from a non-browser client, valid path or not.
+- `ato_international()` cited
+  `oecd.org/tax/tax-policy/revenue-statistics.htm`, which OECD has since
+  deleted (HTTP 410). Repointed at Revenue Statistics 2025. The 410 was
+  invisible to automated URL checking because oecd.org returns 403 to
+  every request from a non-browser client, valid path or not.
 
 ### README
 
@@ -495,10 +420,8 @@ reproducibility, harmonisation, and interop tooling.
 - [`ato_individuals_occupation()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_occupation.md):
   individual tax return items by occupation (ANZSCO), sex, and income
   range.
-- [`ato_individuals_age()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_age.md),
-  [`ato_individuals_sex()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_age.md),
-  [`ato_individuals_state()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_age.md):
-  demographic cuts.
+- `ato_individuals_age()`, `ato_individuals_sex()`,
+  `ato_individuals_state()`: demographic cuts.
 
 #### Companies and superannuation
 
@@ -507,108 +430,85 @@ reproducibility, harmonisation, and interop tooling.
   `table = ...`: snapshot, key_items_by_size, entity_type, industry
   (default), industry_by_size, sub_industry, taxable_status, source,
   expenses.
-- [`ato_super_funds()`](https://charlescoverdale.github.io/ato/reference/ato_super_funds.md):
-  APRA-regulated superannuation fund and Self-Managed Superannuation
-  Fund (SMSF) aggregates.
+- `ato_super_funds()`: APRA-regulated superannuation fund and
+  Self-Managed Superannuation Fund (SMSF) aggregates.
 
 #### Other entities, transparency, and aggregates
 
 - [`ato_top_taxpayers()`](https://charlescoverdale.github.io/ato/reference/ato_top_taxpayers.md):
   Corporate Tax Transparency release with sheet switch between
   `income_tax` and `prrt` (Petroleum Resource Rent Tax filers).
-- [`ato_gst()`](https://charlescoverdale.github.io/ato/reference/ato_gst.md):
-  Goods and Services Tax tables and Activity Statement Ratios.
-- [`ato_industry()`](https://charlescoverdale.github.io/ato/reference/ato_industry.md):
-  industry-level aggregates derived from Individual and Company tables.
+- `ato_gst()`: Goods and Services Tax tables and Activity Statement
+  Ratios.
+- `ato_industry()`: industry-level aggregates derived from Individual
+  and Company tables.
 
 #### Integrity, incentives, and international
 
-- [`ato_tax_gaps()`](https://charlescoverdale.github.io/ato/reference/ato_tax_gaps.md):
-  annual Tax Gap estimates across tax heads (individuals, small
-  business, large corporate, GST, excise, PRRT, superannuation
-  guarantee). Treasury cites this series in every MYEFO.
-- [`ato_rdti()`](https://charlescoverdale.github.io/ato/reference/ato_rdti.md):
-  Research and Development Tax Incentive claimants, expenditure, and
-  offset data.
-- [`ato_irpd()`](https://charlescoverdale.github.io/ato/reference/ato_irpd.md):
-  International Related Party Dealings across annual packages from
-  2019-20 (Table 1 totals, Table 2 by jurisdiction, Table 3 chart-data
-  index). Core BEPS and transfer-pricing dataset.
+- `ato_tax_gaps()`: annual Tax Gap estimates across tax heads
+  (individuals, small business, large corporate, GST, excise, PRRT,
+  superannuation guarantee). Treasury cites this series in every MYEFO.
+- `ato_rdti()`: Research and Development Tax Incentive claimants,
+  expenditure, and offset data.
+- `ato_irpd()`: International Related Party Dealings across annual
+  packages from 2019-20 (Table 1 totals, Table 2 by jurisdiction, Table
+  3 chart-data index). Core BEPS and transfer-pricing dataset.
 
 #### Excise, small business, and education loans
 
-- [`ato_excise()`](https://charlescoverdale.github.io/ato/reference/ato_excise.md):
-  excise rate schedule, Fuel Tax Credit rates, beer clearances, and
-  spirits and other excisable beverages.
-- [`ato_sme_benchmarks()`](https://charlescoverdale.github.io/ato/reference/ato_sme_benchmarks.md):
-  Small Business Benchmarks (industry-specific cost-to-turnover and
-  related ratios).
-- [`ato_help()`](https://charlescoverdale.github.io/ato/reference/ato_help.md):
-  Study and Training Support Loan statistics covering HELP, AASL
-  (Australian Apprenticeship Support Loans), and VSL (VET Student
-  Loans).
+- `ato_excise()`: excise rate schedule, Fuel Tax Credit rates, beer
+  clearances, and spirits and other excisable beverages.
+- `ato_sme_benchmarks()`: Small Business Benchmarks (industry-specific
+  cost-to-turnover and related ratios).
+- `ato_help()`: Study and Training Support Loan statistics covering
+  HELP, AASL (Australian Apprenticeship Support Loans), and VSL (VET
+  Student Loans).
 
 #### Extended coverage
 
-- [`ato_tax_expenditures()`](https://charlescoverdale.github.io/ato/reference/ato_tax_expenditures.md):
-  Treasury Tax Expenditures and Insights Statement (TEIS).
-- [`ato_fuel_tax_credits()`](https://charlescoverdale.github.io/ato/reference/ato_fuel_tax_credits.md):
-  FTC claims and rates.
-- [`ato_division293()`](https://charlescoverdale.github.io/ato/reference/ato-defunct.md):
-  Division 293 additional contributions tax data.
-- [`ato_prrt()`](https://charlescoverdale.github.io/ato/reference/ato_prrt.md):
-  Petroleum Resource Rent Tax aggregates.
-- [`ato_compliance()`](https://charlescoverdale.github.io/ato/reference/ato-defunct.md):
-  ATO compliance activity statistics.
-- [`ato_medicare_levy()`](https://charlescoverdale.github.io/ato/reference/ato_medicare_levy.md):
-  Medicare Levy Surcharge aggregates.
-- [`ato_whm()`](https://charlescoverdale.github.io/ato/reference/ato-defunct.md):
-  Working Holiday Maker tax filings.
+- `ato_tax_expenditures()`: Treasury Tax Expenditures and Insights
+  Statement (TEIS).
+- `ato_fuel_tax_credits()`: FTC claims and rates.
+- `ato_division293()`: Division 293 additional contributions tax data.
+- `ato_prrt()`: Petroleum Resource Rent Tax aggregates.
+- `ato_compliance()`: ATO compliance activity statistics.
+- `ato_medicare_levy()`: Medicare Levy Surcharge aggregates.
+- `ato_whm()`: Working Holiday Maker tax filings.
 
 #### Sibling helpers
 
-- [`ato_state_tax()`](https://charlescoverdale.github.io/ato/reference/ato-defunct.md):
-  ABS 5506.0 state and territory taxation.
-- [`ato_international()`](https://charlescoverdale.github.io/ato/reference/ato-defunct.md):
-  OECD Revenue Statistics.
-- [`ato_rba()`](https://charlescoverdale.github.io/ato/reference/ato-defunct.md):
-  RBA H1 Commonwealth Government Receipts.
+- `ato_state_tax()`: ABS 5506.0 state and territory taxation.
+- `ato_international()`: OECD Revenue Statistics.
+- `ato_rba()`: RBA H1 Commonwealth Government Receipts.
 
 ### Reproducibility spine
 
-- [`ato_snapshot()`](https://charlescoverdale.github.io/ato/reference/ato_snapshot.md):
-  pin a session snapshot date, recorded in every `ato_tbl` provenance
-  header, manifest entry, and citation.
-- [`ato_sha256()`](https://charlescoverdale.github.io/ato/reference/ato_sha256.md):
-  SHA-256 digest of a file or in-memory object. Cached downloads carry a
-  sidecar hash verified on every cache hit; drift warns with both hash
-  prefixes.
-- [`ato_manifest()`](https://charlescoverdale.github.io/ato/reference/ato_manifest.md),
-  [`ato_manifest_clear()`](https://charlescoverdale.github.io/ato/reference/ato_manifest_clear.md),
-  [`ato_manifest_write()`](https://charlescoverdale.github.io/ato/reference/ato_manifest_write.md):
+- `ato_snapshot()`: pin a session snapshot date, recorded in every
+  `ato_tbl` provenance header, manifest entry, and citation.
+- `ato_sha256()`: SHA-256 digest of a file or in-memory object. Cached
+  downloads carry a sidecar hash verified on every cache hit; drift
+  warns with both hash prefixes.
+- `ato_manifest()`, `ato_manifest_clear()`, `ato_manifest_write()`:
   session registry of every fetch (URL, CKAN IDs, SHA-256, size,
   timestamp, snapshot pin, R and ato versions). Output as data frame,
   YAML, JSON, or CSV for paper appendices.
-- [`ato_deposit_zenodo()`](https://charlescoverdale.github.io/ato/reference/ato_deposit_zenodo.md):
-  stage a Zenodo deposit payload for the session manifest. Dry run by
-  default; call with `upload = TRUE` and a `ZENODO_TOKEN` to mint a DOI.
-- [`ato_cite()`](https://charlescoverdale.github.io/ato/reference/ato_cite.md):
-  citation helper producing plain text, BibTeX, or APA output from an
-  `ato_tbl` or URL, with optional SHA-256 digest, snapshot date, and
-  `doi =` argument.
+- `ato_deposit_zenodo()`: stage a Zenodo deposit payload for the session
+  manifest. Dry run by default; call with `upload = TRUE` and a
+  `ZENODO_TOKEN` to mint a DOI.
+- `ato_cite()`: citation helper producing plain text, BibTeX, or APA
+  output from an `ato_tbl` or URL, with optional SHA-256 digest,
+  snapshot date, and `doi =` argument.
 
 ### Harmonisation and reconciliation
 
-- [`ato_crosswalk()`](https://charlescoverdale.github.io/ato/reference/ato_crosswalk.md):
-  bundled classification and reference tables (ANZSIC 2006 to 2020,
-  ANZSCO 2013 to 2021, postcode-state anchors, ABS CPI annual, ABS ERP
-  annual, Final Budget Outcome reference totals).
-- [`ato_harmonise()`](https://charlescoverdale.github.io/ato/reference/ato_harmonise.md):
-  rename columns to canonical names across multi-year panels using
-  `ATO_COL_VARIANTS`.
-- [`ato_reconcile()`](https://charlescoverdale.github.io/ato/reference/ato_reconcile.md):
-  compare an aggregate against the published Final Budget Outcome figure
-  for the same year and measure; warns on gaps above 5 per cent.
+- `ato_crosswalk()`: bundled classification and reference tables (ANZSIC
+  2006 to 2020, ANZSCO 2013 to 2021, postcode-state anchors, ABS CPI
+  annual, ABS ERP annual, Final Budget Outcome reference totals).
+- `ato_harmonise()`: rename columns to canonical names across multi-year
+  panels using `ATO_COL_VARIANTS`.
+- `ato_reconcile()`: compare an aggregate against the published Final
+  Budget Outcome figure for the same year and measure; warns on gaps
+  above 5 per cent.
 - [`ato_deflate()`](https://charlescoverdale.github.io/ato/reference/ato_deflate.md):
   nominal AUD to real AUD in a base year using bundled ABS CPI.
 - [`ato_per_capita()`](https://charlescoverdale.github.io/ato/reference/ato_per_capita.md):
@@ -616,15 +516,14 @@ reproducibility, harmonisation, and interop tooling.
 
 ### Microdata bridge
 
-- [`ato_to_taxstats()`](https://charlescoverdale.github.io/ato/reference/ato_to_taxstats.md):
-  rename columns between ATO aggregate schema and the `taxstats` 2 per
-  cent microdata sample schema, in either direction.
-- [`ato_schema_map()`](https://charlescoverdale.github.io/ato/reference/ato_to_taxstats.md):
-  return the full column-name mapping.
+- `ato_to_taxstats()`: rename columns between ATO aggregate schema and
+  the `taxstats` 2 per cent microdata sample schema, in either
+  direction.
+- `ato_schema_map()`: return the full column-name mapping.
 
 ### Utilities
 
-- [`ato_cache_info()`](https://charlescoverdale.github.io/ato/reference/ato_cache_info.md),
+- `ato_cache_info()`,
   [`ato_clear_cache()`](https://charlescoverdale.github.io/ato/reference/ato_clear_cache.md):
   cache management.
 
@@ -638,8 +537,7 @@ reproducibility, harmonisation, and interop tooling.
   narrative, or Notes sheet.
 - Every returned `ato_tbl` carries provenance attributes (source URL, CC
   licence, retrieval time, title) exposed via
-  [`print()`](https://rdrr.io/r/base/print.html) and
-  [`ato_cite()`](https://charlescoverdale.github.io/ato/reference/ato_cite.md).
+  [`print()`](https://rdrr.io/r/base/print.html) and `ato_cite()`.
 
 ### Vignettes
 

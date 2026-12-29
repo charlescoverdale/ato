@@ -1,8 +1,8 @@
 # Individuals by occupation
 
-People who lodged a tax return by occupation, sex and taxable income:
-how many there are, and their salaries, other income, deductions and tax
-(Individuals Table 14, or 13 before 2013-14).
+People who lodged a tax return by occupation, sex and tax bracket: how
+many there are, and their salaries, other income, deductions and tax
+(Taxation Statistics, Individuals Table 14, or 13 before 2013-14).
 
 ## Usage
 
@@ -23,8 +23,9 @@ Australian Taxation Office, Taxation Statistics, on
 
 - year:
 
-  Income year, such as `"2023-24"`, or `"latest"`. Give several for a
-  panel. A number is the year it starts in.
+  Income year, such as `"2023-24"`, or `"latest"`. The first is
+  `"2011-12"`. A number is the year it starts in. Give several to put
+  the years on top of each other.
 
 - occupation:
 
@@ -33,46 +34,39 @@ Australian Taxation Office, Taxation Statistics, on
 
 - sex:
 
-  `"all"` (the default), `"male"` or `"female"`.
+  `"all"` (the default), `"male"` or `"female"`. `"all"` keeps the rows
+  for both. It does not add them up.
 
 ## Value
 
-A data frame with one row per occupation, sex and band of taxable
-income, and a column for each item. Names that end in `_no` are numbers
-of people. The others are total amounts in Australian dollars of the
-year. With several years there is a `year` column.
+A data frame with one row per occupation, sex and tax bracket: `year`,
+`occupation`, `sex`, `tax_bracket` (the range of taxable income, in the
+brackets of that year, or `"All"` where the ATO does not split a small
+occupation) and a column for each item. Names that end in `_no` are
+numbers of people. The others are total amounts in Australian dollars of
+the year.
 
 ## Details
 
-Occupations are the unit groups of the ABS's classification of
-occupations, with four-digit codes. The occupation is what people enter
-in their return. Many leave it blank, and they are counted under
-`"0000 Occupation blank"`.
+Occupations are the unit groups of the standard classification of the
+Australian Bureau of Statistics, with four-digit codes. The occupation
+is what people enter in their return. Many leave it blank, and they are
+counted under `"0000 Occupation blank"` (`"* Blank"` up to 2015-16). The
+rows add up to the ATO's total, except that in 2011-12 the ATO rounded
+the numbers of people. The ATO counts a person whose sex it does not
+know as male.
 
 ## See also
 
 Other individuals:
-[`ato_help()`](https://charlescoverdale.github.io/ato/reference/ato_help.md),
 [`ato_individuals()`](https://charlescoverdale.github.io/ato/reference/ato_individuals.md),
-[`ato_individuals_age()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_age.md),
 [`ato_individuals_postcode()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_postcode.md)
 
 ## Examples
 
 ``` r
-# \donttest{
-op <- options(ato.cache_dir = tempdir())
-try({
-  x <- ato_individuals_occupation("2023-24", occupation = "economist")
-  x[, 1:4]
-})
-#> Waiting 4s for retry backoff ■■■■■■■■                        
-#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■                 
-#> Waiting 4s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Error : Could not look up the dataset "taxation-statistics-2023-24".
-#> ✖ data.gov.au answered with an error (HTTP 503).
-#> ℹ If data.gov.au is down for long, see `?ato` for how to read the Internet
-#>   Archive's copies.
-options(op)
-# }
+if (FALSE) { # interactive()
+x <- ato_individuals_occupation("2023-24", occupation = "economist")
+x[, 2:5]
+}
 ```

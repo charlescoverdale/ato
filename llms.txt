@@ -1,26 +1,65 @@
 # ato
 
-[![CRAN
-status](https://www.r-pkg.org/badges/version/ato)](https://CRAN.R-project.org/package=ato)
-[![CRAN
-downloads](https://cranlogs.r-pkg.org/badges/ato)](https://CRAN.R-project.org/package=ato)
-[![Total
-Downloads](https://cranlogs.r-pkg.org/badges/grand-total/ato)](https://CRAN.R-project.org/package=ato)
-[![Lifecycle:
-stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
-[![License:
-MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/license/MIT)
+Read the Australian Taxation Office’s statistics on people and companies
+into R.
 
-Data of the Australian Taxation Office (ATO) in R: people’s tax by
-postcode, occupation, age and state, companies’ tax by industry and by
-name, superannuation funds, GST, fuel, fringe benefits, study loans and
-the tax that goes uncollected.
+## The ATO counts 16 million tax returns, then renumbers the tables
 
-The ATO publishes these as workbooks on
-[data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice).
-Their addresses, table numbers, layouts and column names change from
-year to year. `ato` finds the right file, reads the right sheet and
-gives back a data frame with the same names whatever the year.
+Every year the Australian Taxation Office (ATO) adds up the tax returns
+of 16.6 million people and 1.3 million companies, and publishes the
+result. You can look up the average income in your postcode, what
+surgeons earn, how much tax mining pays, and the tax bill of every large
+company by name. All of it is free.
+
+The catch is that each year is a new set of about a hundred workbooks on
+[data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice),
+and they do not stay still:
+
+- **The addresses change.** They contain random codes, so last year’s
+  link does not lead to this year’s file
+- **The numbers of the tables change.** Occupations were Table 13 of the
+  Individuals tables up to 2012-13 and have been Table 14 since. Table 5
+  of the Companies tables held financial ratios in 2015-16 and has
+  industries by year now
+- **The headings change.** They pick up footnote numbers, new wording
+  and the odd spelling mistake
+- **Some tables count things three times.** Older ones have rows of
+  totals among the industries. Add up the company tax in the 2013-14
+  table and you get AUD 200.7 billion. Companies paid AUD 66.9 billion
+
+`ato` finds the right file by what it holds, reads the right sheet,
+leaves out the totals, and gives you a data frame with the same names
+every year.
+
+## How is this different from what already exists?
+
+You can read the files yourself. For one table and one year that looks
+like this:
+
+``` r
+
+# Without ato
+api <- "https://data.gov.au/data/api/3/action/package_show?id=taxation-statistics-2023-24"
+files <- jsonlite::fromJSON(api)$result$resources
+url <- files$url[grepl("individual06.*postcode", files$url)]
+download.file(url, "postcodes.xlsx", mode = "wb")
+readxl::excel_sheets("postcodes.xlsx")              # which one is it?
+x <- readxl::read_excel("postcodes.xlsx", sheet = 3, skip = 1)
+# ... clean 160 column names, put the zero back in 0800, repeat for each year ...
+
+# With ato
+x <- ato_individuals_postcode("2023-24")
+```
+
+Hugh Parsonage’s packages do a different job.
+[grattan](https://CRAN.R-project.org/package=grattan) calculates income
+tax and works out what a change in policy would cost.
+[taxstats](https://github.com/HughParsonage/taxstats) has the ATO’s
+samples of single tax returns, and was last updated in 2019. Use those
+to model a policy, and `ato` for the published totals.
+[publicdataau](https://CRAN.R-project.org/package=publicdataau) is
+general: it finds and downloads the Australian government data that
+publicdata.au republishes.
 
 ## Installation
 
@@ -28,293 +67,338 @@ gives back a data frame with the same names whatever the year.
 
 install.packages("ato")
 
-# Or the development version, which this page describes
-# install.packages("pak")
-pak::pak("charlescoverdale/ato")
+# Or install the development version from GitHub
+# install.packages("devtools")
+devtools::install_github("charlescoverdale/ato")
 ```
 
-The version on CRAN (0.1.2) has serious faults that the development
-version corrects. [NEWS](https://charlescoverdale.github.io/ato/news/)
-lists them.
+This page describes the development version. The [change
+log](https://charlescoverdale.github.io/ato/news/) lists what differs
+from the version on CRAN, which gives wrong tables in several places.
 
-## Where the highest incomes are
+## Examples
+
+Who pays tax in Australia? Each example adds a piece to the answer.
+
+### 1. How much income tax is there for each Australian?
+
+[`ato_individuals()`](https://charlescoverdale.github.io/ato/reference/ato_individuals.md)
+has the headline figures. With `history = TRUE` it gives every year
+since 1978-79.
+[`ato_deflate()`](https://charlescoverdale.github.io/ato/reference/ato_deflate.md)
+takes out inflation and
+[`ato_per_capita()`](https://charlescoverdale.github.io/ato/reference/ato_per_capita.md)
+divides by the population. Their tables start in 1994-95.
 
 ``` r
 
 library(ato)
 
+x <- ato_individuals("2023-24", history = TRUE)
+tax <- x[x$item == "Net tax" & x$unit == "$" & x$year >= "1994-95", c("year", "value")]
+tax$real <- ato_deflate(tax$value, tax$year, base = "2023-24")
+tax$per_head <- ato_per_capita(tax$real, tax$year)
+
+start <- as.integer(substr(tax$year, 1, 4))
+par(mar = c(2.5, 4.5, 2.5, 1), las = 1, bty = "l")
+plot(start, tax$per_head / 1000, type = "l", lwd = 2, col = "#1f4e79", ylim = c(0, 14), yaxs = "i",
+     xlab = "", ylab = "AUD thousand", xaxt = "n")
+axis(1, start[start %% 5 == 3], tax$year[start %% 5 == 3])
+title("Net income tax for each resident, in 2023-24 prices", adj = 0, font.main = 1)
+```
+
+![Line chart of the net income tax of people in Australia for each
+resident, in 2023-24 prices, from 1994-95 to
+2023-24.](reference/figures/README-per-head-1.png)
+
+After inflation, income tax comes to AUD 12,117 for each resident in
+2023-24, against AUD 6,109 in 1994-95. That includes the Medicare levy.
+Everybody counts as a resident here, children too.
+
+### 2. Which postcodes have the highest incomes?
+
+``` r
+
 p <- ato_individuals_postcode("2023-24")
-p$mean_income <- p$taxable_income_or_loss / p$individuals_no
+p$mean_income <- round(p$taxable_income_or_loss / p$individuals_no)
 
 top <- p[p$individuals_no >= 1000, ]
 top <- top[order(-top$mean_income), c("state", "sa4", "postcode", "individuals_no", "mean_income")]
-head(as.data.frame(top), 5)
+head(top, 5)
 #>      state                      sa4 postcode individuals_no mean_income
-#> 1698   VIC        Melbourne - Inner     3142           9933    277708.0
-#> 47     NSW Sydney - Eastern Suburbs     2023           7814    250899.2
-#> 54     NSW Sydney - Eastern Suburbs     2030          10094    246731.6
-#> 2284    WA            Perth - Inner     6011           7150    239012.9
-#> 51     NSW Sydney - Eastern Suburbs     2027           5966    238954.0
+#> 1698   VIC        Melbourne - Inner     3142           9933      277708
+#> 47     NSW Sydney - Eastern Suburbs     2023           7814      250899
+#> 54     NSW Sydney - Eastern Suburbs     2030          10094      246732
+#> 2284    WA            Perth - Inner     6011           7150      239013
+#> 51     NSW Sydney - Eastern Suburbs     2027           5966      238954
 ```
 
-## Large companies with no tax to pay
+The mean taxable income in the first of these is 3.6 times that of the
+whole country, AUD 78,127. A mean is pulled up by a few very high
+incomes.
 
-Every year the ATO names the large companies that lodged a return, with
-their income and tax. A company with no tax to pay is blank in its
-report, and `NA` here.
+### 3. Which jobs pay the most?
+
+``` r
+
+jobs <- ato_individuals_occupation("2023-24")
+jobs <- aggregate(cbind(individuals_no, taxable_income_or_loss) ~ occupation, jobs, sum)
+jobs$mean_income <- round(jobs$taxable_income_or_loss / jobs$individuals_no)
+
+jobs <- jobs[jobs$individuals_no >= 1000, c("occupation", "individuals_no", "mean_income")]
+head(jobs[order(-jobs$mean_income), ], 5)
+#>                            occupation individuals_no mean_income
+#> 121                      2535 Surgeon           4280      519998
+#> 118                 2532 Anaesthetist           3735      475455
+#> 119 2533 Internal medicine specialist          10896      362120
+#> 52              2222 Financial dealer           5148      347375
+#> 120                 2534 Psychiatrist           3335      305282
+```
+
+People write their occupation in the return themselves.
+`ato_individuals_occupation("2023-24", "nurse", sex = "female")` narrows
+the table down.
+
+### 4. How much of the tax comes from the top 1 per cent?
+
+The ATO sorts everyone with tax to pay by taxable income and cuts the
+line into 100 equal groups. That table has no function of its own, but
+[`ato_download()`](https://charlescoverdale.github.io/ato/reference/ato_download.md)
+reads any sheet of any file:
+
+``` r
+
+groups <- ato_download("taxation-statistics-2023-24", "individual16", sheet = "16A")
+top <- groups$percentile == 100
+
+c(share_of_income = sum(groups$taxable_income_or_loss[top]) / sum(groups$taxable_income_or_loss),
+  share_of_tax = sum(groups$net_tax[top]) / sum(groups$net_tax))
+#> share_of_income    share_of_tax 
+#>       0.1020176       0.1679475
+```
+
+Among people with tax to pay, the top 1 per cent had 10 per cent of the
+income and paid 17 per cent of the tax. Adults who had no tax to pay are
+not in this table.
+
+### 5. And companies?
+
+``` r
+
+firms <- ato_companies("2023-24")
+tax <- aggregate(net_tax ~ broad_industry, firms, sum)
+tax <- tax[order(tax$net_tax), ]
+most <- tail(tax, 6)
+
+par(mar = c(4, 20, 2.5, 1.5), las = 1)
+barplot(most$net_tax / 1e9, names.arg = sub("^[A-Z]\\. ", "", most$broad_industry), horiz = TRUE,
+        border = NA, col = "#1f4e79", xlim = c(0, 60), xlab = "AUD billion")
+title("Net tax of companies by industry, 2023-24", adj = 0, font.main = 1)
+```
+
+![Bar chart of the net tax of companies in 2023-24 for the six
+industries that paid most.](reference/figures/README-industries-1.png)
+
+Mining and finance together paid 54 per cent of all company tax. The ATO
+also names every large company and the tax it had to pay:
 
 ``` r
 
 large <- ato_top_taxpayers("2023-24")
-
-nrow(large)
-#> [1] 4110
-mean(is.na(large$tax_payable))
-#> [1] 0.276399
-
-head(as.data.frame(large)[order(-large$tax_payable), c("name", "total_income", "tax_payable")], 5)
+head(large[order(-large$tax_payable), c("name", "total_income", "tax_payable")], 5)
 #>                                    name total_income tax_payable
 #> 3161                      RIO TINTO LTD  52750986603  6252268070
 #> 590                   BHP GROUP LIMITED  62528557496  6007654291
 #> 1452                      FORTESCUE LTD  28380243392  3934268084
 #> 867  CHEVRON AUSTRALIA HOLDINGS PTY LTD  19430282295  3515275856
 #> 960      COMMONWEALTH BANK OF AUSTRALIA  61492803786  3434894484
+
+# The share of large companies with no tax to pay
+mean(is.na(large$tax_payable))
+#> [1] 0.276399
 ```
 
-No tax to pay does not mean that a company has done something wrong: it
-may have made a loss, or be using losses of earlier years.
+A blank in this report means zero, because the law does not let the ATO
+publish an amount of zero or less. It does not mean that a company has
+done something wrong: it may have made a loss, or be using the losses of
+earlier years.
 
-## Tax by industry
+## Functions
 
-``` r
+### People
 
-firms <- ato_companies("2023-24")
-tax <- aggregate(net_tax ~ broad_industry, firms, sum)
-tax$share <- round(tax$net_tax / sum(tax$net_tax), 3)
-head(tax[order(-tax$net_tax), ], 5)
-#>                                        broad_industry     net_tax share
-#> 2                                           B. Mining 47290613157 0.327
-#> 11                K. Financial and Insurance Services 30281603331 0.209
-#> 6                                  F. Wholesale Trade 10349826258 0.072
-#> 13 M. Professional, Scientific and Technical Services  9395064652 0.065
-#> 3                                    C. Manufacturing  8647133666 0.060
-```
-
-## Several years, in today’s money
-
-Give several years to get them in one table.
-[`ato_deflate()`](https://charlescoverdale.github.io/ato/reference/ato_deflate.md)
-takes out inflation.
-
-``` r
-
-loans <- as.data.frame(ato_help("help", "age"))
-young <- loans[loans$age_range == "20-29", ]
-young <- aggregate(cbind(debt, debtors_no) ~ year, young, sum)
-young$mean_debt <- young$debt / young$debtors_no
-young$real <- ato_deflate(young$mean_debt, young$year, base = "2024-25")
-young[young$year %in% c("2005-06", "2014-15", "2024-25"), c("year", "mean_debt", "real")]
-#>       year mean_debt     real
-#> 1  2005-06  12556.97 20858.85
-#> 10 2014-15  21626.72 28390.14
-#> 20 2024-25  31726.50 31726.50
-```
-
-## What there is
-
-| Topic | Functions |
+| Function | Description |
 |----|----|
-| People | [`ato_individuals()`](https://charlescoverdale.github.io/ato/reference/ato_individuals.md), [`ato_individuals_postcode()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_postcode.md), [`ato_individuals_occupation()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_occupation.md), [`ato_individuals_age()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_age.md), [`ato_individuals_sex()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_age.md), [`ato_individuals_state()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_age.md), [`ato_medicare_levy()`](https://charlescoverdale.github.io/ato/reference/ato_medicare_levy.md) |
-| Study loans | [`ato_help()`](https://charlescoverdale.github.io/ato/reference/ato_help.md) |
-| Companies by group | [`ato_companies()`](https://charlescoverdale.github.io/ato/reference/ato_companies.md), [`ato_industry()`](https://charlescoverdale.github.io/ato/reference/ato_industry.md), [`ato_sme_benchmarks()`](https://charlescoverdale.github.io/ato/reference/ato_sme_benchmarks.md), [`ato_irpd()`](https://charlescoverdale.github.io/ato/reference/ato_irpd.md) |
-| Companies by name | [`ato_top_taxpayers()`](https://charlescoverdale.github.io/ato/reference/ato_top_taxpayers.md), [`ato_rdti()`](https://charlescoverdale.github.io/ato/reference/ato_rdti.md), [`ato_vttc()`](https://charlescoverdale.github.io/ato/reference/ato_vttc.md) |
-| Funds and charities | [`ato_super_funds()`](https://charlescoverdale.github.io/ato/reference/ato_super_funds.md), [`ato_charities()`](https://charlescoverdale.github.io/ato/reference/ato_charities.md) |
-| Single taxes | [`ato_gst()`](https://charlescoverdale.github.io/ato/reference/ato_gst.md), [`ato_fbt()`](https://charlescoverdale.github.io/ato/reference/ato_fbt.md), [`ato_payg()`](https://charlescoverdale.github.io/ato/reference/ato_payg.md), [`ato_excise()`](https://charlescoverdale.github.io/ato/reference/ato_excise.md), [`ato_fuel_tax_credits()`](https://charlescoverdale.github.io/ato/reference/ato_fuel_tax_credits.md), [`ato_prrt()`](https://charlescoverdale.github.io/ato/reference/ato_prrt.md) |
-| Tax not collected | [`ato_tax_gaps()`](https://charlescoverdale.github.io/ato/reference/ato_tax_gaps.md), [`ato_tax_expenditures()`](https://charlescoverdale.github.io/ato/reference/ato_tax_expenditures.md) (from the Treasury) |
-| Any other file | [`ato_catalog()`](https://charlescoverdale.github.io/ato/reference/ato_catalog.md), [`ato_meta()`](https://charlescoverdale.github.io/ato/reference/ato_meta.md), [`ato_download()`](https://charlescoverdale.github.io/ato/reference/ato_download.md) |
-| Real terms, per head, checks | [`ato_deflate()`](https://charlescoverdale.github.io/ato/reference/ato_deflate.md), [`ato_per_capita()`](https://charlescoverdale.github.io/ato/reference/ato_per_capita.md), [`ato_reconcile()`](https://charlescoverdale.github.io/ato/reference/ato_reconcile.md), [`ato_crosswalk()`](https://charlescoverdale.github.io/ato/reference/ato_crosswalk.md) |
-| Column names | [`ato_harmonise()`](https://charlescoverdale.github.io/ato/reference/ato_harmonise.md), [`ato_to_taxstats()`](https://charlescoverdale.github.io/ato/reference/ato_to_taxstats.md), [`ato_schema_map()`](https://charlescoverdale.github.io/ato/reference/ato_to_taxstats.md) |
-| Records of what was used | [`ato_cite()`](https://charlescoverdale.github.io/ato/reference/ato_cite.md), [`ato_manifest()`](https://charlescoverdale.github.io/ato/reference/ato_manifest.md), [`ato_manifest_write()`](https://charlescoverdale.github.io/ato/reference/ato_manifest_write.md), [`ato_snapshot()`](https://charlescoverdale.github.io/ato/reference/ato_snapshot.md), [`ato_sha256()`](https://charlescoverdale.github.io/ato/reference/ato_sha256.md), [`ato_deposit_zenodo()`](https://charlescoverdale.github.io/ato/reference/ato_deposit_zenodo.md) |
-| Saved files | [`ato_cache_info()`](https://charlescoverdale.github.io/ato/reference/ato_cache_info.md), [`ato_clear_cache()`](https://charlescoverdale.github.io/ato/reference/ato_clear_cache.md) |
+| [`ato_individuals()`](https://charlescoverdale.github.io/ato/reference/ato_individuals.md) | Headline figures for all individual tax returns, every year since 1978-79 |
+| [`ato_individuals_postcode()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_postcode.md) | Number of people, incomes, deductions and tax in each postcode |
+| [`ato_individuals_occupation()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_occupation.md) | The same by occupation, sex and tax bracket |
 
-Tables from Taxation Statistics start in 2011-12, the first release with
-a file for each table. Not every table is in every release: a missing
-one is an error that says so.
+### Companies
 
-## Before you use the numbers
+| Function | Description |
+|----|----|
+| [`ato_companies()`](https://charlescoverdale.github.io/ato/reference/ato_companies.md) | Income, expenses and tax by industry, size, type and more: ten tables |
+| [`ato_top_taxpayers()`](https://charlescoverdale.github.io/ato/reference/ato_top_taxpayers.md) | Income and tax of each large company, by name |
 
-- **Amounts are in the dollars of their year.** Use
+### Any other table
+
+| Function | Description |
+|----|----|
+| [`ato_catalog()`](https://charlescoverdale.github.io/ato/reference/ato_catalog.md) | The ATO’s datasets on data.gov.au, and the files in each |
+| [`ato_download()`](https://charlescoverdale.github.io/ato/reference/ato_download.md) | Any of those files, as a data frame or as it is |
+
+### Real terms and per head
+
+| Function | Description |
+|----|----|
+| [`ato_deflate()`](https://charlescoverdale.github.io/ato/reference/ato_deflate.md) | Amounts in the prices of one year. Needs no internet |
+| [`ato_per_capita()`](https://charlescoverdale.github.io/ato/reference/ato_per_capita.md) | Totals for each resident. Needs no internet |
+
+### Saved files
+
+| Function | Description |
+|----|----|
+| [`ato_clear_cache()`](https://charlescoverdale.github.io/ato/reference/ato_clear_cache.md) | Delete the downloaded files |
+
+### Good to know
+
+- **Years.** Tables start with 2011-12, the first release with a file
+  for each table. `"2023-24"` is July 2023 to June 2024. The report on
+  large companies starts with 2013-14
+- **Late returns.** A release counts the returns that came in over about
+  16 months. The next two releases add later ones, so the last two years
+  are always a little low
+- **Small groups.** To protect privacy the ATO adds small groups
+  together, in rows such as “NSW other”
+- **Money.** Amounts are in the dollars of their own year until you use
   [`ato_deflate()`](https://charlescoverdale.github.io/ato/reference/ato_deflate.md)
-  before comparing years.
-- **The ATO hides small groups.** It leaves them out, or puts them in
-  rows such as “NSW other”.
-- **The ATO revises old years.** A table that covers many years has
-  newer figures for 2019-20 than the 2019-20 release has.
-- **These are not the budget’s totals.** They follow the income year
-  that a return is for, and the budget counts cash as it comes in.
-  [`ato_reconcile()`](https://charlescoverdale.github.io/ato/reference/ato_reconcile.md)
-  shows the two side by side.
+- **Saved files.** Each file is downloaded once, and again if the ATO
+  changes it. They are in `tools::R_user_dir("ato", "cache")`, and
+  `options(ato.cache_dir = "path")` saves them elsewhere
+- **When data.gov.au is down.** You get your saved copy, or else the
+  Internet Archive’s, with a warning that gives its date. This happened
+  in late December 2026
 
-## If data.gov.au is down
+[Several years at
+once](https://charlescoverdale.github.io/ato/articles/several-years.html)
+is a short guide to comparing years.
 
-Files that you have already used are kept on your computer, and still
-work. For others, the Internet Archive has copies of many:
+## Academic references
 
-``` r
-
-options(ato.base_url = "https://web.archive.org/web/2026id_/https://data.gov.au")
-```
-
-The results on this page were made that way, in December 2026, when
-data.gov.au was not answering.
-
-## Guides
-
-- [Three questions the data can
-  answer](https://charlescoverdale.github.io/ato/articles/canonical-replications.html):
-  incomes by area, companies’ tax rates, and the tax gap
-- [Several years at
-  once](https://charlescoverdale.github.io/ato/articles/panel-and-reconcile.html):
-  changes of names and definitions, inflation, population, and the
-  budget
-- [Saying exactly what you
-  used](https://charlescoverdale.github.io/ato/articles/reproducibility.html):
-  citations, digests, and a deposit on Zenodo
-- [How the package reads the ATO’s
-  files](https://charlescoverdale.github.io/ato/articles/methodology.html),
-  and how it was checked
-- [Working with samples of individual
-  returns](https://charlescoverdale.github.io/ato/articles/interop-grattan-taxstats.html)
+- Atkinson, A. B. and Leigh, A. (2007). The Distribution of Top Incomes
+  in Australia. *Economic Record*, 83(262), 247-261.
+  [doi:10.1111/j.1475-4932.2007.00412.x](https://doi.org/10.1111/j.1475-4932.2007.00412.x).
+  Uses taxation statistics to estimate the share of income held by top
+  groups from 1921 to 2003.
+- Burkhauser, R. V., Hahn, M. H. and Wilkins, R. (2015). Measuring top
+  incomes using tax record data: a cautionary tale from Australia. *The
+  Journal of Economic Inequality*, 13(2), 181-205.
+  [doi:10.1007/s10888-014-9281-z](https://doi.org/10.1007/s10888-014-9281-z).
+  Shows how a change in the law, the tax reform of 1985, altered such
+  series. Read it before comparing years across a reform.
+- Hoopes, J. L., Robinson, L. and Slemrod, J. (2018). Public tax-return
+  disclosure. *Journal of Accounting and Economics*, 66(1), 142-162.
+  [doi:10.1016/j.jacceco.2018.04.001](https://doi.org/10.1016/j.jacceco.2018.04.001).
+  Studies the consequences for companies of publishing figures from
+  their tax returns in Australia, as the report behind
+  [`ato_top_taxpayers()`](https://charlescoverdale.github.io/ato/reference/ato_top_taxpayers.md)
+  does.
+- Abhayaratna, T., Carter, A. and Johnson, S. (2022). The ATO
+  Longitudinal Information Files (ALife): Individuals. A New Dataset for
+  Public Policy Research. *Australian Economic Review*, 55(4), 541-557.
+  [doi:10.1111/1467-8462.12486](https://doi.org/10.1111/1467-8462.12486).
+  Describes the 10 per cent sample of tax records that approved
+  researchers can use when published totals are not enough.
 
 ## Related packages
 
-| Package | What it does |
+| Package | What it adds |
 |----|----|
-| [`grattan`](https://CRAN.R-project.org/package=grattan) | Calculates Australian income tax and transfers |
-| [`taxstats`](https://github.com/HughParsonage/taxstats) | The ATO’s samples of individual returns |
-| [`readabs`](https://CRAN.R-project.org/package=readabs) | Data of the Australian Bureau of Statistics |
-| [`readrba`](https://CRAN.R-project.org/package=readrba) | Data of the Reserve Bank of Australia |
-| [`hmrc`](https://github.com/charlescoverdale/hmrc) | The same idea for the United Kingdom’s tax statistics |
-| [`inequality`](https://github.com/charlescoverdale/inequality) | Measures of inequality and poverty |
+| [ausbudget](https://github.com/charlescoverdale/ausbudget) | Australia’s federal budget: forecasts and outcomes for receipts and spending |
+| [readaec](https://github.com/charlescoverdale/readaec) | Australian election results, by electorate and booth |
+| [inequality](https://github.com/charlescoverdale/inequality) | Measures of inequality and poverty |
+| [hmrc](https://github.com/charlescoverdale/hmrc) | The tax statistics of the United Kingdom |
+| [readabs](https://CRAN.R-project.org/package=readabs) | Time series of the Australian Bureau of Statistics, by Matt Cowgill and others |
 
-## Licence and citation
+## Licence
 
-The ATO publishes the data under Creative Commons Attribution licences,
-2.5 Australia or 3.0 Australia. Each table says which when it is
-printed.
-[`ato_cite()`](https://charlescoverdale.github.io/ato/reference/ato_cite.md)
-writes the reference.
+The package is under the MIT licence. It is not made or endorsed by the
+ATO.
 
-The package is not made or endorsed by the ATO. Its code is under the
-MIT licence. To cite it, see `citation("ato")`.
+The data are © Commonwealth of Australia (Australian Taxation Office),
+published on data.gov.au under Creative Commons Attribution licences:
+[2.5 Australia](https://creativecommons.org/licenses/by/2.5/au/) for
+Taxation Statistics since 2014-15, and [3.0
+Australia](https://creativecommons.org/licenses/by/3.0/au/) for earlier
+releases and the report on large companies. If you use them, name the
+ATO as the source. `attr(x, "source")` has the address of the file
+behind any table. Prices and population are from the Australian Bureau
+of Statistics, under [CC BY
+4.0](https://creativecommons.org/licenses/by/4.0/).
 
-Please report problems at
-<https://github.com/charlescoverdale/ato/issues>.
+Please report problems at [GitHub
+Issues](https://github.com/charlescoverdale/ato/issues).
+
+## Keywords
+
+Australia, tax, income tax, company tax, Australian Taxation Office,
+ATO, Taxation Statistics, taxable income, postcode, occupation,
+corporate tax transparency, data.gov.au
 
 # Package index
 
-## All functions
+## People
 
-- [`ato_cache_info()`](https://charlescoverdale.github.io/ato/reference/ato_cache_info.md)
-  : Files this package has downloaded
-- [`ato_catalog()`](https://charlescoverdale.github.io/ato/reference/ato_catalog.md)
-  : The ATO's datasets on data.gov.au
-- [`ato_charities()`](https://charlescoverdale.github.io/ato/reference/ato_charities.md)
-  : Charities and gifts
-- [`ato_cite()`](https://charlescoverdale.github.io/ato/reference/ato_cite.md)
-  : Cite a table or a file
-- [`ato_clear_cache()`](https://charlescoverdale.github.io/ato/reference/ato_clear_cache.md)
-  : Delete the files this package has downloaded
-- [`ato_companies()`](https://charlescoverdale.github.io/ato/reference/ato_companies.md)
-  : Companies
-- [`ato_crosswalk()`](https://charlescoverdale.github.io/ato/reference/ato_crosswalk.md)
-  : Reference tables: postcodes, industries, prices, population and the
-  budget
-- [`ato_deflate()`](https://charlescoverdale.github.io/ato/reference/ato_deflate.md)
-  : Convert amounts to the prices of one year
-- [`ato_deposit_zenodo()`](https://charlescoverdale.github.io/ato/reference/ato_deposit_zenodo.md)
-  : Deposit the files used in this session on Zenodo
-- [`ato_download()`](https://charlescoverdale.github.io/ato/reference/ato_download.md)
-  : Download any of the ATO's files
-- [`ato_excise()`](https://charlescoverdale.github.io/ato/reference/ato_excise.md)
-  : Excise duty rates and weekly clearances of alcohol
-- [`ato_fbt()`](https://charlescoverdale.github.io/ato/reference/ato_fbt.md)
-  : Fringe benefits tax
-- [`ato_fuel_tax_credits()`](https://charlescoverdale.github.io/ato/reference/ato_fuel_tax_credits.md)
-  : Fuel tax credits
-- [`ato_gst()`](https://charlescoverdale.github.io/ato/reference/ato_gst.md)
-  : Goods and services tax
-- [`ato_harmonise()`](https://charlescoverdale.github.io/ato/reference/ato_harmonise.md)
-  : Give columns the same names across years
-- [`ato_help()`](https://charlescoverdale.github.io/ato/reference/ato_help.md)
-  : Study loans
+Totals of individual tax returns
+
 - [`ato_individuals()`](https://charlescoverdale.github.io/ato/reference/ato_individuals.md)
   : Individuals: headline figures
-- [`ato_individuals_age()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_age.md)
-  [`ato_individuals_sex()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_age.md)
-  [`ato_individuals_state()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_age.md)
-  : Individuals by age, sex or state
-- [`ato_individuals_occupation()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_occupation.md)
-  : Individuals by occupation
 - [`ato_individuals_postcode()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_postcode.md)
   : Individuals by postcode
-- [`ato_industry()`](https://charlescoverdale.github.io/ato/reference/ato_industry.md)
-  : Businesses by industry
-- [`ato_irpd()`](https://charlescoverdale.github.io/ato/reference/ato_irpd.md)
-  : Dealings with related parties abroad
-- [`ato_manifest()`](https://charlescoverdale.github.io/ato/reference/ato_manifest.md)
-  : The files used in this session
-- [`ato_manifest_clear()`](https://charlescoverdale.github.io/ato/reference/ato_manifest_clear.md)
-  : Forget the files used so far
-- [`ato_manifest_write()`](https://charlescoverdale.github.io/ato/reference/ato_manifest_write.md)
-  : Save the session manifest
-- [`ato_medicare_levy()`](https://charlescoverdale.github.io/ato/reference/ato_medicare_levy.md)
-  : Medicare levy and surcharge
-- [`ato_meta()`](https://charlescoverdale.github.io/ato/reference/ato_meta.md)
-  : One dataset: what it is and which files it has
-- [`ato_payg()`](https://charlescoverdale.github.io/ato/reference/ato_payg.md)
-  : Pay as you go: tax withheld and instalments
-- [`ato_per_capita()`](https://charlescoverdale.github.io/ato/reference/ato_per_capita.md)
-  : Amounts per head of population
-- [`ato_prrt()`](https://charlescoverdale.github.io/ato/reference/ato_prrt.md)
-  : Petroleum resource rent tax
-- [`ato_rdti()`](https://charlescoverdale.github.io/ato/reference/ato_rdti.md)
-  : R&D tax incentive: spending claimed, by company
-- [`ato_reconcile()`](https://charlescoverdale.github.io/ato/reference/ato_reconcile.md)
-  : Compare a total with the Commonwealth's budget
-- [`ato_sha256()`](https://charlescoverdale.github.io/ato/reference/ato_sha256.md)
-  : SHA-256 digest of a file
-- [`ato_sme_benchmarks()`](https://charlescoverdale.github.io/ato/reference/ato_sme_benchmarks.md)
-  : Small business benchmarks
-- [`ato_snapshot()`](https://charlescoverdale.github.io/ato/reference/ato_snapshot.md)
-  : Label a session with a date
-- [`ato_super_funds()`](https://charlescoverdale.github.io/ato/reference/ato_super_funds.md)
-  : Superannuation funds
-- [`ato_tax_expenditures()`](https://charlescoverdale.github.io/ato/reference/ato_tax_expenditures.md)
-  : Tax expenditures: revenue forgone through concessions
-- [`ato_tax_gaps()`](https://charlescoverdale.github.io/ato/reference/ato_tax_gaps.md)
-  : Tax gaps
-- [`ato_to_taxstats()`](https://charlescoverdale.github.io/ato/reference/ato_to_taxstats.md)
-  [`ato_schema_map()`](https://charlescoverdale.github.io/ato/reference/ato_to_taxstats.md)
-  : Use the variable names of the ATO's sample files
+- [`ato_individuals_occupation()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_occupation.md)
+  : Individuals by occupation
+
+## Companies
+
+Totals of company tax returns, and large companies by name
+
+- [`ato_companies()`](https://charlescoverdale.github.io/ato/reference/ato_companies.md)
+  : Companies
 - [`ato_top_taxpayers()`](https://charlescoverdale.github.io/ato/reference/ato_top_taxpayers.md)
   : Tax of large companies, by name
-- [`ato_vttc()`](https://charlescoverdale.github.io/ato/reference/ato_vttc.md)
-  : Companies' own tax reports under the voluntary code
-- [`print(`*`<ato_tbl>`*`)`](https://charlescoverdale.github.io/ato/reference/print.ato_tbl.md)
-  : Print a table with its source
+
+## Any other table
+
+The rest of the ATO’s files on data.gov.au
+
+- [`ato_catalog()`](https://charlescoverdale.github.io/ato/reference/ato_catalog.md)
+  : The ATO's datasets on data.gov.au, and the files in each
+- [`ato_download()`](https://charlescoverdale.github.io/ato/reference/ato_download.md)
+  : Download any of the ATO's files
+
+## Real terms and per head
+
+These need no internet
+
+- [`ato_deflate()`](https://charlescoverdale.github.io/ato/reference/ato_deflate.md)
+  : Convert amounts to the prices of one year
+- [`ato_per_capita()`](https://charlescoverdale.github.io/ato/reference/ato_per_capita.md)
+  : Amounts per head of population
+
+## Saved files
+
+- [`ato_clear_cache()`](https://charlescoverdale.github.io/ato/reference/ato_clear_cache.md)
+  : Delete the files this package has downloaded
+
+## Package
+
+- [`ato`](https://charlescoverdale.github.io/ato/reference/ato-package.md)
+  [`ato-package`](https://charlescoverdale.github.io/ato/reference/ato-package.md)
+  : ato: tables of the Australian Taxation Office
 
 # Articles
 
-### All vignettes
+### Guides
 
-- [Three questions the data can
-  answer](https://charlescoverdale.github.io/ato/articles/canonical-replications.md):
-- [Working with samples of individual
-  returns](https://charlescoverdale.github.io/ato/articles/interop-grattan-taxstats.md):
-- [How the package reads the ATO's
-  files](https://charlescoverdale.github.io/ato/articles/methodology.md):
 - [Several years at
-  once](https://charlescoverdale.github.io/ato/articles/panel-and-reconcile.md):
-- [Saying exactly what you
-  used](https://charlescoverdale.github.io/ato/articles/reproducibility.md):
+  once](https://charlescoverdale.github.io/ato/articles/several-years.md):

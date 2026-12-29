@@ -2,12 +2,8 @@ pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
-  canonical-replications: canonical-replications.html
-  interop-grattan-taxstats: interop-grattan-taxstats.html
-  methodology: methodology.html
-  panel-and-reconcile: panel-and-reconcile.html
-  reproducibility: reproducibility.html
-last_built: 2026-12-27T01:48Z
+  several-years: several-years.html
+last_built: 2026-12-29T02:00Z
 urls:
   reference: https://charlescoverdale.github.io/ato/reference
   article: https://charlescoverdale.github.io/ato/articles

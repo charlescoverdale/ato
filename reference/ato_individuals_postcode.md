@@ -2,7 +2,7 @@
 
 The number of people who lodged a tax return in each postcode, and the
 number and total amount for every kind of income, deduction, offset and
-tax (Individuals Table 6).
+tax (Taxation Statistics, Individuals Table 6B).
 
 ## Usage
 
@@ -24,13 +24,14 @@ Australian Taxation Office, Taxation Statistics, on
 
 - year:
 
-  Income year, such as `"2023-24"`, or `"latest"`. Give several for a
-  panel. A number is the year it starts in.
+  Income year, such as `"2023-24"`, or `"latest"`. The first is
+  `"2011-12"`. A number is the year it starts in. Give several to put
+  the years on top of each other.
 
 - state:
 
   Keep these states and territories, such as `"NSW"` or
-  `c("VIC", "QLD")`.
+  `c("VIC", "Queensland")`. `"Overseas"` works from 2016-17.
 
 - postcode:
 
@@ -39,20 +40,23 @@ Australian Taxation Office, Taxation Statistics, on
 - detail:
 
   `FALSE` (the default) for one row per postcode. `TRUE` for two, people
-  who paid tax and people who did not, in `taxable_status`.
+  who paid tax and people who did not, in `taxable_status` (Table 6A).
 
 ## Value
 
-A data frame with one row per postcode: `state`, `postcode` and, from
-2022-23, `sa4` (the ABS region the postcode is in), then a column for
+A data frame with one row per postcode: `year`, `state`, `postcode`
+(text) and, from 2021-22, `sa4`, the region of the Australian Bureau of
+Statistics that has most of the postcode. Then there is a column for
 each item. Names that end in `_no` are numbers of people. The others are
-total amounts in Australian dollars of the year. With several years
-there is a `year` column.
+total amounts in Australian dollars of the year.
 
 ## Details
 
-Postcodes with few people are left out or put together by the ATO, so
-small places are missing.
+The rows add up to the ATO's total for all people (in 2011-12 the ATO
+rounded the numbers of people to the nearest 5). Postcodes with few
+people have no row of their own: the ATO adds them up in rows such as
+`"NSW other"`. People with an address abroad or none are in rows such as
+`"Overseas"`.
 
 For an average, divide an amount by its count:
 `salary_or_wages / salary_or_wages_no` is the average among people with
@@ -62,27 +66,14 @@ everybody who lodged.
 ## See also
 
 Other individuals:
-[`ato_help()`](https://charlescoverdale.github.io/ato/reference/ato_help.md),
 [`ato_individuals()`](https://charlescoverdale.github.io/ato/reference/ato_individuals.md),
-[`ato_individuals_age()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_age.md),
 [`ato_individuals_occupation()`](https://charlescoverdale.github.io/ato/reference/ato_individuals_occupation.md)
 
 ## Examples
 
 ``` r
-# \donttest{
-op <- options(ato.cache_dir = tempdir())
-try({
-  x <- ato_individuals_postcode("2023-24", state = "ACT")
-  x[1:5, c("postcode", "individuals_no", "taxable_income_or_loss")]
-})
-#> Waiting 3s for retry backoff ■■■■■■■■■■                      
-#> Waiting 3s for retry backoff ■■■■■■■■■■■■■■                  
-#> Waiting 3s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Error : Could not look up the dataset "taxation-statistics-2023-24".
-#> ✖ data.gov.au answered with an error (HTTP 503).
-#> ℹ If data.gov.au is down for long, see `?ato` for how to read the Internet
-#>   Archive's copies.
-options(op)
-# }
+if (FALSE) { # interactive()
+x <- ato_individuals_postcode("2023-24", state = "ACT")
+x[1:5, c("postcode", "individuals_no", "taxable_income_or_loss")]
+}
 ```

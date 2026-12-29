@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Read Data of the Australian Taxation Office • ato</title>
+<title>Read the Statistics of the Australian Taxation Office • ato</title>
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Read Data of the Australian Taxation Office">
-<meta name="description" content="Reads the tables of the Australian Taxation Office (ATO) into data frames, from the government's data portal &lt;https://data.gov.au&gt;: Taxation Statistics for individuals, companies, superannuation funds and charities; goods and services tax, fringe benefits tax, excise, fuel tax credits, petroleum resource rent tax and pay as you go withholding; the tax paid by each large company; claims for the research and development tax incentive; dealings with related parties abroad; small business benchmarks; tax gaps; and study loans. Also reads the estimates of tax expenditures by the Treasury. Tables keep their source, licence and checksum, so that the files behind a result can be cited, listed and deposited. Includes tables of postcodes, industry codes, consumer prices, population and budget receipts to convert amounts to real terms or per head and to compare totals with the budget.">
-<meta property="og:description" content="Reads the tables of the Australian Taxation Office (ATO) into data frames, from the government's data portal &lt;https://data.gov.au&gt;: Taxation Statistics for individuals, companies, superannuation funds and charities; goods and services tax, fringe benefits tax, excise, fuel tax credits, petroleum resource rent tax and pay as you go withholding; the tax paid by each large company; claims for the research and development tax incentive; dealings with related parties abroad; small business benchmarks; tax gaps; and study loans. Also reads the estimates of tax expenditures by the Treasury. Tables keep their source, licence and checksum, so that the files behind a result can be cited, listed and deposited. Includes tables of postcodes, industry codes, consumer prices, population and budget receipts to convert amounts to real terms or per head and to compare totals with the budget.">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Read the Statistics of the Australian Taxation Office">
+<meta name="description" content="Reads the statistics of the Australian Taxation Office (ATO) into data frames, from the government's data portal &lt;https://data.gov.au&gt;. Taxation Statistics has the income, deductions and tax of individuals by postcode, occupation and sex, and of companies by industry, size and type. The report of entity tax information has the income and tax of each large company by name. Any other file of the ATO on the portal can be found and read too. Finds each table by what it holds, since the ATO changes the numbers, layouts and headings of its tables from year to year. Comes with consumer prices and population from the Australian Bureau of Statistics, to convert amounts to real terms or per head.">
+<meta property="og:description" content="Reads the statistics of the Australian Taxation Office (ATO) into data frames, from the government's data portal &lt;https://data.gov.au&gt;. Taxation Statistics has the income, deductions and tax of individuals by postcode, occupation and sex, and of companies by industry, size and type. The report of entity tax information has the income and tax of each large company by name. Any other file of the ATO on the portal can be found and read too. Finds each table by what it holds, since the ATO changes the numbers, layouts and headings of its tables from year to year. Comes with consumer prices and population from the Australian Bureau of Statistics, to convert amounts to real terms or per head.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -34,11 +34,7 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/canonical-replications.html">Three questions the data can answer</a></li>
-    <li><a class="dropdown-item" href="articles/interop-grattan-taxstats.html">Working with samples of individual returns</a></li>
-    <li><a class="dropdown-item" href="articles/methodology.html">How the package reads the ATO's files</a></li>
-    <li><a class="dropdown-item" href="articles/panel-and-reconcile.html">Several years at once</a></li>
-    <li><a class="dropdown-item" href="articles/reproducibility.html">Saying exactly what you used</a></li>
+<li><a class="dropdown-item" href="articles/several-years.html">Several years at once</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -58,212 +54,307 @@
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header"><h1 id="ato">ato<a class="anchor" aria-label="anchor" href="#ato"></a>
 </h1></div>
-<p><a href="https://CRAN.R-project.org/package=ato" class="external-link"><img src="https://www.r-pkg.org/badges/version/ato" alt="CRAN status"></a> <a href="https://CRAN.R-project.org/package=ato" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/ato" alt="CRAN downloads"></a> <a href="https://CRAN.R-project.org/package=ato" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/ato" alt="Total Downloads"></a> <a href="https://lifecycle.r-lib.org/articles/stages.html#stable" class="external-link"><img src="https://img.shields.io/badge/lifecycle-stable-brightgreen.svg" alt="Lifecycle: stable"></a> <a href="https://opensource.org/license/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a></p>
-<p>Data of the Australian Taxation Office (ATO) in R: people’s tax by postcode, occupation, age and state, companies’ tax by industry and by name, superannuation funds, GST, fuel, fringe benefits, study loans and the tax that goes uncollected.</p>
-<p>The ATO publishes these as workbooks on <a href="https://data.gov.au/data/organization/australiantaxationoffice" class="external-link">data.gov.au</a>. Their addresses, table numbers, layouts and column names change from year to year. <code>ato</code> finds the right file, reads the right sheet and gives back a data frame with the same names whatever the year.</p>
+<!-- badges: start -->
+
+<p>Read the Australian Taxation Office’s statistics on people and companies into R.</p>
+<div class="section level2">
+<h2 id="the-ato-counts-16-million-tax-returns-then-renumbers-the-tables">The ATO counts 16 million tax returns, then renumbers the tables<a class="anchor" aria-label="anchor" href="#the-ato-counts-16-million-tax-returns-then-renumbers-the-tables"></a>
+</h2>
+<p>Every year the Australian Taxation Office (ATO) adds up the tax returns of 16.6 million people and 1.3 million companies, and publishes the result. You can look up the average income in your postcode, what surgeons earn, how much tax mining pays, and the tax bill of every large company by name. All of it is free.</p>
+<p>The catch is that each year is a new set of about a hundred workbooks on <a href="https://data.gov.au/data/organization/australiantaxationoffice" class="external-link">data.gov.au</a>, and they do not stay still:</p>
+<ul>
+<li>
+<strong>The addresses change.</strong> They contain random codes, so last year’s link does not lead to this year’s file</li>
+<li>
+<strong>The numbers of the tables change.</strong> Occupations were Table 13 of the Individuals tables up to 2012-13 and have been Table 14 since. Table 5 of the Companies tables held financial ratios in 2015-16 and has industries by year now</li>
+<li>
+<strong>The headings change.</strong> They pick up footnote numbers, new wording and the odd spelling mistake</li>
+<li>
+<strong>Some tables count things three times.</strong> Older ones have rows of totals among the industries. Add up the company tax in the 2013-14 table and you get AUD 200.7 billion. Companies paid AUD 66.9 billion</li>
+</ul>
+<p><code>ato</code> finds the right file by what it holds, reads the right sheet, leaves out the totals, and gives you a data frame with the same names every year.</p>
+</div>
+<div class="section level2">
+<h2 id="how-is-this-different-from-what-already-exists">How is this different from what already exists?<a class="anchor" aria-label="anchor" href="#how-is-this-different-from-what-already-exists"></a>
+</h2>
+<p>You can read the files yourself. For one table and one year that looks like this:</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Without ato</span></span>
+<span><span class="va">api</span> <span class="op">&lt;-</span> <span class="st">"https://data.gov.au/data/api/3/action/package_show?id=taxation-statistics-2023-24"</span></span>
+<span><span class="va">files</span> <span class="op">&lt;-</span> <span class="fu">jsonlite</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/jsonlite/man/fromJSON.html" class="external-link">fromJSON</a></span><span class="op">(</span><span class="va">api</span><span class="op">)</span><span class="op">$</span><span class="va">result</span><span class="op">$</span><span class="va">resources</span></span>
+<span><span class="va">url</span> <span class="op">&lt;-</span> <span class="va">files</span><span class="op">$</span><span class="va">url</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"individual06.*postcode"</span>, <span class="va">files</span><span class="op">$</span><span class="va">url</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/download.file.html" class="external-link">download.file</a></span><span class="op">(</span><span class="va">url</span>, <span class="st">"postcodes.xlsx"</span>, mode <span class="op">=</span> <span class="st">"wb"</span><span class="op">)</span></span>
+<span><span class="fu">readxl</span><span class="fu">::</span><span class="fu"><a href="https://readxl.tidyverse.org/reference/excel_sheets.html" class="external-link">excel_sheets</a></span><span class="op">(</span><span class="st">"postcodes.xlsx"</span><span class="op">)</span>              <span class="co"># which one is it?</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">readxl</span><span class="fu">::</span><span class="fu"><a href="https://readxl.tidyverse.org/reference/read_excel.html" class="external-link">read_excel</a></span><span class="op">(</span><span class="st">"postcodes.xlsx"</span>, sheet <span class="op">=</span> <span class="fl">3</span>, skip <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="co"># ... clean 160 column names, put the zero back in 0800, repeat for each year ...</span></span>
+<span></span>
+<span><span class="co"># With ato</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ato_individuals_postcode.html">ato_individuals_postcode</a></span><span class="op">(</span><span class="st">"2023-24"</span><span class="op">)</span></span></code></pre></div>
+<p>Hugh Parsonage’s packages do a different job. <a href="https://CRAN.R-project.org/package=grattan" class="external-link">grattan</a> calculates income tax and works out what a change in policy would cost. <a href="https://github.com/HughParsonage/taxstats" class="external-link">taxstats</a> has the ATO’s samples of single tax returns, and was last updated in 2019. Use those to model a policy, and <code>ato</code> for the published totals. <a href="https://CRAN.R-project.org/package=publicdataau" class="external-link">publicdataau</a> is general: it finds and downloads the Australian government data that publicdata.au republishes.</p>
+</div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"ato"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Or the development version, which this page describes</span></span>
-<span><span class="co"># install.packages("pak")</span></span>
-<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"charlescoverdale/ato"</span><span class="op">)</span></span></code></pre></div>
-<p>The version on CRAN (0.1.2) has serious faults that the development version corrects. <a href="https://charlescoverdale.github.io/ato/news/">NEWS</a> lists them.</p>
+<span><span class="co"># Or install the development version from GitHub</span></span>
+<span><span class="co"># install.packages("devtools")</span></span>
+<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"charlescoverdale/ato"</span><span class="op">)</span></span></code></pre></div>
+<p>This page describes the development version. The <a href="https://charlescoverdale.github.io/ato/news/">change log</a> lists what differs from the version on CRAN, which gives wrong tables in several places.</p>
 </div>
 <div class="section level2">
-<h2 id="where-the-highest-incomes-are">Where the highest incomes are<a class="anchor" aria-label="anchor" href="#where-the-highest-incomes-are"></a>
+<h2 id="examples">Examples<a class="anchor" aria-label="anchor" href="#examples"></a>
 </h2>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<p>Who pays tax in Australia? Each example adds a piece to the answer.</p>
+<div class="section level3">
+<h3 id="id_1-how-much-income-tax-is-there-for-each-australian">1. How much income tax is there for each Australian?<a class="anchor" aria-label="anchor" href="#id_1-how-much-income-tax-is-there-for-each-australian"></a>
+</h3>
+<p><code><a href="reference/ato_individuals.html">ato_individuals()</a></code> has the headline figures. With <code>history = TRUE</code> it gives every year since 1978-79. <code><a href="reference/ato_deflate.html">ato_deflate()</a></code> takes out inflation and <code><a href="reference/ato_per_capita.html">ato_per_capita()</a></code> divides by the population. Their tables start in 1994-95.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/ato/">ato</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ato_individuals_postcode.html">ato_individuals_postcode</a></span><span class="op">(</span><span class="st">"2023-24"</span><span class="op">)</span></span>
-<span><span class="va">p</span><span class="op">$</span><span class="va">mean_income</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="va">taxable_income_or_loss</span> <span class="op">/</span> <span class="va">p</span><span class="op">$</span><span class="va">individuals_no</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ato_individuals.html">ato_individuals</a></span><span class="op">(</span><span class="st">"2023-24"</span>, history <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">tax</span> <span class="op">&lt;-</span> <span class="va">x</span><span class="op">[</span><span class="va">x</span><span class="op">$</span><span class="va">item</span> <span class="op">==</span> <span class="st">"Net tax"</span> <span class="op">&amp;</span> <span class="va">x</span><span class="op">$</span><span class="va">unit</span> <span class="op">==</span> <span class="st">"$"</span> <span class="op">&amp;</span> <span class="va">x</span><span class="op">$</span><span class="va">year</span> <span class="op">&gt;=</span> <span class="st">"1994-95"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"year"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">tax</span><span class="op">$</span><span class="va">real</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ato_deflate.html">ato_deflate</a></span><span class="op">(</span><span class="va">tax</span><span class="op">$</span><span class="va">value</span>, <span class="va">tax</span><span class="op">$</span><span class="va">year</span>, base <span class="op">=</span> <span class="st">"2023-24"</span><span class="op">)</span></span>
+<span><span class="va">tax</span><span class="op">$</span><span class="va">per_head</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ato_per_capita.html">ato_per_capita</a></span><span class="op">(</span><span class="va">tax</span><span class="op">$</span><span class="va">real</span>, <span class="va">tax</span><span class="op">$</span><span class="va">year</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">start</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">tax</span><span class="op">$</span><span class="va">year</span>, <span class="fl">1</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">4.5</span>, <span class="fl">2.5</span>, <span class="fl">1</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span>, bty <span class="op">=</span> <span class="st">"l"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">start</span>, <span class="va">tax</span><span class="op">$</span><span class="va">per_head</span> <span class="op">/</span> <span class="fl">1000</span>, type <span class="op">=</span> <span class="st">"l"</span>, lwd <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"#1f4e79"</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">14</span><span class="op">)</span>, yaxs <span class="op">=</span> <span class="st">"i"</span>,</span>
+<span>     xlab <span class="op">=</span> <span class="st">""</span>, ylab <span class="op">=</span> <span class="st">"AUD thousand"</span>, xaxt <span class="op">=</span> <span class="st">"n"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/axis.html" class="external-link">axis</a></span><span class="op">(</span><span class="fl">1</span>, <span class="va">start</span><span class="op">[</span><span class="va">start</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="fl">5</span> <span class="op">==</span> <span class="fl">3</span><span class="op">]</span>, <span class="va">tax</span><span class="op">$</span><span class="va">year</span><span class="op">[</span><span class="va">start</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="fl">5</span> <span class="op">==</span> <span class="fl">3</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="st">"Net income tax for each resident, in 2023-24 prices"</span>, adj <span class="op">=</span> <span class="fl">0</span>, font.main <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-per-head-1.png" alt="Line chart of the net income tax of people in Australia for each resident, in 2023-24 prices, from 1994-95 to 2023-24."></p>
+<p>After inflation, income tax comes to AUD 12,117 for each resident in 2023-24, against AUD 6,109 in 1994-95. That includes the Medicare levy. Everybody counts as a resident here, children too.</p>
+</div>
+<div class="section level3">
+<h3 id="id_2-which-postcodes-have-the-highest-incomes">2. Which postcodes have the highest incomes?<a class="anchor" aria-label="anchor" href="#id_2-which-postcodes-have-the-highest-incomes"></a>
+</h3>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ato_individuals_postcode.html">ato_individuals_postcode</a></span><span class="op">(</span><span class="st">"2023-24"</span><span class="op">)</span></span>
+<span><span class="va">p</span><span class="op">$</span><span class="va">mean_income</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">taxable_income_or_loss</span> <span class="op">/</span> <span class="va">p</span><span class="op">$</span><span class="va">individuals_no</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">top</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[</span><span class="va">p</span><span class="op">$</span><span class="va">individuals_no</span> <span class="op">&gt;=</span> <span class="fl">1000</span>, <span class="op">]</span></span>
 <span><span class="va">top</span> <span class="op">&lt;-</span> <span class="va">top</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">top</span><span class="op">$</span><span class="va">mean_income</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"state"</span>, <span class="st">"sa4"</span>, <span class="st">"postcode"</span>, <span class="st">"individuals_no"</span>, <span class="st">"mean_income"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">top</span><span class="op">)</span>, <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">top</span>, <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      state                      sa4 postcode individuals_no mean_income</span></span>
-<span><span class="co">#&gt; 1698   VIC        Melbourne - Inner     3142           9933    277708.0</span></span>
-<span><span class="co">#&gt; 47     NSW Sydney - Eastern Suburbs     2023           7814    250899.2</span></span>
-<span><span class="co">#&gt; 54     NSW Sydney - Eastern Suburbs     2030          10094    246731.6</span></span>
-<span><span class="co">#&gt; 2284    WA            Perth - Inner     6011           7150    239012.9</span></span>
-<span><span class="co">#&gt; 51     NSW Sydney - Eastern Suburbs     2027           5966    238954.0</span></span></code></pre></div>
+<span><span class="co">#&gt; 1698   VIC        Melbourne - Inner     3142           9933      277708</span></span>
+<span><span class="co">#&gt; 47     NSW Sydney - Eastern Suburbs     2023           7814      250899</span></span>
+<span><span class="co">#&gt; 54     NSW Sydney - Eastern Suburbs     2030          10094      246732</span></span>
+<span><span class="co">#&gt; 2284    WA            Perth - Inner     6011           7150      239013</span></span>
+<span><span class="co">#&gt; 51     NSW Sydney - Eastern Suburbs     2027           5966      238954</span></span></code></pre></div>
+<p>The mean taxable income in the first of these is 3.6 times that of the whole country, AUD 78,127. A mean is pulled up by a few very high incomes.</p>
 </div>
-<div class="section level2">
-<h2 id="large-companies-with-no-tax-to-pay">Large companies with no tax to pay<a class="anchor" aria-label="anchor" href="#large-companies-with-no-tax-to-pay"></a>
-</h2>
-<p>Every year the ATO names the large companies that lodged a return, with their income and tax. A company with no tax to pay is blank in its report, and <code>NA</code> here.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="section level3">
+<h3 id="id_3-which-jobs-pay-the-most">3. Which jobs pay the most?<a class="anchor" aria-label="anchor" href="#id_3-which-jobs-pay-the-most"></a>
+</h3>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">jobs</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ato_individuals_occupation.html">ato_individuals_occupation</a></span><span class="op">(</span><span class="st">"2023-24"</span><span class="op">)</span></span>
+<span><span class="va">jobs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">individuals_no</span>, <span class="va">taxable_income_or_loss</span><span class="op">)</span> <span class="op">~</span> <span class="va">occupation</span>, <span class="va">jobs</span>, <span class="va">sum</span><span class="op">)</span></span>
+<span><span class="va">jobs</span><span class="op">$</span><span class="va">mean_income</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">jobs</span><span class="op">$</span><span class="va">taxable_income_or_loss</span> <span class="op">/</span> <span class="va">jobs</span><span class="op">$</span><span class="va">individuals_no</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">jobs</span> <span class="op">&lt;-</span> <span class="va">jobs</span><span class="op">[</span><span class="va">jobs</span><span class="op">$</span><span class="va">individuals_no</span> <span class="op">&gt;=</span> <span class="fl">1000</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"occupation"</span>, <span class="st">"individuals_no"</span>, <span class="st">"mean_income"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">jobs</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">jobs</span><span class="op">$</span><span class="va">mean_income</span><span class="op">)</span>, <span class="op">]</span>, <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                            occupation individuals_no mean_income</span></span>
+<span><span class="co">#&gt; 121                      2535 Surgeon           4280      519998</span></span>
+<span><span class="co">#&gt; 118                 2532 Anaesthetist           3735      475455</span></span>
+<span><span class="co">#&gt; 119 2533 Internal medicine specialist          10896      362120</span></span>
+<span><span class="co">#&gt; 52              2222 Financial dealer           5148      347375</span></span>
+<span><span class="co">#&gt; 120                 2534 Psychiatrist           3335      305282</span></span></code></pre></div>
+<p>People write their occupation in the return themselves. <code>ato_individuals_occupation("2023-24", "nurse", sex = "female")</code> narrows the table down.</p>
+</div>
+<div class="section level3">
+<h3 id="id_4-how-much-of-the-tax-comes-from-the-top-1-per-cent">4. How much of the tax comes from the top 1 per cent?<a class="anchor" aria-label="anchor" href="#id_4-how-much-of-the-tax-comes-from-the-top-1-per-cent"></a>
+</h3>
+<p>The ATO sorts everyone with tax to pay by taxable income and cuts the line into 100 equal groups. That table has no function of its own, but <code><a href="reference/ato_download.html">ato_download()</a></code> reads any sheet of any file:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">groups</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ato_download.html">ato_download</a></span><span class="op">(</span><span class="st">"taxation-statistics-2023-24"</span>, <span class="st">"individual16"</span>, sheet <span class="op">=</span> <span class="st">"16A"</span><span class="op">)</span></span>
+<span><span class="va">top</span> <span class="op">&lt;-</span> <span class="va">groups</span><span class="op">$</span><span class="va">percentile</span> <span class="op">==</span> <span class="fl">100</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>share_of_income <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">groups</span><span class="op">$</span><span class="va">taxable_income_or_loss</span><span class="op">[</span><span class="va">top</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">groups</span><span class="op">$</span><span class="va">taxable_income_or_loss</span><span class="op">)</span>,</span>
+<span>  share_of_tax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">groups</span><span class="op">$</span><span class="va">net_tax</span><span class="op">[</span><span class="va">top</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">groups</span><span class="op">$</span><span class="va">net_tax</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; share_of_income    share_of_tax </span></span>
+<span><span class="co">#&gt;       0.1020176       0.1679475</span></span></code></pre></div>
+<p>Among people with tax to pay, the top 1 per cent had 10 per cent of the income and paid 17 per cent of the tax. Adults who had no tax to pay are not in this table.</p>
+</div>
+<div class="section level3">
+<h3 id="id_5-and-companies">5. And companies?<a class="anchor" aria-label="anchor" href="#id_5-and-companies"></a>
+</h3>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">firms</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ato_companies.html">ato_companies</a></span><span class="op">(</span><span class="st">"2023-24"</span><span class="op">)</span></span>
+<span><span class="va">tax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">net_tax</span> <span class="op">~</span> <span class="va">broad_industry</span>, <span class="va">firms</span>, <span class="va">sum</span><span class="op">)</span></span>
+<span><span class="va">tax</span> <span class="op">&lt;-</span> <span class="va">tax</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">tax</span><span class="op">$</span><span class="va">net_tax</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="va">most</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">tax</span>, <span class="fl">6</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">20</span>, <span class="fl">2.5</span>, <span class="fl">1.5</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/barplot.html" class="external-link">barplot</a></span><span class="op">(</span><span class="va">most</span><span class="op">$</span><span class="va">net_tax</span> <span class="op">/</span> <span class="fl">1e9</span>, names.arg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"^[A-Z]\\. "</span>, <span class="st">""</span>, <span class="va">most</span><span class="op">$</span><span class="va">broad_industry</span><span class="op">)</span>, horiz <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>        border <span class="op">=</span> <span class="cn">NA</span>, col <span class="op">=</span> <span class="st">"#1f4e79"</span>, xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">60</span><span class="op">)</span>, xlab <span class="op">=</span> <span class="st">"AUD billion"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="st">"Net tax of companies by industry, 2023-24"</span>, adj <span class="op">=</span> <span class="fl">0</span>, font.main <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-industries-1.png" alt="Bar chart of the net tax of companies in 2023-24 for the six industries that paid most."></p>
+<p>Mining and finance together paid 54 per cent of all company tax. The ATO also names every large company and the tax it had to pay:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">large</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ato_top_taxpayers.html">ato_top_taxpayers</a></span><span class="op">(</span><span class="st">"2023-24"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">large</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 4110</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">large</span><span class="op">$</span><span class="va">tax_payable</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 0.276399</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">large</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">large</span><span class="op">$</span><span class="va">tax_payable</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"total_income"</span>, <span class="st">"tax_payable"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">large</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">large</span><span class="op">$</span><span class="va">tax_payable</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"total_income"</span>, <span class="st">"tax_payable"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                                    name total_income tax_payable</span></span>
 <span><span class="co">#&gt; 3161                      RIO TINTO LTD  52750986603  6252268070</span></span>
 <span><span class="co">#&gt; 590                   BHP GROUP LIMITED  62528557496  6007654291</span></span>
 <span><span class="co">#&gt; 1452                      FORTESCUE LTD  28380243392  3934268084</span></span>
 <span><span class="co">#&gt; 867  CHEVRON AUSTRALIA HOLDINGS PTY LTD  19430282295  3515275856</span></span>
-<span><span class="co">#&gt; 960      COMMONWEALTH BANK OF AUSTRALIA  61492803786  3434894484</span></span></code></pre></div>
-<p>No tax to pay does not mean that a company has done something wrong: it may have made a loss, or be using losses of earlier years.</p>
+<span><span class="co">#&gt; 960      COMMONWEALTH BANK OF AUSTRALIA  61492803786  3434894484</span></span>
+<span></span>
+<span><span class="co"># The share of large companies with no tax to pay</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">large</span><span class="op">$</span><span class="va">tax_payable</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.276399</span></span></code></pre></div>
+<p>A blank in this report means zero, because the law does not let the ATO publish an amount of zero or less. It does not mean that a company has done something wrong: it may have made a loss, or be using the losses of earlier years.</p>
+</div>
 </div>
 <div class="section level2">
-<h2 id="tax-by-industry">Tax by industry<a class="anchor" aria-label="anchor" href="#tax-by-industry"></a>
+<h2 id="functions">Functions<a class="anchor" aria-label="anchor" href="#functions"></a>
 </h2>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">firms</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ato_companies.html">ato_companies</a></span><span class="op">(</span><span class="st">"2023-24"</span><span class="op">)</span></span>
-<span><span class="va">tax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">net_tax</span> <span class="op">~</span> <span class="va">broad_industry</span>, <span class="va">firms</span>, <span class="va">sum</span><span class="op">)</span></span>
-<span><span class="va">tax</span><span class="op">$</span><span class="va">share</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">tax</span><span class="op">$</span><span class="va">net_tax</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">tax</span><span class="op">$</span><span class="va">net_tax</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">tax</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">tax</span><span class="op">$</span><span class="va">net_tax</span><span class="op">)</span>, <span class="op">]</span>, <span class="fl">5</span><span class="op">)</span></span>
-<span><span class="co">#&gt;                                        broad_industry     net_tax share</span></span>
-<span><span class="co">#&gt; 2                                           B. Mining 47290613157 0.327</span></span>
-<span><span class="co">#&gt; 11                K. Financial and Insurance Services 30281603331 0.209</span></span>
-<span><span class="co">#&gt; 6                                  F. Wholesale Trade 10349826258 0.072</span></span>
-<span><span class="co">#&gt; 13 M. Professional, Scientific and Technical Services  9395064652 0.065</span></span>
-<span><span class="co">#&gt; 3                                    C. Manufacturing  8647133666 0.060</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="several-years-in-todays-money">Several years, in today’s money<a class="anchor" aria-label="anchor" href="#several-years-in-todays-money"></a>
-</h2>
-<p>Give several years to get them in one table. <code><a href="reference/ato_deflate.html">ato_deflate()</a></code> takes out inflation.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">loans</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="reference/ato_help.html">ato_help</a></span><span class="op">(</span><span class="st">"help"</span>, <span class="st">"age"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">young</span> <span class="op">&lt;-</span> <span class="va">loans</span><span class="op">[</span><span class="va">loans</span><span class="op">$</span><span class="va">age_range</span> <span class="op">==</span> <span class="st">"20-29"</span>, <span class="op">]</span></span>
-<span><span class="va">young</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">debt</span>, <span class="va">debtors_no</span><span class="op">)</span> <span class="op">~</span> <span class="va">year</span>, <span class="va">young</span>, <span class="va">sum</span><span class="op">)</span></span>
-<span><span class="va">young</span><span class="op">$</span><span class="va">mean_debt</span> <span class="op">&lt;-</span> <span class="va">young</span><span class="op">$</span><span class="va">debt</span> <span class="op">/</span> <span class="va">young</span><span class="op">$</span><span class="va">debtors_no</span></span>
-<span><span class="va">young</span><span class="op">$</span><span class="va">real</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ato_deflate.html">ato_deflate</a></span><span class="op">(</span><span class="va">young</span><span class="op">$</span><span class="va">mean_debt</span>, <span class="va">young</span><span class="op">$</span><span class="va">year</span>, base <span class="op">=</span> <span class="st">"2024-25"</span><span class="op">)</span></span>
-<span><span class="va">young</span><span class="op">[</span><span class="va">young</span><span class="op">$</span><span class="va">year</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2005-06"</span>, <span class="st">"2014-15"</span>, <span class="st">"2024-25"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"year"</span>, <span class="st">"mean_debt"</span>, <span class="st">"real"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;       year mean_debt     real</span></span>
-<span><span class="co">#&gt; 1  2005-06  12556.97 20858.85</span></span>
-<span><span class="co">#&gt; 10 2014-15  21626.72 28390.14</span></span>
-<span><span class="co">#&gt; 20 2024-25  31726.50 31726.50</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="what-there-is">What there is<a class="anchor" aria-label="anchor" href="#what-there-is"></a>
-</h2>
+<div class="section level3">
+<h3 id="people">People<a class="anchor" aria-label="anchor" href="#people"></a>
+</h3>
 <table class="table">
 <colgroup>
 <col width="50%">
 <col width="50%">
 </colgroup>
 <thead><tr>
-<th>Topic</th>
-<th>Functions</th>
+<th>Function</th>
+<th>Description</th>
 </tr></thead>
 <tbody>
 <tr>
-<td>People</td>
-<td>
-<code><a href="reference/ato_individuals.html">ato_individuals()</a></code>, <code><a href="reference/ato_individuals_postcode.html">ato_individuals_postcode()</a></code>, <code><a href="reference/ato_individuals_occupation.html">ato_individuals_occupation()</a></code>, <code><a href="reference/ato_individuals_age.html">ato_individuals_age()</a></code>, <code><a href="reference/ato_individuals_age.html">ato_individuals_sex()</a></code>, <code><a href="reference/ato_individuals_age.html">ato_individuals_state()</a></code>, <code><a href="reference/ato_medicare_levy.html">ato_medicare_levy()</a></code>
-</td>
+<td><code><a href="reference/ato_individuals.html">ato_individuals()</a></code></td>
+<td>Headline figures for all individual tax returns, every year since 1978-79</td>
 </tr>
 <tr>
-<td>Study loans</td>
-<td><code><a href="reference/ato_help.html">ato_help()</a></code></td>
+<td><code><a href="reference/ato_individuals_postcode.html">ato_individuals_postcode()</a></code></td>
+<td>Number of people, incomes, deductions and tax in each postcode</td>
 </tr>
 <tr>
-<td>Companies by group</td>
-<td>
-<code><a href="reference/ato_companies.html">ato_companies()</a></code>, <code><a href="reference/ato_industry.html">ato_industry()</a></code>, <code><a href="reference/ato_sme_benchmarks.html">ato_sme_benchmarks()</a></code>, <code><a href="reference/ato_irpd.html">ato_irpd()</a></code>
-</td>
-</tr>
-<tr>
-<td>Companies by name</td>
-<td>
-<code><a href="reference/ato_top_taxpayers.html">ato_top_taxpayers()</a></code>, <code><a href="reference/ato_rdti.html">ato_rdti()</a></code>, <code><a href="reference/ato_vttc.html">ato_vttc()</a></code>
-</td>
-</tr>
-<tr>
-<td>Funds and charities</td>
-<td>
-<code><a href="reference/ato_super_funds.html">ato_super_funds()</a></code>, <code><a href="reference/ato_charities.html">ato_charities()</a></code>
-</td>
-</tr>
-<tr>
-<td>Single taxes</td>
-<td>
-<code><a href="reference/ato_gst.html">ato_gst()</a></code>, <code><a href="reference/ato_fbt.html">ato_fbt()</a></code>, <code><a href="reference/ato_payg.html">ato_payg()</a></code>, <code><a href="reference/ato_excise.html">ato_excise()</a></code>, <code><a href="reference/ato_fuel_tax_credits.html">ato_fuel_tax_credits()</a></code>, <code><a href="reference/ato_prrt.html">ato_prrt()</a></code>
-</td>
-</tr>
-<tr>
-<td>Tax not collected</td>
-<td>
-<code><a href="reference/ato_tax_gaps.html">ato_tax_gaps()</a></code>, <code><a href="reference/ato_tax_expenditures.html">ato_tax_expenditures()</a></code> (from the Treasury)</td>
-</tr>
-<tr>
-<td>Any other file</td>
-<td>
-<code><a href="reference/ato_catalog.html">ato_catalog()</a></code>, <code><a href="reference/ato_meta.html">ato_meta()</a></code>, <code><a href="reference/ato_download.html">ato_download()</a></code>
-</td>
-</tr>
-<tr>
-<td>Real terms, per head, checks</td>
-<td>
-<code><a href="reference/ato_deflate.html">ato_deflate()</a></code>, <code><a href="reference/ato_per_capita.html">ato_per_capita()</a></code>, <code><a href="reference/ato_reconcile.html">ato_reconcile()</a></code>, <code><a href="reference/ato_crosswalk.html">ato_crosswalk()</a></code>
-</td>
-</tr>
-<tr>
-<td>Column names</td>
-<td>
-<code><a href="reference/ato_harmonise.html">ato_harmonise()</a></code>, <code><a href="reference/ato_to_taxstats.html">ato_to_taxstats()</a></code>, <code><a href="reference/ato_to_taxstats.html">ato_schema_map()</a></code>
-</td>
-</tr>
-<tr>
-<td>Records of what was used</td>
-<td>
-<code><a href="reference/ato_cite.html">ato_cite()</a></code>, <code><a href="reference/ato_manifest.html">ato_manifest()</a></code>, <code><a href="reference/ato_manifest_write.html">ato_manifest_write()</a></code>, <code><a href="reference/ato_snapshot.html">ato_snapshot()</a></code>, <code><a href="reference/ato_sha256.html">ato_sha256()</a></code>, <code><a href="reference/ato_deposit_zenodo.html">ato_deposit_zenodo()</a></code>
-</td>
-</tr>
-<tr>
-<td>Saved files</td>
-<td>
-<code><a href="reference/ato_cache_info.html">ato_cache_info()</a></code>, <code><a href="reference/ato_clear_cache.html">ato_clear_cache()</a></code>
-</td>
+<td><code><a href="reference/ato_individuals_occupation.html">ato_individuals_occupation()</a></code></td>
+<td>The same by occupation, sex and tax bracket</td>
 </tr>
 </tbody>
 </table>
-<p>Tables from Taxation Statistics start in 2011-12, the first release with a file for each table. Not every table is in every release: a missing one is an error that says so.</p>
 </div>
-<div class="section level2">
-<h2 id="before-you-use-the-numbers">Before you use the numbers<a class="anchor" aria-label="anchor" href="#before-you-use-the-numbers"></a>
-</h2>
+<div class="section level3">
+<h3 id="companies">Companies<a class="anchor" aria-label="anchor" href="#companies"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>Function</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code><a href="reference/ato_companies.html">ato_companies()</a></code></td>
+<td>Income, expenses and tax by industry, size, type and more: ten tables</td>
+</tr>
+<tr>
+<td><code><a href="reference/ato_top_taxpayers.html">ato_top_taxpayers()</a></code></td>
+<td>Income and tax of each large company, by name</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="any-other-table">Any other table<a class="anchor" aria-label="anchor" href="#any-other-table"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>Function</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code><a href="reference/ato_catalog.html">ato_catalog()</a></code></td>
+<td>The ATO’s datasets on data.gov.au, and the files in each</td>
+</tr>
+<tr>
+<td><code><a href="reference/ato_download.html">ato_download()</a></code></td>
+<td>Any of those files, as a data frame or as it is</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="real-terms-and-per-head">Real terms and per head<a class="anchor" aria-label="anchor" href="#real-terms-and-per-head"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>Function</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code><a href="reference/ato_deflate.html">ato_deflate()</a></code></td>
+<td>Amounts in the prices of one year. Needs no internet</td>
+</tr>
+<tr>
+<td><code><a href="reference/ato_per_capita.html">ato_per_capita()</a></code></td>
+<td>Totals for each resident. Needs no internet</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="saved-files">Saved files<a class="anchor" aria-label="anchor" href="#saved-files"></a>
+</h3>
+<table class="table">
+<thead><tr>
+<th>Function</th>
+<th>Description</th>
+</tr></thead>
+<tbody><tr>
+<td><code><a href="reference/ato_clear_cache.html">ato_clear_cache()</a></code></td>
+<td>Delete the downloaded files</td>
+</tr></tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="good-to-know">Good to know<a class="anchor" aria-label="anchor" href="#good-to-know"></a>
+</h3>
 <ul>
 <li>
-<strong>Amounts are in the dollars of their year.</strong> Use <code><a href="reference/ato_deflate.html">ato_deflate()</a></code> before comparing years.</li>
+<strong>Years.</strong> Tables start with 2011-12, the first release with a file for each table. <code>"2023-24"</code> is July 2023 to June 2024. The report on large companies starts with 2013-14</li>
 <li>
-<strong>The ATO hides small groups.</strong> It leaves them out, or puts them in rows such as “NSW other”.</li>
+<strong>Late returns.</strong> A release counts the returns that came in over about 16 months. The next two releases add later ones, so the last two years are always a little low</li>
 <li>
-<strong>The ATO revises old years.</strong> A table that covers many years has newer figures for 2019-20 than the 2019-20 release has.</li>
+<strong>Small groups.</strong> To protect privacy the ATO adds small groups together, in rows such as “NSW other”</li>
 <li>
-<strong>These are not the budget’s totals.</strong> They follow the income year that a return is for, and the budget counts cash as it comes in. <code><a href="reference/ato_reconcile.html">ato_reconcile()</a></code> shows the two side by side.</li>
+<strong>Money.</strong> Amounts are in the dollars of their own year until you use <code><a href="reference/ato_deflate.html">ato_deflate()</a></code>
+</li>
+<li>
+<strong>Saved files.</strong> Each file is downloaded once, and again if the ATO changes it. They are in <code>tools::R_user_dir("ato", "cache")</code>, and <code>options(ato.cache_dir = "path")</code> saves them elsewhere</li>
+<li>
+<strong>When data.gov.au is down.</strong> You get your saved copy, or else the Internet Archive’s, with a warning that gives its date. This happened in late December 2026</li>
 </ul>
+<p><a href="https://charlescoverdale.github.io/ato/articles/several-years.html">Several years at once</a> is a short guide to comparing years.</p>
+</div>
 </div>
 <div class="section level2">
-<h2 id="if-datagovau-is-down">If data.gov.au is down<a class="anchor" aria-label="anchor" href="#if-datagovau-is-down"></a>
-</h2>
-<p>Files that you have already used are kept on your computer, and still work. For others, the Internet Archive has copies of many:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>ato.base_url <span class="op">=</span> <span class="st">"https://web.archive.org/web/2026id_/https://data.gov.au"</span><span class="op">)</span></span></code></pre></div>
-<p>The results on this page were made that way, in December 2026, when data.gov.au was not answering.</p>
-</div>
-<div class="section level2">
-<h2 id="guides">Guides<a class="anchor" aria-label="anchor" href="#guides"></a>
+<h2 id="academic-references">Academic references<a class="anchor" aria-label="anchor" href="#academic-references"></a>
 </h2>
 <ul>
-<li>
-<a href="https://charlescoverdale.github.io/ato/articles/canonical-replications.html">Three questions the data can answer</a>: incomes by area, companies’ tax rates, and the tax gap</li>
-<li>
-<a href="https://charlescoverdale.github.io/ato/articles/panel-and-reconcile.html">Several years at once</a>: changes of names and definitions, inflation, population, and the budget</li>
-<li>
-<a href="https://charlescoverdale.github.io/ato/articles/reproducibility.html">Saying exactly what you used</a>: citations, digests, and a deposit on Zenodo</li>
-<li>
-<a href="https://charlescoverdale.github.io/ato/articles/methodology.html">How the package reads the ATO’s files</a>, and how it was checked</li>
-<li><a href="https://charlescoverdale.github.io/ato/articles/interop-grattan-taxstats.html">Working with samples of individual returns</a></li>
+<li>Atkinson, A. B. and Leigh, A. (2007). The Distribution of Top Incomes in Australia. <em>Economic Record</em>, 83(262), 247-261. <a href="https://doi.org/10.1111/j.1475-4932.2007.00412.x" class="external-link">doi:10.1111/j.1475-4932.2007.00412.x</a>. Uses taxation statistics to estimate the share of income held by top groups from 1921 to 2003.</li>
+<li>Burkhauser, R. V., Hahn, M. H. and Wilkins, R. (2015). Measuring top incomes using tax record data: a cautionary tale from Australia. <em>The Journal of Economic Inequality</em>, 13(2), 181-205. <a href="https://doi.org/10.1007/s10888-014-9281-z" class="external-link">doi:10.1007/s10888-014-9281-z</a>. Shows how a change in the law, the tax reform of 1985, altered such series. Read it before comparing years across a reform.</li>
+<li>Hoopes, J. L., Robinson, L. and Slemrod, J. (2018). Public tax-return disclosure. <em>Journal of Accounting and Economics</em>, 66(1), 142-162. <a href="https://doi.org/10.1016/j.jacceco.2018.04.001" class="external-link">doi:10.1016/j.jacceco.2018.04.001</a>. Studies the consequences for companies of publishing figures from their tax returns in Australia, as the report behind <code><a href="reference/ato_top_taxpayers.html">ato_top_taxpayers()</a></code> does.</li>
+<li>Abhayaratna, T., Carter, A. and Johnson, S. (2022). The ATO Longitudinal Information Files (ALife): Individuals. A New Dataset for Public Policy Research. <em>Australian Economic Review</em>, 55(4), 541-557. <a href="https://doi.org/10.1111/1467-8462.12486" class="external-link">doi:10.1111/1467-8462.12486</a>. Describes the 10 per cent sample of tax records that approved researchers can use when published totals are not enough.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -276,42 +367,43 @@
 </colgroup>
 <thead><tr>
 <th>Package</th>
-<th>What it does</th>
+<th>What it adds</th>
 </tr></thead>
 <tbody>
 <tr>
-<td><a href="https://CRAN.R-project.org/package=grattan" class="external-link"><code>grattan</code></a></td>
-<td>Calculates Australian income tax and transfers</td>
+<td><a href="https://github.com/charlescoverdale/ausbudget" class="external-link">ausbudget</a></td>
+<td>Australia’s federal budget: forecasts and outcomes for receipts and spending</td>
 </tr>
 <tr>
-<td><a href="https://github.com/HughParsonage/taxstats" class="external-link"><code>taxstats</code></a></td>
-<td>The ATO’s samples of individual returns</td>
+<td><a href="https://github.com/charlescoverdale/readaec" class="external-link">readaec</a></td>
+<td>Australian election results, by electorate and booth</td>
 </tr>
 <tr>
-<td><a href="https://CRAN.R-project.org/package=readabs" class="external-link"><code>readabs</code></a></td>
-<td>Data of the Australian Bureau of Statistics</td>
-</tr>
-<tr>
-<td><a href="https://CRAN.R-project.org/package=readrba" class="external-link"><code>readrba</code></a></td>
-<td>Data of the Reserve Bank of Australia</td>
-</tr>
-<tr>
-<td><a href="https://github.com/charlescoverdale/hmrc" class="external-link"><code>hmrc</code></a></td>
-<td>The same idea for the United Kingdom’s tax statistics</td>
-</tr>
-<tr>
-<td><a href="https://github.com/charlescoverdale/inequality" class="external-link"><code>inequality</code></a></td>
+<td><a href="https://github.com/charlescoverdale/inequality" class="external-link">inequality</a></td>
 <td>Measures of inequality and poverty</td>
+</tr>
+<tr>
+<td><a href="https://github.com/charlescoverdale/hmrc" class="external-link">hmrc</a></td>
+<td>The tax statistics of the United Kingdom</td>
+</tr>
+<tr>
+<td><a href="https://CRAN.R-project.org/package=readabs" class="external-link">readabs</a></td>
+<td>Time series of the Australian Bureau of Statistics, by Matt Cowgill and others</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level2">
-<h2 id="licence-and-citation">Licence and citation<a class="anchor" aria-label="anchor" href="#licence-and-citation"></a>
+<h2 id="licence">Licence<a class="anchor" aria-label="anchor" href="#licence"></a>
 </h2>
-<p>The ATO publishes the data under Creative Commons Attribution licences, 2.5 Australia or 3.0 Australia. Each table says which when it is printed. <code><a href="reference/ato_cite.html">ato_cite()</a></code> writes the reference.</p>
-<p>The package is not made or endorsed by the ATO. Its code is under the MIT licence. To cite it, see <code>citation("ato")</code>.</p>
-<p>Please report problems at <a href="https://github.com/charlescoverdale/ato/issues" class="external-link uri">https://github.com/charlescoverdale/ato/issues</a>.</p>
+<p>The package is under the MIT licence. It is not made or endorsed by the ATO.</p>
+<p>The data are © Commonwealth of Australia (Australian Taxation Office), published on data.gov.au under Creative Commons Attribution licences: <a href="https://creativecommons.org/licenses/by/2.5/au/" class="external-link">2.5 Australia</a> for Taxation Statistics since 2014-15, and <a href="https://creativecommons.org/licenses/by/3.0/au/" class="external-link">3.0 Australia</a> for earlier releases and the report on large companies. If you use them, name the ATO as the source. <code>attr(x, "source")</code> has the address of the file behind any table. Prices and population are from the Australian Bureau of Statistics, under <a href="https://creativecommons.org/licenses/by/4.0/" class="external-link">CC BY 4.0</a>.</p>
+<p>Please report problems at <a href="https://github.com/charlescoverdale/ato/issues" class="external-link">GitHub Issues</a>.</p>
+</div>
+<div class="section level2">
+<h2 id="keywords">Keywords<a class="anchor" aria-label="anchor" href="#keywords"></a>
+</h2>
+<p>Australia, tax, income tax, company tax, Australian Taxation Office, ATO, Taxation Statistics, taxable income, postcode, occupation, corporate tax transparency, data.gov.au</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">
@@ -346,7 +438,16 @@
 </ul>
 </div>
 
-
+<div class="dev-status">
+<h2 data-toc-skip>Dev status</h2>
+<ul class="list-unstyled">
+<li><a href="https://CRAN.R-project.org/package=ato" class="external-link"><img src="https://www.r-pkg.org/badges/version/ato" alt="CRAN status"></a></li>
+<li><a href="https://CRAN.R-project.org/package=ato" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/ato" alt="CRAN downloads"></a></li>
+<li><a href="https://CRAN.R-project.org/package=ato" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/ato" alt="Total Downloads"></a></li>
+<li><a href="https://github.com/charlescoverdale/ato/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/charlescoverdale/ato/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
+<li><a href="https://opensource.org/license/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a></li>
+</ul>
+</div>
 
   </aside>
 </div>
