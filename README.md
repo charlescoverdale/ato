@@ -18,7 +18,7 @@ Read the Australian Taxation Office's statistics on people and companies into R.
 
 Every year the Australian Taxation Office (ATO) publishes statistics from the tax returns of about 16.6 million people and 1.3 million companies. They show income and tax by postcode, occupation and industry, and the tax paid by each large company. They are free, and come as about a hundred workbooks a year on [data.gov.au](https://data.gov.au/data/organization/australiantaxationoffice).
 
-`ato` finds the right workbook, reads the right sheet, and returns a data frame with the same column names for every year. It handles these steps:
+`ato` finds the right workbook, reads the right sheet, and returns a data frame. The columns that say who a row is about (`year`, `postcode`, `state`, `broad_industry` and so on) have the same names in every year. The items have the ATO's own names from that year's table. It handles these steps:
 
 - The addresses of the files, the numbers of the tables and the headings change between years
 - Some older tables have rows of totals among the industries. The package leaves them out, so that adding up a column gives the right answer
@@ -44,19 +44,20 @@ x <- ato_individuals_postcode("2023-24")
 
 Other packages cover other parts of this. [grattan](https://CRAN.R-project.org/package=grattan) by Hugh Parsonage calculates income tax and works out what a change in policy would cost. His [taxstats](https://github.com/HughParsonage/taxstats) has the ATO's samples of single tax returns, and was last updated in 2019. [publicdataau](https://CRAN.R-project.org/package=publicdataau) finds and downloads the Australian government data that publicdata.au republishes.
 
-We built `ato` for the published totals. You name a table and a year, and get a data frame with the same column names every time. It can also take out inflation and divide by the population, so that you can compare years.
+We built `ato` for the published totals. You name a table and a year, and get a data frame with tidy names. It can also take out inflation and divide by the population, so that you can compare years.
 
 ## Installation
 
 ```r
-install.packages("ato")
-
-# Or install the development version from GitHub
+# The version this page describes
 # install.packages("devtools")
 devtools::install_github("charlescoverdale/ato")
+
+# The version on CRAN
+install.packages("ato")
 ```
 
-This page describes the development version. The [change log](https://charlescoverdale.github.io/ato/news/) lists what differs from the version on CRAN, which gives wrong tables in several places.
+The examples on this page need the version on GitHub. The [change log](https://charlescoverdale.github.io/ato/news/) lists what differs from the version on CRAN, which gives wrong tables in several places.
 
 ## Examples
 

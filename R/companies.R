@@ -10,7 +10,8 @@
 #'   \item{`"snapshot"`}{All items for all companies.}
 #'   \item{`"industry_by_year"`}{A few main items by industry group, for every
 #'     year from 2009-10. In releases from 2017-18, and with net tax from
-#'     2022-23.}
+#'     2022-23. Each year is as it was first counted, so the totals are up to 8
+#'     per cent below those in `"snapshot"`, which has later returns too.}
 #'   \item{`"net_tax"`}{All items, by type of company and range of net tax.}
 #'   \item{`"entity_type"`}{All items, by type of company (private, public,
 #'     strata title, other), taxable status and range of taxable income.}

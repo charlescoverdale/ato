@@ -1,5 +1,16 @@
 # ato (development version)
 
+## What stacked years have in common
+
+* The README and the guide said that columns have the same names in every year. That is
+  true of the columns that identify a row, not of the items: gross rent by postcode is
+  `rent_gross_rent` in 2016-17 and `gross_rent` in 2023-24. The message on stacking years
+  now names the columns, and says that a renamed item has one under each name.
+* `ato_individuals_postcode()` warns about each postcode that is not in the table. It did
+  so only when none was.
+* The guide and `?ato_companies` say that `"industry_by_year"` has each year as it was first
+  counted, not as counted now.
+
 ## Cut to ten functions
 
 The package had 50 functions. It now does one job: read the ATO's statistics on
@@ -18,7 +29,7 @@ those files. Fewer functions can be checked more thoroughly.
 | `ato_meta()` | `ato_catalog(dataset = )` |
 | `ato_reconcile()` | The Final Budget Outcome, on budget.gov.au |
 | `ato_crosswalk()` | The classifications on the Australian Bureau of Statistics' website. `?ato_deflate` and `?ato_per_capita` say where the prices and population are |
-| `ato_harmonise()`, `ato_to_taxstats()`, `ato_schema_map()` | Nothing: columns have the same names in every year |
+| `ato_harmonise()`, `ato_to_taxstats()`, `ato_schema_map()` | Nothing. The columns that identify a row have the same names in every year. Items keep the ATO's names, and stacking years says which are not in all of them |
 | `ato_cite()`, `ato_manifest()`, `ato_manifest_write()`, `ato_manifest_clear()`, `ato_snapshot()`, `ato_sha256()`, `ato_deposit_zenodo()` | `attr(x, "source")` has the address of the file behind a table |
 | `ato_cache_info()` | `list.files(tools::R_user_dir("ato", "cache"))` |
 | `ato_state_tax()`, `ato_international()`, `ato_rba()`, `ato_compliance()`, `ato_division293()`, `ato_whm()` | Nothing: they never returned what they were for |
@@ -67,7 +78,7 @@ ATO's own files.
 * `ato_individuals()` has one row for each item, with `year`, `section`, `item`,
   `unit` and `value`. It had a column for each year. You get the year you ask for, or
   with `history = TRUE` every year since 1978-79.
-* The same thing has the same name in every year and table: `year`, `sex`,
+* What identifies a row has the same name in every year and table: `year`, `sex`,
   `state`, `postcode`, `broad_industry`, `fine_industry`, `net_tax`. Footnote
   numbers are gone from the names.
 * `year` can be left out for the newest release.

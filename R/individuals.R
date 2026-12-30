@@ -124,7 +124,7 @@ ato_individuals_postcode <- function(year = "latest", state = NULL, postcode = N
     twice <- abroad[duplicated(df[abroad, , drop = FALSE])]
     if (length(twice) > 0L) df <- with_source(df[-twice, , drop = FALSE], attr(df, "source"))
     if (!is.null(state)) df <- keep_rows(df, df$state %in% state, "state", state)
-    if (!is.null(postcode)) df <- keep_rows(df, df$postcode %in% postcode, "postcode", postcode)
+    if (!is.null(postcode)) df <- keep_rows(df, df$postcode %in% postcode, "postcode", postcode, df$postcode)
     df
   })
 }

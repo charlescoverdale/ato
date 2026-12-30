@@ -147,16 +147,22 @@ stack_years <- function(parts) {
     d[columns]
   })
   if (length(some) > 0L) {
+    first <- utils::head(some, 5L)
+    more <- length(some) - length(first)
     cli::cli_inform(c("i" = "{length(some)} column{?s} {?is/are} not in every year. {?It is/They are} blank ({.code NA}) in the years that do not have {?it/them}.",
-                      "i" = "These are items that the ATO added, dropped or renamed."))
+                      "i" = "These are items that the ATO added, dropped or renamed: {.field {first}}{if (more > 0) paste(' and', more, 'more')}.",
+                      "!" = "A renamed item has one column under each name. Look for both before you compare years."))
   }
   with_source(do.call(rbind, rows), unlist(lapply(parts, attr, "source")))
 }
 
-# Rows that match a filter. Nothing left is worth a warning.
-keep_rows <- function(df, keep, arg, value) {
+# Rows that match a filter. Nothing left is worth a warning, and so is a value that no
+# row has, where `found` is the column that must equal one of the values.
+keep_rows <- function(df, keep, arg, value, found = NULL) {
   keep <- keep & !is.na(keep)
-  if (!any(keep)) cli::cli_warn("No row has {.arg {arg}} {.val {value}}{if ('year' %in% names(df)) paste(' in', df$year[1L])}.")
+  lost <- if (is.null(found)) character() else setdiff(value, found)
+  if (!any(keep)) lost <- value
+  if (length(lost) > 0L) cli::cli_warn("No row has {.arg {arg}} {.val {lost}}{if ('year' %in% names(df)) paste(' in', df$year[1L])}.")
   with_source(df[keep, , drop = FALSE], attr(df, "source"))
 }
 

@@ -93,6 +93,9 @@ test_that("a filter that finds nothing gives no rows, the same columns and a war
   local_ato_files()
   all <- quiet(ato_individuals_postcode("2023-24"))
   expect_warning(x <- quiet(ato_individuals_postcode("2023-24", postcode = "9999")), "9999")
+  # One that is there does not hide one that is not
+  expect_warning(y <- quiet(ato_individuals_postcode("2023-24", postcode = c("2000", "9999"))), "No row has .postcode. .9999. in 2023-24")
+  expect_equal(unique(y$postcode), "2000")
   expect_equal(nrow(x), 0L)
   expect_equal(vapply(x, class, ""), vapply(all, class, ""))
 })
@@ -132,8 +135,16 @@ test_that("several years are stacked, and what a year lacks is NA", {
   expect_false(anyNA(x$companies_no))
   expect_false(anyNA(x$net_tax))
   expect_length(attr(x, "source"), 2L)
-  expect_message(x <- stack_years(list(data.frame(year = "a", n = 1), data.frame(year = "b", n = 2, new = 3))), "1 column is not in")
+  expect_message(x <- stack_years(list(data.frame(year = "a", n = 1), data.frame(year = "b", n = 2, new = 3))), "1 column is not in.*new")
   expect_equal(x, data.frame(year = c("a", "b"), n = c(1, 2), new = c(NA, 3)), ignore_attr = "source")
+})
+
+test_that("the message on stacked years names the columns, and says that names change", {
+  old <- data.frame(year = "2016-17", postcode = "2000", rent_gross_rent = 1)
+  new <- data.frame(year = "2023-24", postcode = "2000", gross_rent = 2)
+  expect_message(stack_years(list(old, new)), "rent_gross_rent.*gross_rent.*one column under each name")
+  wide <- stats::setNames(data.frame("a", 1, 2, 3, 4, 5, 6, 7), c("year", letters[1:7]))
+  expect_message(stack_years(list(data.frame(year = "b"), wide)), "7 columns are not.*and 2 more")
 })
 
 test_that("the tax transparency report keeps blanks apart from zeros", {

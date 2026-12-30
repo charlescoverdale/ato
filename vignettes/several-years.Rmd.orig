@@ -21,7 +21,7 @@ library(ato)
 
 There are two ways to get more than one year, and they do not give the same figures.
 
-Some tables cover many years by themselves. `history = TRUE` gives all of them from one release, as the ATO counts them now:
+Some tables cover many years by themselves. `history = TRUE` gives all of them from one release. In most of them each year is as the ATO counts it now:
 
 ```{r, message = FALSE}
 now <- ato_individuals("2023-24", history = TRUE)
@@ -66,7 +66,9 @@ gaps <- sapply(panel, function(column) any(tapply(is.na(column), panel$year, all
 head(names(panel)[!gaps], 10)
 ```
 
-The package gives the same thing the same name in every year: a column, an industry, a state. It cannot undo changes in what the ATO counts:
+Where the ATO reworded a heading, the item has one column under each name. Gross rent by postcode is `rent_gross_rent` in 2016-17 and `gross_rent` in 2023-24. So look for a second name before you say that an item stopped or began.
+
+Industries, states and the columns that say which group a row is have the same names in every year. The package cannot undo changes in what the ATO counts:
 
 * **Other.** Industries A to S are those of the 2006 standard classification in every year. The rows called "Other" are not the same from year to year.
 * **Privacy.** Before 2013-14 the ATO rounded many counts to the nearest 5. Later releases leave out small groups, or add them to others.
@@ -74,7 +76,7 @@ The package gives the same thing the same name in every year: a column, an indus
 
 ## An example: how much company tax is mining?
 
-`"industry_by_year"` has a few main items for each industry group since 2009-10, all from one release. `ato_deflate()` puts the amounts in the prices of one year.
+`"industry_by_year"` has a few main items for each industry group since 2009-10, all from one release. It is the exception to the rule above: each year is as it was first counted, with returns processed by 31 October of the following year. So its years can be compared with each other, but its totals are up to 8 per cent below those in `"snapshot"`. `ato_deflate()` puts the amounts in the prices of one year.
 
 ```{r mining, fig.width = 7, fig.height = 4, dpi = 120, message = FALSE, fig.cap = "", fig.alt = "Line chart of the net tax of companies in mining, finance and all other industries, in 2023-24 prices, from 2009-10 to 2023-24."}
 x <- ato_companies("2023-24", "industry_by_year", history = TRUE)
