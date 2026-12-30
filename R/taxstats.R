@@ -157,12 +157,13 @@ stack_years <- function(parts) {
 }
 
 # Rows that match a filter. Nothing left is worth a warning, and so is a value that no
-# row has, where `found` is the column that must equal one of the values.
-keep_rows <- function(df, keep, arg, value, found = NULL) {
+# row has, where `found` is the column that must equal one of the values. `state` is
+# the one that the rows were cut down to before.
+keep_rows <- function(df, keep, arg, value, found = NULL, state = NULL) {
   keep <- keep & !is.na(keep)
   lost <- if (is.null(found)) character() else setdiff(value, found)
   if (!any(keep)) lost <- value
-  if (length(lost) > 0L) cli::cli_warn("No row has {.arg {arg}} {.val {lost}}{if ('year' %in% names(df)) paste(' in', df$year[1L])}.")
+  if (length(lost) > 0L) cli::cli_warn("No row{if (!is.null(state)) paste0(' in ', paste(state, collapse = ' or '))} has {.arg {arg}} {.val {lost}}{if ('year' %in% names(df)) paste(' in', df$year[1L])}.")
   with_source(df[keep, , drop = FALSE], attr(df, "source"))
 }
 

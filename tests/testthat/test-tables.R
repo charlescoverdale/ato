@@ -93,6 +93,9 @@ test_that("a filter that finds nothing gives no rows, the same columns and a war
   local_ato_files()
   all <- quiet(ato_individuals_postcode("2023-24"))
   expect_warning(x <- quiet(ato_individuals_postcode("2023-24", postcode = "9999")), "9999")
+  # Within the state, where one is given: the table has 2000, in New South Wales
+  expect_warning(quiet(ato_individuals_postcode("2023-24", state = "NT", postcode = c("0800", "2000"))),
+                 "No row in NT has .postcode. .2000. in 2023-24")
   # One that is there does not hide one that is not
   expect_warning(y <- quiet(ato_individuals_postcode("2023-24", postcode = c("2000", "9999"))), "No row has .postcode. .9999. in 2023-24")
   expect_equal(unique(y$postcode), "2000")

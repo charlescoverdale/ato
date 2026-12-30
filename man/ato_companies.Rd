@@ -49,8 +49,9 @@ releases have few items, and net tax is in it from 2018-19.}
 \item{\code{"snapshot"}}{All items for all companies.}
 \item{\code{"industry_by_year"}}{A few main items by industry group, for every
 year from 2009-10. In releases from 2017-18, and with net tax from
-2022-23. Each year is as it was first counted, so the totals are up to 8
-per cent below those in \code{"snapshot"}, which has later returns too.}
+2022-23. Each year is as it was first counted, so the amounts are up to 8
+per cent, and the numbers of companies up to 9 per cent, below those in
+\code{"snapshot"}, which has later returns too.}
 \item{\code{"net_tax"}}{All items, by type of company and range of net tax.}
 \item{\code{"entity_type"}}{All items, by type of company (private, public,
 strata title, other), taxable status and range of taxable income.}

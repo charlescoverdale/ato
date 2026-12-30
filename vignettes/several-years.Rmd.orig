@@ -76,7 +76,7 @@ Industries, states and the columns that say which group a row is have the same n
 
 ## An example: how much company tax is mining?
 
-`"industry_by_year"` has a few main items for each industry group since 2009-10, all from one release. It is the exception to the rule above: each year is as it was first counted, with returns processed by 31 October of the following year. So its years can be compared with each other, but its totals are up to 8 per cent below those in `"snapshot"`. `ato_deflate()` puts the amounts in the prices of one year.
+`"industry_by_year"` has a few main items for each industry group since 2009-10, all from one release. It is the exception to the rule above: each year is as it was first counted, with returns processed by 31 October of the following year. So its years can be compared with each other, but its amounts are up to 8 per cent, and its numbers of companies up to 9 per cent, below those in `"snapshot"`. `ato_deflate()` puts the amounts in the prices of one year.
 
 ```{r mining, fig.width = 7, fig.height = 4, dpi = 120, message = FALSE, fig.cap = "", fig.alt = "Line chart of the net tax of companies in mining, finance and all other industries, in 2023-24 prices, from 2009-10 to 2023-24."}
 x <- ato_companies("2023-24", "industry_by_year", history = TRUE)
