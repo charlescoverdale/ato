@@ -39,6 +39,13 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ato-development-version">ato (development version)<a class="anchor" aria-label="anchor" href="#ato-development-version"></a></h2>
 <div class="section level3">
+<h3 id="what-stacked-years-have-in-common-development-version">What stacked years have in common<a class="anchor" aria-label="anchor" href="#what-stacked-years-have-in-common-development-version"></a></h3>
+<ul><li>The README and the guide said that columns have the same names in every year. That is true of the columns that identify a row, not of the items: gross rent by postcode is <code>rent_gross_rent</code> in 2016-17 and <code>gross_rent</code> in 2023-24. The message on stacking years now names the columns, and says that a renamed item has one under each name.</li>
+<li>
+<code><a href="../reference/ato_individuals_postcode.html">ato_individuals_postcode()</a></code> warns about each postcode that is not in the table. It did so only when none was.</li>
+<li>The guide and <code><a href="../reference/ato_companies.html">?ato_companies</a></code> say that <code>"industry_by_year"</code> has each year as it was first counted, not as counted now.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="cut-to-ten-functions-development-version">Cut to ten functions<a class="anchor" aria-label="anchor" href="#cut-to-ten-functions-development-version"></a></h3>
 <p>The package had 50 functions. It now does one job: read the ATO’s statistics on people and companies. Many of the others read a single file that the ATO moves, renames or stops publishing, and broke when it did. <code><a href="../reference/ato_download.html">ato_download()</a></code> reads any of those files. Fewer functions can be checked more thoroughly.</p>
 <table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Removed</th>
@@ -75,7 +82,7 @@
 </tr><tr><td>
 <code>ato_harmonise()</code>, <code>ato_to_taxstats()</code>, <code>ato_schema_map()</code>
 </td>
-<td>Nothing: columns have the same names in every year</td>
+<td>Nothing. The columns that identify a row have the same names in every year. Items keep the ATO’s names, and stacking years says which are not in all of them</td>
 </tr><tr><td>
 <code>ato_cite()</code>, <code>ato_manifest()</code>, <code>ato_manifest_write()</code>, <code>ato_manifest_clear()</code>, <code>ato_snapshot()</code>, <code>ato_sha256()</code>, <code>ato_deposit_zenodo()</code>
 </td>
@@ -105,7 +112,7 @@
 <ul><li>Results are plain data frames, with the address of the file in <code>attr(x, "source")</code>.</li>
 <li>
 <code><a href="../reference/ato_individuals.html">ato_individuals()</a></code> has one row for each item, with <code>year</code>, <code>section</code>, <code>item</code>, <code>unit</code> and <code>value</code>. It had a column for each year. You get the year you ask for, or with <code>history = TRUE</code> every year since 1978-79.</li>
-<li>The same thing has the same name in every year and table: <code>year</code>, <code>sex</code>, <code>state</code>, <code>postcode</code>, <code>broad_industry</code>, <code>fine_industry</code>, <code>net_tax</code>. Footnote numbers are gone from the names.</li>
+<li>What identifies a row has the same name in every year and table: <code>year</code>, <code>sex</code>, <code>state</code>, <code>postcode</code>, <code>broad_industry</code>, <code>fine_industry</code>, <code>net_tax</code>. Footnote numbers are gone from the names.</li>
 <li>
 <code>year</code> can be left out for the newest release.</li>
 <li>

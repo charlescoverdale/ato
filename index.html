@@ -62,7 +62,7 @@
 <h2 id="about-the-data">About the data<a class="anchor" aria-label="anchor" href="#about-the-data"></a>
 </h2>
 <p>Every year the Australian Taxation Office (ATO) publishes statistics from the tax returns of about 16.6 million people and 1.3 million companies. They show income and tax by postcode, occupation and industry, and the tax paid by each large company. They are free, and come as about a hundred workbooks a year on <a href="https://data.gov.au/data/organization/australiantaxationoffice" class="external-link">data.gov.au</a>.</p>
-<p><code>ato</code> finds the right workbook, reads the right sheet, and returns a data frame with the same column names for every year. It handles these steps:</p>
+<p><code>ato</code> finds the right workbook, reads the right sheet, and returns a data frame. The columns that say who a row is about (<code>year</code>, <code>postcode</code>, <code>state</code>, <code>broad_industry</code> and so on) have the same names in every year. The items have the ATO’s own names from that year’s table. It handles these steps:</p>
 <ul>
 <li>The addresses of the files, the numbers of the tables and the headings change between years</li>
 <li>Some older tables have rows of totals among the industries. The package leaves them out, so that adding up a column gives the right answer</li>
@@ -85,18 +85,19 @@
 <span><span class="co"># With ato</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ato_individuals_postcode.html">ato_individuals_postcode</a></span><span class="op">(</span><span class="st">"2023-24"</span><span class="op">)</span></span></code></pre></div>
 <p>Other packages cover other parts of this. <a href="https://CRAN.R-project.org/package=grattan" class="external-link">grattan</a> by Hugh Parsonage calculates income tax and works out what a change in policy would cost. His <a href="https://github.com/HughParsonage/taxstats" class="external-link">taxstats</a> has the ATO’s samples of single tax returns, and was last updated in 2019. <a href="https://CRAN.R-project.org/package=publicdataau" class="external-link">publicdataau</a> finds and downloads the Australian government data that publicdata.au republishes.</p>
-<p>We built <code>ato</code> for the published totals. You name a table and a year, and get a data frame with the same column names every time. It can also take out inflation and divide by the population, so that you can compare years.</p>
+<p>We built <code>ato</code> for the published totals. You name a table and a year, and get a data frame with tidy names. It can also take out inflation and divide by the population, so that you can compare years.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"ato"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Or install the development version from GitHub</span></span>
+<code class="sourceCode R"><span><span class="co"># The version this page describes</span></span>
 <span><span class="co"># install.packages("devtools")</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"charlescoverdale/ato"</span><span class="op">)</span></span></code></pre></div>
-<p>This page describes the development version. The <a href="https://charlescoverdale.github.io/ato/news/">change log</a> lists what differs from the version on CRAN, which gives wrong tables in several places.</p>
+<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"charlescoverdale/ato"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># The version on CRAN</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"ato"</span><span class="op">)</span></span></code></pre></div>
+<p>The examples on this page need the version on GitHub. The <a href="https://charlescoverdale.github.io/ato/news/">change log</a> lists what differs from the version on CRAN, which gives wrong tables in several places.</p>
 </div>
 <div class="section level2">
 <h2 id="examples">Examples<a class="anchor" aria-label="anchor" href="#examples"></a>

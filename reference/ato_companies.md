@@ -20,7 +20,9 @@ The Companies tables of Taxation Statistics:
 - `"industry_by_year"`:
 
   A few main items by industry group, for every year from 2009-10. In
-  releases from 2017-18, and with net tax from 2022-23.
+  releases from 2017-18, and with net tax from 2022-23. Each year is as
+  it was first counted, so the totals are up to 8 per cent below those
+  in `"snapshot"`, which has later returns too.
 
 - `"net_tax"`:
 
