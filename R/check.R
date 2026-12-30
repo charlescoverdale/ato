@@ -40,6 +40,7 @@ check_year <- function(year, arg = "year", latest = TRUE) {
     cli::cli_abort(c("{.arg {arg}} must be income years such as {.val 2023-24}, not {.val {x}}.",
                      "i" = "A number is the year an income year starts in: 2023 is 2023-24."), call = NULL)
   }
+  if (is.factor(year)) year <- as.character(year)
   if (length(year) == 0L || anyNA(year) || !(is.numeric(year) || is.character(year))) bad(year)
   each <- unique(year)
   out <- vapply(trimws(as.character(each)), function(y) {

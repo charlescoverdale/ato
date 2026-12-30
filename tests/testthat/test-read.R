@@ -95,3 +95,7 @@ test_that("text among yearly figures is NA with a message, and missing units are
   expect_warning(x <- read_by_year(cells(years[-2], c("Dealings", "5", "6")), "1", "a table"), "counts and which are dollars")
   expect_equal(x$unit, c(NA_character_, NA_character_))
 })
+
+test_that("years held as a factor are read as text", {
+  expect_identical(check_year(factor(c("2023-24", "2013-14"))), c("2023-24", "2013-14"))
+})
