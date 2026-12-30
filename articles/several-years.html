@@ -158,9 +158,10 @@ year.</li>
 industry group since 2009-10, all from one release. It is the exception
 to the rule above: each year is as it was first counted, with returns
 processed by 31 October of the following year. So its years can be
-compared with each other, but its totals are up to 8 per cent below
-those in <code>"snapshot"</code>. <code><a href="../reference/ato_deflate.html">ato_deflate()</a></code> puts the
-amounts in the prices of one year.</p>
+compared with each other, but its amounts are up to 8 per cent, and its
+numbers of companies up to 9 per cent, below those in
+<code>"snapshot"</code>. <code><a href="../reference/ato_deflate.html">ato_deflate()</a></code> puts the amounts in
+the prices of one year.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ato_companies.html">ato_companies</a></span><span class="op">(</span><span class="st">"2023-24"</span>, <span class="st">"industry_by_year"</span>, history <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">x</span><span class="op">$</span><span class="va">group</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">broad_industry</span> <span class="op">==</span> <span class="st">"B. Mining"</span>, <span class="st">"Mining"</span>,</span>

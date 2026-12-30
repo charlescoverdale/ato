@@ -21,8 +21,9 @@ The Companies tables of Taxation Statistics:
 
   A few main items by industry group, for every year from 2009-10. In
   releases from 2017-18, and with net tax from 2022-23. Each year is as
-  it was first counted, so the totals are up to 8 per cent below those
-  in `"snapshot"`, which has later returns too.
+  it was first counted, so the amounts are up to 8 per cent, and the
+  numbers of companies up to 9 per cent, below those in `"snapshot"`,
+  which has later returns too.
 
 - `"net_tax"`:
 

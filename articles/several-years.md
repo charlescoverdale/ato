@@ -107,7 +107,8 @@ the ATO counts:
 2009-10, all from one release. It is the exception to the rule above:
 each year is as it was first counted, with returns processed by 31
 October of the following year. So its years can be compared with each
-other, but its totals are up to 8 per cent below those in `"snapshot"`.
+other, but its amounts are up to 8 per cent, and its numbers of
+companies up to 9 per cent, below those in `"snapshot"`.
 [`ato_deflate()`](https://charlescoverdale.github.io/ato/reference/ato_deflate.md)
 puts the amounts in the prices of one year.
 
